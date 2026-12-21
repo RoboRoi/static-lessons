@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>סטודיו הסטייל של רוני - גיאומטריה לכיתה ו׳</title>
+<style>
+  :root {
+    --bg: #120e24;
+    --bg2: #1b1436;
+    --card: rgba(28, 22, 54, 0.88);
+    --border: rgba(255, 255, 255, 0.14);
+    --text: #f8f7ff;
+    --muted: #b8b1d4;
+    --pink: #f472b6;
+    --hotpink: #ec4899;
+    --purple: #8b5cf6;
+    --cyan: #22d3ee;
+    --gold: #fbbf24;
+    --amber: #f59e0b;
+    --green: #10b981;
+    --red: #f43f5e;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 15% 10%, #2a1852 0%, var(--bg) 55%, #090616 100%);
+    color: var(--text);
+    font-family: 'Heebo', 'Rubik', 'Assistant', 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body { padding-bottom: 84px; }
+  .ltr { direction: ltr; unicode-bidi: embed; display: inline-block; }
+
+  /* Non-blocking Error Banner & Toast */
+  #error-bar {
+    display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+    background: #be123c; color: #fff; padding: 8px 14px; font-weight: 800; font-size: 0.85rem;
+    text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  #toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 600;
+    background: linear-gradient(135deg, var(--hotpink), var(--purple)); color: #fff;
+    padding: 9px 20px; border-radius: 999px; font-weight: 900; font-size: 0.88rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); display: none; white-space: nowrap;
+  }
+
+  /* Top Sticky Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(18, 14, 36, 0.92); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); padding: 10px 16px;
+  }
+  .topbar-inner {
+    max-width: 1520px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 900; font-size: 1.15rem; cursor: pointer; user-select: none;
+    background: linear-gradient(90deg, var(--pink), var(--gold), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .nav-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+  .nav-btn {
+    border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text);
+    padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
+    cursor: pointer; transition: 0.16s; font-family: inherit;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.14); transform: translateY(-1px); }
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--hotpink), var(--purple));
+    border-color: transparent; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4);
+  }
+  .stats-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+    padding: 5px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 800;
+  }
+
+  /* Views */
+  .view { display: none; padding: 18px 16px; }
+  .view.active { display: block; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .container { max-width: 1280px; margin: 0 auto; }
+  #view-studio .container { max-width: 1520px; }
+
+  /* Cards & Buttons */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .section-head h2 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; border-radius: 12px; padding: 9px 15px; font-weight: 800; font-size: 0.9rem;
+    cursor: pointer; transition: 0.15s; font-family: inherit; color: #fff; text-decoration: none;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn:active { transform: scale(0.97); }
+  .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 10px; }
+  .btn-primary { background: linear-gradient(135deg, var(--hotpink), var(--purple)); box-shadow: 0 4px 14px rgba(236,72,153,0.3); }
+  .btn-cyan { background: linear-gradient(135deg, #06b6d4, var(--cyan)); color: #06131a; }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, var(--gold)); color: #1b1102; }
+  .btn-amber { background: linear-gradient(135deg, #d97706, #fbbf24); color: #1b1102; }
+  .btn-red { background: linear-gradient(135deg, #be123c, var(--red)); }
+  .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text); }
+
+  /* Progress Bars & Badges */
+  .bar-track { width: 100%; height: 10px; background: rgba(255,255,255,0.09); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--cyan)); border-radius: 999px; transition: width 0.3s ease; }
+  .bar-fill.amber { background: linear-gradient(90deg, #f59e0b, #fde047); }
+  .pause-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fde047; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+  }
+  .reinforce-badge {
+    display: inline-flex; align-items: center; gap: 5px; margin-bottom: 10px;
+    background: rgba(244, 114, 182, 0.2); border: 1px solid var(--pink);
+    color: #fbcfe8; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 900;
+  }
+
+  /* TAB 1: HOME 50/50 SPLIT */
+  .home-split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .home-lesson-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 14px; padding: 11px 14px; margin-bottom: 9px;
+  }
+  .home-lesson-row.paused { border-color: rgba(251, 191, 36, 0.65); background: rgba(245, 158, 11, 0.08); }
+  .paused-banner {
+    background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fef08a; border-radius: 12px; padding: 9px 14px; margin-bottom: 12px;
+    font-size: 0.86rem; font-weight: 800;
+  }
+
+  /* TAB 2: WIDE CINEMATIC PHOTO STUDIO */
+  .studio-full-grid { display: grid; grid-template-columns: 1.85fr 0.95fr; gap: 20px; align-items: start; }
+  .studio-full-grid.cinema-mode { grid-template-columns: 1fr; }
+  .studio-full-grid.cinema-mode .studio-drawer-card { display: none; }
+
+  .studio-stage {
+    position: relative; border-radius: 22px; overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.18);
+    background-color: #181130; background-size: cover; background-position: center;
+    min-height: 450px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+  }
+  .studio-stage.wide { min-height: 580px; height: calc(100vh - 210px); max-height: 780px; }
+  .studio-ambient { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.25; mix-blend-mode: screen; }
+  .studio-top-bar {
+    position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .studio-badge {
+    background: rgba(18, 14, 36, 0.72); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.22); padding: 6px 13px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 800; color: #fff;
+  }
+  .studio-mid {
+    position: relative; z-index: 3; flex: 1;
+    display: flex; align-items: center; justify-content: flex-start; padding: 10px 4px;
+  }
+  .roni-portrait-frame {
+    position: relative; width: 190px; height: 265px; border-radius: 20px; overflow: hidden;
+    border: 3px solid rgba(255,255,255,0.9);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.6), 0 0 22px rgba(244, 114, 182, 0.35);
+    background: linear-gradient(135deg, #3b1d5e, #1a1033);
+  }
+  .studio-stage.wide .roni-portrait-frame { width: 230px; height: 330px; }
+  .roni-portrait-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .portrait-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(12,10,24,0.92));
+    padding: 18px 8px 8px; text-align: center; font-size: 0.8rem; font-weight: 900;
+  }
+  .studio-bottom-dock {
+    position: relative; z-index: 3;
+    background: rgba(18, 14, 36, 0.7); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 16px;
+    padding: 9px 14px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .dock-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dock-label { font-size: 0.78rem; font-weight: 900; color: var(--gold); }
+  .ootd-thumb {
+    width: 44px; height: 44px; border-radius: 10px; object-fit: cover;
+    border: 2px solid var(--gold); background: #221a3d;
+  }
+  .squishy-btn {
+    width: 46px; height: 46px; border-radius: 50%; padding: 0; overflow: hidden;
+    border: 2px solid var(--pink); background: #251a3d; cursor: pointer;
+    transition: transform 0.15s; box-shadow: 0 4px 12px rgba(244,114,182,0.35);
+  }
+  .squishy-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .squishy-btn.locked { filter: grayscale(1) brightness(0.45); border-color: rgba(255,255,255,0.2); cursor: default; }
+  .squishy-btn.wobble { animation: squishAnim 0.45s ease; }
+  @keyframes squishAnim {
+    0% { transform: scale(1, 1); }
+    30% { transform: scale(1.26, 0.74); }
+    60% { transform: scale(0.86, 1.16); }
+    100% { transform: scale(1, 1); }
+  }
+
+  /* Studio Drawer */
+  .studio-drawer-card { margin-bottom: 0; }
+  .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cat-tab {
+    border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text);
+    padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .cat-tab.active { background: var(--hotpink); border-color: transparent; }
+  .catalog-scroll { max-height: 500px; overflow-y: auto; padding-left: 4px; }
+  .catalog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .item-card {
+    position: relative; border-radius: 14px; overflow: hidden; cursor: pointer;
+    background: rgba(255,255,255,0.05); border: 2px solid var(--border); transition: 0.16s;
+  }
+  .item-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.35); }
+  .item-card.equipped { border-color: var(--cyan); box-shadow: 0 0 14px rgba(34,211,238,0.32); }
+  .item-num {
+    position: absolute; top: 6px; left: 6px; z-index: 2;
+    width: 22px; height: 22px; border-radius: 50%; background: rgba(18,14,36,0.85);
+    border: 1px solid var(--gold); color: var(--gold); font-size: 0.72rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .item-thumb { width: 100%; height: 98px; object-fit: cover; display: block; background: linear-gradient(135deg, #2b1d4d, #16102b); }
+  .item-swatch { width: 100%; height: 98px; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; }
+  .item-info { padding: 7px; text-align: center; }
+  .item-name { font-size: 0.78rem; font-weight: 900; margin-bottom: 2px; }
+  .item-price { font-size: 0.74rem; font-weight: 800; color: var(--gold); }
+  .item-price.owned { color: var(--cyan); }
+  .item-prog { width: 100%; height: 5px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .item-prog-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--pink)); border-radius: 999px; transition: width 0.3s; }
+
+  /* Full-Screen FX Canvas & Extra Overdrive Mode */
+  #fx-canvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 950;
+  }
+  .extra-overdrive {
+    border: 2px solid var(--gold) !important;
+    box-shadow: 0 0 28px rgba(251, 191, 36, 0.38), 0 0 54px rgba(236, 72, 153, 0.25) !important;
+    animation: overdriveGlow 2.2s ease-in-out infinite alternate;
+  }
+  @keyframes overdriveGlow {
+    0% { border-color: #fbbf24; box-shadow: 0 0 24px rgba(251,191,36,0.45), 0 0 46px rgba(236,72,153,0.22); }
+    50% { border-color: #f472b6; box-shadow: 0 0 30px rgba(244,114,182,0.5), 0 0 56px rgba(34,211,238,0.28); }
+    100% { border-color: #22d3ee; box-shadow: 0 0 28px rgba(34,211,238,0.5), 0 0 52px rgba(139,92,246,0.32); }
+  }
+  .extra-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(236,72,153,0.24), rgba(34,211,238,0.2));
+    border: 1px solid rgba(251,191,36,0.65); border-radius: 12px; padding: 8px 13px; margin-bottom: 12px;
+    font-size: 0.84rem; font-weight: 900; color: #fef08a;
+  }
+  .combo-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff;
+    padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 900;
+    box-shadow: 0 0 12px rgba(236,72,153,0.5);
+  }
+  .checkpoint-card {
+    background: linear-gradient(135deg, rgba(139,92,246,0.22), rgba(236,72,153,0.22));
+    border: 2px solid var(--gold); border-radius: 18px; padding: 22px; text-align: center;
+    box-shadow: 0 0 32px rgba(251,191,36,0.28);
+  }
+
+  /* TAB 3: LEARN MODULES GRID */
+  .modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 16px; }
+  .module-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .module-card.paused { border-color: rgba(251, 191, 36, 0.75); box-shadow: 0 0 22px rgba(245, 158, 11, 0.18); }
+
+  /* TAB 5: SESSION & 3D CANVAS */
+  .quiz-layout { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; align-items: start; }
+  .canvas-box {
+    background: radial-gradient(circle at 50% 35%, #201940 0%, #0e0a1e 100%);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; text-align: center;
+  }
+  #geo-canvas {
+    width: 100%; max-width: 500px; height: 330px; display: block; margin: 0 auto;
+    border-radius: 12px; cursor: grab; touch-action: none;
+  }
+  #geo-canvas:active { cursor: grabbing; }
+  .canvas-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+  .color-dot {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; display: inline-block;
+  }
+  .color-dot.active { transform: scale(1.22); box-shadow: 0 0 10px #fff; }
+  .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mc-btn {
+    background: rgba(255,255,255,0.06); border: 2px solid var(--border); color: var(--text);
+    padding: 11px; border-radius: 12px; font-weight: 800; font-size: 0.92rem;
+    cursor: pointer; transition: 0.15s; font-family: inherit; text-align: center;
+  }
+  .mc-btn:hover { background: rgba(255,255,255,0.12); border-color: var(--purple); }
+  .mc-btn.correct { background: rgba(16,185,129,0.22); border-color: var(--green); }
+  .mc-btn.wrong { background: rgba(244,63,94,0.22); border-color: var(--red); }
+  .num-input-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .num-input {
+    width: 115px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--border);
+    background: rgba(0,0,0,0.35); color: #fff; font-size: 1.05rem; font-weight: 900;
+    text-align: center; font-family: inherit;
+  }
+  .hint-box {
+    display: none; margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+    background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.5);
+    color: #fef08a; font-size: 0.88rem; line-height: 1.5;
+  }
+  .feedback-box {
+    display: none; margin-top: 12px; padding: 11px 14px; border-radius: 12px;
+    font-weight: 800; font-size: 0.9rem; line-height: 1.5;
+  }
+  .feedback-box.ok { display: block; background: rgba(16,185,129,0.18); border: 1px solid var(--green); color: #a7f3d0; }
+  .feedback-box.err { display: block; background: rgba(244,63,94,0.18); border: 1px solid var(--red); color: #fecdd3; }
+
+  /* Persistent Bottom Music Player */
+  .music-dock {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+    background: rgba(14, 10, 28, 0.96); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border); padding: 8px 16px;
+  }
+  .music-inner {
+    max-width: 1520px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  #yt-player-dock {
+    display: none; position: fixed; bottom: 64px; left: 16px; z-index: 201;
+    background: #120e24; border: 2px solid var(--pink); border-radius: 14px;
+    padding: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.75); width: 320px; max-width: calc(100vw - 32px);
+  }
+  #yt-player-dock.active { display: block; }
+  #yt-player-dock.minimized {
+    width: 300px; height: 170px;
+    opacity: 0.01; pointer-events: none;
+    transform: translateY(400px);
+  }
+  .yt-select {
+    background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 10px; font-family: inherit; font-size: 0.82rem; font-weight: 800;
+    max-width: 260px; cursor: pointer; outline: none;
+  }
+  .yt-select option { background: #1b1436; color: #f8f7ff; }
+  .eq-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 15px; margin-inline: 3px; }
+  .eq-bar { width: 3px; height: 4px; border-radius: 2px; background: var(--cyan); }
+  .eq-bars.playing .eq-bar:nth-child(1) { animation: eqB 0.55s ease-in-out infinite alternate; }
+  .eq-bars.playing .eq-bar:nth-child(2) { animation: eqB 0.42s ease-in-out 0.12s infinite alternate; background: var(--pink); }
+  .eq-bars.playing .eq-bar:nth-child(3) { animation: eqB 0.62s ease-in-out 0.24s infinite alternate; background: var(--gold); }
+  .eq-bars.playing .eq-bar:nth-child(4) { animation: eqB 0.48s ease-in-out 0.08s infinite alternate; }
+  @keyframes eqB { from { height: 4px; } to { height: 15px; } }
+  .btn-offline-on {
+    background: linear-gradient(135deg, var(--cyan), var(--purple)) !important;
+    color: #06131a !important; border-color: transparent !important;
+  }
+
+  /* Custom Reset Confirmation Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #1b1436; border: 2px solid var(--pink); border-radius: 20px;
+    padding: 22px; max-width: 400px; width: 100%; text-align: center;
+  }
+
+  @media (max-width: 980px) {
+    .home-split, .studio-full-grid, .quiz-layout { grid-template-columns: 1fr; }
+    .studio-stage.wide { height: auto; min-height: 490px; }
+    .mc-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fx-canvas"></canvas>
+<div id="error-bar"></div>
+<div id="toast"></div>
+
+<!-- TOP STICKY HEADER -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="App.go('home')">✨ סטודיו הסטייל של רוני</div>
+    <nav class="nav-tabs">
+      <button class="nav-btn active" id="tab-home" onclick="App.go('home')">🏠 ראשי</button>
+      <button class="nav-btn" id="tab-studio" onclick="App.go('studio')">✨ הסטודיו שלי</button>
+      <button class="nav-btn" id="tab-learn" onclick="App.go('learn')">📚 שיעורים</button>
+      <button class="nav-btn" id="tab-exam" onclick="App.go('exam')">🏆 מבחן</button>
+    </nav>
+    <div class="stats-bar">
+      <span class="pill" style="color:var(--gold);">🪙 <span id="stat-coins">0</span></span>
+      <span class="pill" style="color:var(--pink);">🔥 <span id="stat-streak">0</span></span>
+      <button class="btn btn-ghost btn-sm" id="btn-sound" onclick="App.toggleSound()" title="צלילים">🔊</button>
+    </div>
+  </div>
+</header>
+
+<!-- TAB 1: HOME (50/50 SPLIT) -->
+<section id="view-home" class="view active">
+  <div class="container">
+    <div class="home-split">
+      <!-- Right half (RTL): Lessons -->
+      <div class="card">
+        <div class="section-head">
+          <h2>📚 השיעורים שלי</h2>
+          <button class="btn btn-primary btn-sm" onclick="App.go('learn')">📚 כל השיעורים</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:800; margin-bottom:6px;">
+          <span>מד מוכנות למבחן בגיאומטריה</span>
+          <span id="home-ready-pct" style="color:var(--cyan);">0%</span>
+        </div>
+        <div class="bar-track" style="margin-bottom:14px;"><div class="bar-fill" id="home-ready-bar" style="width:0%"></div></div>
+        <div id="home-paused-alert" class="paused-banner" style="display:none;"></div>
+        <div id="home-lesson-list"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap;">
+          <button class="btn btn-gold" style="flex:1;" onclick="App.go('exam')">🏆 למבחן ההכנה</button>
+          <button class="btn btn-ghost btn-sm" onclick="App.openResetModal()">🔄 איפוס התקדמות</button>
+        </div>
+      </div>
+
+      <!-- Left half (RTL): Live Photo Studio Preview -->
+      <div class="card" style="padding:14px;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <h2>✨ הסטודיו של רוני</h2>
+          <button class="btn btn-cyan btn-sm" onclick="App.go('studio')">✨ כניסה לסטודיו המלא</button>
+        </div>
+        <div id="home-studio-mount"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 2: WIDE CINEMATIC PHOTO STUDIO -->
+<section id="view-studio" class="view">
+  <div class="container">
+    <div class="studio-full-grid" id="studio-full-grid">
+      <div><div id="full-studio-mount"></div></div>
+      <div class="card studio-drawer-card">
+        <div class="section-head" style="margin-bottom:10px;">
+          <h2>👗 עיצוב הסטודיו והלוק</h2>
+          <span class="pill" style="color:var(--gold);">🪙 <span id="studio-coins">0</span></span>
+        </div>
+        <div class="cat-tabs" id="studio-cat-tabs"></div>
+        <div class="catalog-scroll">
+          <div class="catalog-grid" id="studio-catalog-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 3: LEARN (5 CORE MODULES) -->
+<section id="view-learn" class="view">
+  <div class="container">
+    <div class="section-head">
+      <h2>📚 מסלול הלימוד של רוני (5 נושאי הליבה)</h2>
+      <button class="btn btn-gold btn-sm" onclick="App.go('exam')">🏆 למבחן ההכנה</button>
+    </div>
+    <div id="modules-grid" class="modules-grid"></div>
+  </div>
+</section>
+
+<!-- TAB 4: EXAM HUB & REPORT CARD -->
+<section id="view-exam" class="view">
+  <div class="container">
+    <div id="exam-panel"></div>
+  </div>
+</section>
+
+<!-- VIEW 5: ACTIVE STUDY / EXAM SESSION -->
+<section id="view-session" class="view">
+  <div class="container">
+    <div class="card" style="padding:14px 18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="App.pauseAndExit()">⏸️ השהיה וחזרה</button>
+          <button class="btn btn-gold btn-sm" id="btn-finish-extra" style="display:none;" onclick="App.finishExtraSession()">🏁 סיום ושמירה</button>
+          <span id="sess-title" style="font-weight:900; font-size:1.02rem;"></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn btn-cyan btn-sm" id="btn-memo" onclick="App.toggleMemo()">📖 המזכירון של רוני</button>
+          <span class="pill" id="sess-counter" style="color:var(--gold);">שאלה 1 מתוך 8</span>
+        </div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="sess-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="card" id="memo-card" style="display:none; border-color:var(--cyan); background:rgba(34,211,238,0.08);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="color:var(--cyan);">📖 המזכירון של רוני</strong>
+        <button class="btn btn-ghost btn-sm" onclick="App.toggleMemo(false)">סגירה ✕</button>
+      </div>
+      <div id="memo-body" style="line-height:1.65; font-size:0.92rem;"></div>
+    </div>
+
+    <div class="quiz-layout">
+      <div class="canvas-box">
+        <canvas id="geo-canvas" width="480" height="330"></canvas>
+        <div id="canvas-instruction" style="font-size:0.83rem; color:var(--cyan); font-weight:700; margin-top:6px;"></div>
+        <div class="canvas-controls" id="canvas-controls"></div>
+      </div>
+      <div class="card" id="quiz-card" style="margin-bottom:0;">
+        <div id="q-extra-banner"></div>
+        <div id="q-reinforce-tag"></div>
+        <h3 id="q-prompt" style="margin:0 0 12px; font-size:1.08rem; line-height:1.5;"></h3>
+        <div id="q-input-area"></div>
+        <div class="hint-box" id="q-hint-box"></div>
+        <div class="feedback-box" id="q-feedback"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" id="btn-hint" onclick="App.showHint()">💡 רמז</button>
+          <button class="btn btn-primary" id="btn-next" style="display:none;" onclick="App.nextQuestion()">לשאלה הבאה ←</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESET CONFIRMATION MODAL -->
+<div class="modal-backdrop" id="reset-modal">
+  <div class="modal-box">
+    <h3 style="margin-top:0; color:var(--gold);">🔄 איפוס התקדמות</h3>
+    <p style="color:var(--muted); font-size:0.9rem;">האם את בטוחה שברצונך לאפס את כל המטבעות, ההתקדמות והפריטים שפתחת?</p>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
+      <button class="btn btn-red" onclick="App.confirmReset()">כן, אפסי הכל</button>
+      <button class="btn btn-ghost" onclick="App.closeResetModal()">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- PERSISTENT BOTTOM MUSIC PLAYER -->
+<div id="yt-player-dock">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+    <strong id="yt-dock-title" style="font-size:0.78rem; color:var(--cyan); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">📺 נגן יוטיוב</strong>
+    <button class="btn btn-ghost btn-sm" style="padding:3px 7px; font-size:0.72rem;" onclick="Music.toggleHost()" title="החלפת שרת יוטיוב">🔄 שרת חלופי</button>
+    <button class="btn btn-ghost btn-sm" style="padding:3px 8px;" onclick="Music.toggleMinimize()">🔽 מזערי</button>
+  </div>
+  <div id="yt-iframe-wrap"></div>
+</div>
+<footer class="music-dock">
+  <div class="music-inner">
+    <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+      <span style="font-size:0.85rem; font-weight:900; color:var(--pink);">🎧 נגן הסטודיו</span>
+      <div class="eq-bars" id="music-eq">
+        <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="Music.prev()" title="שיר קודם">⏮</button>
+      <select id="yt-song-select" class="yt-select" onchange="Music.selectTrack(this.value)" aria-label="בחירת שיר"></select>
+      <button class="btn btn-ghost btn-sm" onclick="Music.next()" title="שיר הבא">⏭</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" id="music-play-btn" onclick="Music.toggleYouTube()">▶️ נגני</button>
+      <button class="btn btn-ghost btn-sm" id="music-min-btn" style="display:none;" onclick="Music.toggleMinimize()">🔽 מזערי</button>
+      <button class="btn btn-ghost btn-sm" id="music-offline-btn" onclick="Music.toggleOfflineBeat()">🎹 ביט אופליין</button>
+      <input type="range" id="music-vol" min="0" max="100" value="55" title="עוצמת ביט אופליין" oninput="BeatSynth.setVol(this.value)" style="width:64px; accent-color:var(--cyan); cursor:pointer;">
+      <a id="music-yt-link" class="btn btn-cyan btn-sm" href="https://www.youtube.com/watch?v=X-yJhGcS7U4" target="_blank" rel="noopener">↗️ פתח ביוטיוב</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== 1. SAFE DOM HELPERS & ERROR GUARD ===== */
+const $ = id => document.getElementById(id);
+const setHTML = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+const setText = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+
+window.onerror = function(msg, src, line) {
+  const b = $('error-bar');
+  if (b) { b.style.display = 'block'; b.textContent = 'שגיאה טכנית: ' + msg + ' (שורה ' + line + ')'; }
+  return false;
+};
+
+/* ===== 2. WEB AUDIO SFX & OFFLINE LOFI BEAT SYNTH ===== */
+const SFX = {
+  ctx: null,
+  play(type, combo = 1) {
+    if (!App.state || !App.state.soundEnabled) return;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const now = this.ctx.currentTime;
+      const tone = (freq, start, dur, wave, vol, endFreq) => {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = wave; o.frequency.setValueAtTime(freq, now + start);
+        if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + start + dur);
+        g.gain.setValueAtTime(0.0001, now + start);
+        g.gain.linearRampToValueAtTime(vol, now + start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + start + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now + start); o.stop(now + start + dur + 0.02);
+      };
+      if (type === 'ok') {
+        tone(523.25, 0, 0.14, 'triangle', 0.14);
+        tone(659.25, 0.08, 0.18, 'triangle', 0.14);
+      } else if (type === 'extra_ok') {
+        const mult = Math.pow(1.06, Math.min(combo - 1, 8));
+        tone(110, 0, 0.24, 'sine', 0.32, 46); // sub-bass drop
+        tone(523.25 * mult, 0.02, 0.14, 'sawtooth', 0.08);
+        tone(659.25 * mult, 0.09, 0.14, 'triangle', 0.13);
+        tone(783.99 * mult, 0.16, 0.16, 'triangle', 0.14);
+        tone(1046.5 * mult, 0.23, 0.28, 'sine', 0.16); // sparkle chime
+      } else if (type === 'extra_start' || type === 'grand_win') {
+        tone(120, 0, 0.3, 'sine', 0.34, 48);
+        [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.07, 0.22, 'triangle', 0.13));
+      } else if (type === 'err') {
+        tone(210, 0, 0.2, 'sawtooth', 0.09, 135);
+      } else if (type === 'squish') {
+        tone(320, 0, 0.15, 'sine', 0.15, 640);
+      } else {
+        tone(587.33, 0, 0.14, 'triangle', 0.15);
+        tone(880, 0.1, 0.24, 'triangle', 0.15);
+      }
+    } catch (e) {}
+  }
+};
+
+/* ===== 2B. FULL-SCREEN NEON CELEBRATION FX ENGINE ===== */
+const FX = {
+  el: null, ctx: null, particles: [], rings: [], texts: [], raf: null,
+  init() {
+    this.el = $('fx-canvas');
+    if (!this.el) return;
+    this.ctx = this.el.getContext('2d');
+    const resize = () => { this.el.width = window.innerWidth; this.el.height = window.innerHeight; };
+    resize();
+    window.addEventListener('resize', resize);
+  },
+  burst(label, big = false) {
+    if (!this.el || !this.ctx) this.init();
+    if (!this.ctx) return;
+    const cx = this.el.width / 2, cy = this.el.height * 0.42;
+    const colors = ['#f472b6', '#22d3ee', '#fbbf24', '#a855f7', '#10b981', '#ffffff'];
+    const count = big ? 130 : 75;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = (big ? 5 : 3.5) + Math.random() * (big ? 9 : 6.5);
+      this.particles.push({
+        x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 2.5,
+        size: 4 + Math.random() * 6, color: colors[i % colors.length],
+        life: 1, decay: 0.012 + Math.random() * 0.014, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 0.25,
+        star: i % 3 === 0
+      });
+    }
+    this.rings.push({ x: cx, y: cy, r: 16, maxR: big ? 360 : 230, color: '#fbbf24', life: 1 });
+    this.rings.push({ x: cx, y: cy, r: 8, maxR: big ? 280 : 170, color: '#f472b6', life: 1 });
+    if (label) this.texts.push({ x: cx, y: cy - 10, vy: -1.8, text: label, life: 1, big });
+    if (!this.raf) this.loop();
+  },
+  loop() {
+    const ctx = this.ctx, w = this.el.width, h = this.el.height;
+    ctx.clearRect(0, 0, w, h);
+    this.rings = this.rings.filter(r => r.life > 0.02);
+    this.rings.forEach(r => {
+      r.r += (r.maxR - r.r) * 0.11; r.life -= 0.025;
+      ctx.save(); ctx.globalAlpha = Math.max(0, r.life);
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.strokeStyle = r.color; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
+    });
+    this.particles = this.particles.filter(p => p.life > 0.02);
+    this.particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.rot += p.vrot; p.life -= p.decay;
+      ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.star) { ctx.beginPath(); ctx.arc(0, 0, p.size * 0.6, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65); }
+      ctx.restore();
+    });
+    this.texts = this.texts.filter(t => t.life > 0.02);
+    this.texts.forEach(t => {
+      t.y += t.vy; t.life -= 0.015;
+      ctx.save(); ctx.globalAlpha = Math.max(0, t.life);
+      ctx.font = `900 ${t.big ? 34 : 26}px Heebo, Arial`; ctx.textAlign = 'center';
+      ctx.strokeStyle = '#120e24'; ctx.lineWidth = 5; ctx.strokeText(t.text, t.x, t.y);
+      ctx.fillStyle = '#fde047'; ctx.fillText(t.text, t.x, t.y); ctx.restore();
+    });
+    if (this.particles.length || this.rings.length || this.texts.length) this.raf = requestAnimationFrame(() => this.loop());
+    else { ctx.clearRect(0, 0, w, h); this.raf = null; }
+  }
+};
+
+const BeatSynth = {
+  ctx: null, master: null, timer: null, step: 0, vol: 0.28,
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.vol;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return true;
+  },
+  setVol(pct) {
+    this.vol = Math.max(0, Math.min(0.6, (Number(pct) / 100) * 0.5));
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.vol, this.ctx.currentTime, 0.04);
+  },
+  note(f, dur, wave, vol) {
+    if (!this.ctx || !this.master) return;
+    const now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = wave; o.frequency.setValueAtTime(f, now);
+    g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(vol, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    o.connect(g); g.connect(this.master); o.start(now); o.stop(now + dur + 0.02);
+  },
+  kick() {
+    if (!this.ctx || !this.master) return;
+    const now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(135, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+    g.gain.setValueAtTime(0.4, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    o.connect(g); g.connect(this.master); o.start(now); o.stop(now + 0.2);
+  },
+  tick() {
+    const s = this.step % 32, bar = Math.floor(s / 8), beat = s % 8;
+    const chords = [[174.6,207.7,261.6,311.1],[233.1,293.7,349.2,415.3],[155.6,196,233.1,293.7],[130.8,164.8,233.1,311.1]];
+    const bass = [87.3, 116.5, 77.8, 65.4];
+    if (beat === 0) {
+      chords[bar].forEach(f => this.note(f, 1.35, 'triangle', 0.07));
+      this.note(bass[bar], 0.9, 'sine', 0.2);
+    }
+    if (beat === 0 || beat === 5) this.kick();
+    if (beat === 4) this.note(392, 0.08, 'triangle', 0.05);
+    this.step++;
+  },
+  start() {
+    this.stop();
+    if (!this.init()) return;
+    this.step = 0; this.tick();
+    this.timer = setInterval(() => this.tick(), 365);
+  },
+  stop() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+};
+
+/* ===== 3. PERSISTENT MUSIC PLAYER (IN-APP YOUTUBE + OFFLINE BEAT) ===== */
+const Music = {
+  ytIdx: 0, ytPlaying: false, minimized: false, offlinePlaying: false, useNoCookie: false,
+  ytTracks: [
+    { id: 'X-yJhGcS7U4', title: 'פופ אינסטרומנטלי ללימודים (Mood Melodies)' },
+    { id: 'n61ULEU7CO0', title: 'לו-פיי היפ-הופ צ׳יל (Lofi Girl)' },
+    { id: 'WSCQwj6dK7U', title: 'ביט היפ-הופ קיצי שמח (LitKidBeats)' },
+    { id: 'RIu4vp_PuXU', title: 'מוזיקת ריכוז קצבית (StockSounds)' },
+    { id: 'P4r9LeM7DiQ', title: 'ביטים רגועים ללימודים (Settle)' }
+  ],
+  loadIframe(id) {
+    const wrap = $('yt-iframe-wrap');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+
+    const host = this.useNoCookie
+      ? 'https://www.youtube-nocookie.com/embed/'
+      : 'https://www.youtube.com/embed/';
+
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.style.width = '100%';
+    iframe.style.height = '170px';
+    iframe.style.border = '0';
+    iframe.style.borderRadius = '10px';
+    iframe.style.display = 'block';
+    iframe.src = `${host}${id}?autoplay=1&rel=0&playsinline=1`;
+    wrap.appendChild(iframe);
+
+    if (window.location.protocol === 'file:') {
+      const note = document.createElement('div');
+      note.style.cssText = 'margin-top:6px; padding:6px 8px; border-radius:8px; background:rgba(251,191,36,0.14); border:1px solid rgba(251,191,36,0.45); color:#fef08a; font-size:0.74rem; line-height:1.4;';
+      note.textContent = '💡 בפתיחה מקובץ מקומי (file://) יוטיוב חוסם הטמעה (שגיאה 153). מומלץ להשתמש ב-🎹 ביט אופליין, ב-↗️ פתח ביוטיוב, או להריץ שרת מקומי (http://localhost:8000).';
+      wrap.appendChild(note);
+    }
+  },
+  mountIframe() {
+    const tr = this.ytTracks[this.ytIdx];
+    setText('yt-dock-title', '📺 ' + tr.title);
+    this.loadIframe(tr.id);
+  },
+  unmountIframe() { setHTML('yt-iframe-wrap', ''); },
+  toggleHost() {
+    this.useNoCookie = !this.useNoCookie;
+    if (this.ytPlaying) this.mountIframe();
+    if (typeof App !== 'undefined' && App.toast) {
+      App.toast(this.useNoCookie ? '🔄 עברנו לשרת youtube-nocookie.com' : '🔄 עברנו לשרת youtube.com הרגיל');
+    }
+  },
+  render() {
+    const sel = $('yt-song-select');
+    if (sel) {
+      if (sel.options.length !== this.ytTracks.length) {
+        sel.innerHTML = this.ytTracks.map((tr, i) => `<option value="${i}">${tr.title}</option>`).join('');
+      }
+      sel.value = String(this.ytIdx);
+    }
+    const tr = this.ytTracks[this.ytIdx];
+    const link = $('music-yt-link'); if (link) link.href = 'https://www.youtube.com/watch?v=' + tr.id;
+    const eq = $('music-eq'); if (eq) eq.classList.toggle('playing', this.ytPlaying || this.offlinePlaying);
+    setText('music-play-btn', this.ytPlaying ? '⏹️ עצרי' : '▶️ נגני');
+    const minBtn = $('music-min-btn');
+    if (minBtn) {
+      minBtn.style.display = this.ytPlaying ? 'inline-flex' : 'none';
+      minBtn.textContent = this.minimized ? '📺 וידאו' : '🔽 מזערי';
+    }
+    const offBtn = $('music-offline-btn');
+    if (offBtn) {
+      offBtn.classList.toggle('btn-offline-on', this.offlinePlaying);
+      offBtn.textContent = this.offlinePlaying ? '⏹️ עצרי ביט' : '🎹 ביט אופליין';
+    }
+    const dock = $('yt-player-dock');
+    if (dock) {
+      dock.classList.toggle('active', this.ytPlaying);
+      dock.classList.toggle('minimized', this.ytPlaying && this.minimized);
+    }
+  },
+  selectTrack(idxStr) {
+    const idx = Number(idxStr);
+    if (isNaN(idx) || idx < 0 || idx >= this.ytTracks.length) return;
+    this.ytIdx = idx;
+    if (this.ytPlaying) this.mountIframe();
+    this.render();
+  },
+  toggleYouTube() {
+    if (this.ytPlaying) { this.ytPlaying = false; this.minimized = false; this.unmountIframe(); }
+    else {
+      if (this.offlinePlaying) { BeatSynth.stop(); this.offlinePlaying = false; }
+      this.ytPlaying = true; this.mountIframe();
+    }
+    this.render();
+  },
+  toggleMinimize() { if (!this.ytPlaying) return; this.minimized = !this.minimized; this.render(); },
+  toggleOfflineBeat() {
+    if (this.offlinePlaying) { BeatSynth.stop(); this.offlinePlaying = false; }
+    else {
+      if (this.ytPlaying) { this.ytPlaying = false; this.minimized = false; this.unmountIframe(); }
+      BeatSynth.start(); this.offlinePlaying = true;
+    }
+    this.render();
+  },
+  next() { this.ytIdx = (this.ytIdx + 1) % this.ytTracks.length; if (this.ytPlaying) this.mountIframe(); this.render(); },
+  prev() { this.ytIdx = (this.ytIdx - 1 + this.ytTracks.length) % this.ytTracks.length; if (this.ytPlaying) this.mountIframe(); this.render(); }
+};
+
+/* ===== 4. PHOTO STUDIO CATALOG (VERIFIED PEXELS PHOTOGRAPHY) ===== */
+const pexelsUrl = (pid, w = 600) => `https://images.pexels.com/photos/${pid}/pexels-photo-${pid}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+function imgFallback(img, fbPid) {
+  if (!img.dataset.fb) { img.dataset.fb = '1'; img.src = pexelsUrl(fbPid, 600); }
+  else { img.style.display = 'none'; }
+}
+
+const STUDIO_CATS = [
+  { id: 'look', label: '💃 לוק (סטייל)' },
+  { id: 'bg', label: '🏢 רקע סטודיו' },
+  { id: 'fashion', label: '👟 אופנה וסטריט' },
+  { id: 'squishy', label: '🧸 סקווישיז' },
+  { id: 'ambient', label: '💡 תאורה ואווירה' }
+];
+
+const STUDIO_ITEMS = {
+  look: [
+    { id: 'look1', name: 'סטייל היפ-הופ אורבני', pid: '3755706', price: 0 },
+    { id: 'look2', name: 'לוק סטריט קליל', pid: '1755385', price: 450 },
+    { id: 'look3', name: 'סטייל קפוצ׳ון שיק', pid: '1926769', price: 650 },
+    { id: 'look4', name: 'אופנת ניאון קולית', pid: '2887766', price: 950 },
+    { id: 'look5', name: 'לוק כוכבת פופ', pid: '3622614', price: 1500 },
+    { id: 'look6', name: 'סטייל סטודיו וי-איי-פי', pid: '1536619', price: 2200 }
+  ],
+  bg: [
+    { id: 'bg1', name: 'במת הופעות ניאון', pid: '1763075', price: 0 },
+    { id: 'bg2', name: 'אווירת מועדון אורות', pid: '2240771', price: 500 },
+    { id: 'bg3', name: 'סטודיו ריקוד נוצץ', pid: '2034851', price: 850 },
+    { id: 'bg4', name: 'חדר אסתטי חלומי', pid: '1571460', price: 1100 },
+    { id: 'bg5', name: 'לופט מעוצב מודרני', pid: '1457842', price: 1600 },
+    { id: 'bg6', name: 'במת פסטיבל ענקית', pid: '1105666', price: 2100 }
+  ],
+  fashion: [
+    { id: 'fash1', name: 'סניקרס היי-טופ', pid: '2529148', price: 0 },
+    { id: 'fash2', name: 'נעלי סטריט לבנות', pid: '1598505', price: 450 },
+    { id: 'fash3', name: 'תיק מיני מעוצב', pid: '1152077', price: 650 },
+    { id: 'fash4', name: 'ז׳קט ג׳ינס סטריט', pid: '1040945', price: 900 },
+    { id: 'fash5', name: 'קולקציית שיק אורבני', pid: '934070', price: 1400 },
+    { id: 'fash6', name: 'אקססוריז פרימיום', pid: '298863', price: 1900 }
+  ],
+  squishy: [
+    { id: 'sq1', name: 'סקווישי דונאט ורוד', pid: '1191639', price: 0 },
+    { id: 'sq2', name: 'סקווישי מקרון מתוק', pid: '205961', price: 450 },
+    { id: 'sq3', name: 'סקווישי גלידה צבעונית', pid: '1028714', price: 650 },
+    { id: 'sq4', name: 'סקווישי שייק פסטל', pid: '1346347', price: 950 },
+    { id: 'sq5', name: 'סקווישי מאפה חמוד', pid: '1775043', price: 1450 },
+    { id: 'sq6', name: 'סקווישי עוגת קשת', pid: '1854652', price: 2000 }
+  ],
+  ambient: [
+    { id: 'amb1', name: 'ניאון ורוד', badge: '💖 ניאון ורוד', grad: 'radial-gradient(circle at 30% 20%, #f472b6, #8b5cf6)', price: 0 },
+    { id: 'amb2', name: 'סייבר טורקיז', badge: '⚡ סייבר טורקיז', grad: 'linear-gradient(135deg, #22d3ee, #3b82f6)', price: 450 },
+    { id: 'amb3', name: 'זהב שקיעה', badge: '🌅 זהב שקיעה', grad: 'linear-gradient(135deg, #fbbf24, #ec4899)', price: 650 },
+    { id: 'amb4', name: 'סגול חלומי', badge: '🌌 סגול חלומי', grad: 'radial-gradient(circle at 70% 30%, #a855f7, #312e81)', price: 900 },
+    { id: 'amb5', name: 'אור יום נקי', badge: '☀️ אור יום נקי', grad: 'linear-gradient(135deg, #ffffff, #bae6fd)', price: 1400 },
+    { id: 'amb6', name: 'מסיבת דיסקו', badge: '🪩 מסיבת דיסקו', grad: 'linear-gradient(135deg, #f472b6, #22d3ee, #fbbf24)', price: 1850 }
+  ]
+};
+
+function renderStudioShowcaseHTML(isWide) {
+  const eq = App.state.equipped;
+  const bgItem = STUDIO_ITEMS.bg.find(x => x.id === eq.bg) || STUDIO_ITEMS.bg[0];
+  const lookItem = STUDIO_ITEMS.look.find(x => x.id === eq.look) || STUDIO_ITEMS.look[0];
+  const ambItem = STUDIO_ITEMS.ambient.find(x => x.id === eq.ambient) || STUDIO_ITEMS.ambient[0];
+  const ootdIds = eq.ootd && eq.ootd.length ? eq.ootd : ['fash1'];
+  const ootdItems = ootdIds.map(id => STUDIO_ITEMS.fashion.find(x => x.id === id)).filter(Boolean);
+
+  return `
+    <div class="studio-stage ${isWide ? 'wide' : ''}" style="background-image:url('${pexelsUrl(bgItem.pid, 1200)}');">
+      <div class="studio-ambient" style="background:${ambItem.grad};"></div>
+      <div class="studio-top-bar">
+        <span class="studio-badge">★ הסטודיו של רוני • ${bgItem.name}</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="studio-badge">${ambItem.badge}</span>
+          ${isWide ? `<button class="btn btn-ghost btn-sm" onclick="App.toggleCinemaMode()">${App.cinemaMode ? '🎨 חזרה לעיצוב' : '🖼️ תצוגה מלאה'}</button>` : ''}
+        </div>
+      </div>
+      <div class="studio-mid">
+        <div class="roni-portrait-frame">
+          <img src="${pexelsUrl(lookItem.pid, 600)}" alt="${lookItem.name}" onerror="imgFallback(this, '3755706')">
+          <div class="portrait-caption">💃 ${lookItem.name}</div>
+        </div>
+      </div>
+      <div class="studio-bottom-dock">
+        <div class="dock-group">
+          <span class="dock-label">👟 OOTD:</span>
+          ${ootdItems.map(f => `<img class="ootd-thumb" src="${pexelsUrl(f.pid, 300)}" alt="${f.name}" title="${f.name}" onerror="imgFallback(this, '2529148')">`).join('')}
+        </div>
+        <div class="dock-group">
+          <span class="dock-label">🧸 סקווישיז:</span>
+          ${STUDIO_ITEMS.squishy.map(sq => {
+            const owned = App.state.unlocked.includes(sq.id) || sq.price === 0;
+            return `<button class="squishy-btn ${owned ? '' : 'locked'}" title="${sq.name}" onclick="App.squishMe(this, ${owned})">
+              <img src="${pexelsUrl(sq.pid, 300)}" alt="${sq.name}" onerror="imgFallback(this, '1191639')">
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ===== 5. INTERACTIVE 3D OFEK-STYLE CANVAS ENGINE ===== */
+const Canvas3D = {
+  el: null, ctx: null, shape: null, mode: 'view', onInteract: null,
+  rotX: -0.42, rotY: 0.58, dragging: false, lastX: 0, lastY: 0,
+  xray: true, activeColor: '#f472b6', sliceSplit: 0, sliceDir: 'parallel',
+  volDims: [3, 2, 2], volFilled: 0,
+  paintedFaces: {}, paintedEdges: {}, clickedVerts: {}, redVertex: -1,
+
+  init() {
+    this.el = $('geo-canvas');
+    if (!this.el) return;
+    this.ctx = this.el.getContext('2d');
+    const getPos = e => {
+      const r = this.el.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: (t.clientX - r.left) * (this.el.width / r.width), y: (t.clientY - r.top) * (this.el.height / r.height) };
+    };
+    let moved = false;
+    const down = e => { this.dragging = true; moved = false; const p = getPos(e); this.lastX = p.x; this.lastY = p.y; };
+    const move = e => {
+      if (!this.dragging) return;
+      const p = getPos(e);
+      const dx = p.x - this.lastX, dy = p.y - this.lastY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      this.rotY += dx * 0.012; this.rotX += dy * 0.012;
+      this.lastX = p.x; this.lastY = p.y;
+      this.draw();
+    };
+    const up = e => {
+      if (this.dragging && !moved) {
+        const r = this.el.getBoundingClientRect();
+        const t = e.changedTouches ? e.changedTouches[0] : e;
+        this.handleClick((t.clientX - r.left) * (this.el.width / r.width), (t.clientY - r.top) * (this.el.height / r.height));
+      }
+      this.dragging = false;
+    };
+    this.el.addEventListener('mousedown', down);
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+    this.el.addEventListener('touchstart', down, { passive: true });
+    this.el.addEventListener('touchmove', move, { passive: true });
+    this.el.addEventListener('touchend', up);
+  },
+
+  makePrism(n, r = 1.1, h = 1.55, sx = 1, sz = 1, topScale = 1) {
+    const verts = [], faces = [], edges = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.PI / n;
+      verts.push([Math.cos(a) * r * sx * topScale, -h / 2, Math.sin(a) * r * sz * topScale]);
+    }
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.PI / n;
+      verts.push([Math.cos(a) * r * sx, h / 2, Math.sin(a) * r * sz]);
+    }
+    const top = [], bot = [];
+    for (let i = 0; i < n; i++) { top.push(i); bot.push(n + i); }
+    faces.push({ idx: top, isBase: true }, { idx: bot, isBase: true });
+    for (let i = 0; i < n; i++) {
+      const ni = (i + 1) % n;
+      faces.push({ idx: [i, ni, n + ni, n + i], isBase: false });
+      edges.push([i, ni], [n + i, n + ni], [i, n + i]);
+    }
+    return { kind: 'poly', n, verts, faces, edges };
+  },
+
+  makePyramid(n = 4) {
+    const verts = [], faces = [], edges = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.PI / 4;
+      verts.push([Math.cos(a) * 1.2, 0.8, Math.sin(a) * 1.2]);
+    }
+    verts.push([0, -1.0, 0]);
+    const base = [];
+    for (let i = 0; i < n; i++) base.push(i);
+    faces.push({ idx: base, isBase: true });
+    for (let i = 0; i < n; i++) {
+      const ni = (i + 1) % n;
+      faces.push({ idx: [i, ni, n], isBase: false });
+      edges.push([i, ni], [i, n]);
+    }
+    return { kind: 'poly', n, verts, faces, edges };
+  },
+
+  load(cfg, mode, cb) {
+    this.mode = mode || 'view';
+    this.onInteract = cb;
+    this.paintedFaces = {}; this.paintedEdges = {}; this.clickedVerts = {};
+    this.sliceSplit = 0; this.rotX = -0.42; this.rotY = 0.58;
+    this.redVertex = cfg && cfg.redVertex != null ? cfg.redVertex : -1;
+    this.sliceDir = cfg && cfg.sliceDir ? cfg.sliceDir : 'parallel';
+    this.volDims = cfg && cfg.dims ? cfg.dims : [3, 2, 2];
+    this.volFilled = cfg && cfg.prefill ? cfg.prefill : 0;
+
+    const t = cfg ? cfg.type : 'box';
+    if (t === 'box') this.shape = this.makePrism(4, 1.15, 1.3, 1.35, 0.85, 1);
+    else if (t === 'cube') this.shape = this.makePrism(4, 1.1, 1.55, 1, 1, 1);
+    else if (t === 'prism') this.shape = this.makePrism(cfg.n || 5, 1.15, 1.6, 1, 1, 1);
+    else if (t === 'frustum') this.shape = this.makePrism(4, 1.25, 1.45, 1, 1, 0.55);
+    else if (t === 'pyramid') this.shape = this.makePyramid(cfg.n || 4);
+    else if (t === 'cylinder') this.shape = { kind: 'cylinder' };
+    else if (t === 'cone') this.shape = { kind: 'cone' };
+    else if (t === 'sphere') this.shape = { kind: 'sphere' };
+    else if (t === 'volume') this.shape = { kind: 'volume' };
+    else this.shape = this.makePrism(4, 1.15, 1.3, 1.2, 0.9, 1);
+
+    this.renderControls();
+    this.draw();
+  },
+
+  project(p) {
+    const cx = Math.cos(this.rotX), sx = Math.sin(this.rotX);
+    const cy = Math.cos(this.rotY), sy = Math.sin(this.rotY);
+    const x1 = p[0] * cy - p[2] * sy;
+    const z1 = p[0] * sy + p[2] * cy;
+    const y2 = p[1] * cx - z1 * sx;
+    const z2 = p[1] * sx + z1 * cx;
+    const scale = 335 / (z2 + 5.2);
+    return { x: this.el.width / 2 + x1 * scale, y: this.el.height / 2 + y2 * scale, z: z2 };
+  },
+
+  draw() {
+    if (!this.ctx || !this.shape) return;
+    const ctx = this.ctx, w = this.el.width, h = this.el.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (this.shape.kind === 'cylinder' || this.shape.kind === 'cone' || this.shape.kind === 'sphere') {
+      this.drawCurved(ctx, w, h); return;
+    }
+    if (this.shape.kind === 'volume') { this.drawVolumeCubes(ctx); return; }
+
+    const offset = this.mode === 'slice' ? this.sliceSplit * 0.52 : 0;
+    const proj = this.shape.verts.map((v, i) => {
+      let y = v[1];
+      if (this.mode === 'slice' && this.sliceDir === 'parallel') y += (i >= this.shape.n ? offset : -offset);
+      return this.project([v[0], y, v[2]]);
+    });
+    this._proj = proj;
+
+    const sorted = this.shape.faces.map((f, fi) => ({
+      f, fi, avgZ: f.idx.reduce((s, vi) => s + proj[vi].z, 0) / f.idx.length
+    })).sort((a, b) => b.avgZ - a.avgZ);
+
+    sorted.forEach(({ f, fi }) => {
+      ctx.beginPath();
+      f.idx.forEach((vi, k) => k === 0 ? ctx.moveTo(proj[vi].x, proj[vi].y) : ctx.lineTo(proj[vi].x, proj[vi].y));
+      ctx.closePath();
+      const painted = this.paintedFaces[fi];
+      ctx.fillStyle = painted ? painted : (f.isBase ? 'rgba(34, 211, 238, 0.22)' : 'rgba(139, 92, 246, 0.24)');
+      ctx.fill();
+      ctx.save();
+      if (this.xray) ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = this.xray ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.82)';
+      ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+    });
+
+    this.shape.edges.forEach((e, ei) => {
+      const a = proj[e[0]], b = proj[e[1]];
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = this.paintedEdges[ei] || 'rgba(255,255,255,0.8)';
+      ctx.lineWidth = this.paintedEdges[ei] ? 4.5 : 1.8;
+      ctx.stroke();
+    });
+
+    if (this.mode === 'slice') {
+      const pts = this.sliceDir === 'parallel'
+        ? [[-1.6, 0, -1.6], [1.6, 0, -1.6], [1.6, 0, 1.6], [-1.6, 0, 1.6]]
+        : [[0, -1.3, -1.6], [0, -1.3, 1.6], [0, 1.3, 1.6], [0, 1.3, -1.6]];
+      const pp = pts.map(p => this.project(p));
+      ctx.beginPath();
+      pp.forEach((p, k) => k === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.34)'; ctx.fill();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+
+    proj.forEach((p, vi) => {
+      const isRed = vi === this.redVertex, isClicked = this.clickedVerts[vi];
+      if (this.mode === 'vertex' || isRed || isClicked) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isRed ? 8 : (isClicked ? 7 : 5), 0, Math.PI * 2);
+        ctx.fillStyle = isRed ? '#f43f5e' : (isClicked ? '#22d3ee' : '#fbbf24');
+        ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+      }
+    });
+  },
+
+  drawCurved(ctx, w, h) {
+    const cx = w / 2, cy = h / 2;
+    ctx.save();
+    if (this.shape.kind === 'sphere') {
+      const g = ctx.createRadialGradient(cx - 28, cy - 28, 12, cx, cy, 92);
+      g.addColorStop(0, '#22d3ee'); g.addColorStop(0.55, '#8b5cf6'); g.addColorStop(1, '#1e1145');
+      ctx.beginPath(); ctx.arc(cx, cy, 90, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2; ctx.stroke();
+    } else if (this.shape.kind === 'cylinder') {
+      ctx.fillStyle = 'rgba(139,92,246,0.35)'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.2;
+      ctx.fillRect(cx - 64, cy - 72, 128, 144);
+      ctx.beginPath(); ctx.ellipse(cx, cy - 72, 64, 21, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(34,211,238,0.35)'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx, cy + 72, 64, 21, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(139,92,246,0.3)'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 64, cy - 72); ctx.lineTo(cx - 64, cy + 72); ctx.moveTo(cx + 64, cy - 72); ctx.lineTo(cx + 64, cy + 72); ctx.stroke();
+    } else if (this.shape.kind === 'cone') {
+      ctx.beginPath(); ctx.moveTo(cx, cy - 92); ctx.lineTo(cx - 70, cy + 72); ctx.lineTo(cx + 70, cy + 72); ctx.closePath();
+      ctx.fillStyle = 'rgba(244,114,182,0.32)'; ctx.fill(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx, cy + 72, 70, 21, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(251,191,36,0.35)'; ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  },
+
+  drawVolumeCubes(ctx) {
+    const [L, W, H] = this.volDims, total = L * W * H, s = 0.42;
+    const ox = -(L * s) / 2, oy = (H * s) / 2, oz = -(W * s) / 2;
+    const corners = [
+      [ox, oy, oz], [ox + L*s, oy, oz], [ox + L*s, oy, oz + W*s], [ox, oy, oz + W*s],
+      [ox, oy - H*s, oz], [ox + L*s, oy - H*s, oz], [ox + L*s, oy - H*s, oz + W*s], [ox, oy - H*s, oz + W*s]
+    ].map(p => this.project(p));
+    [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b]) => {
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(corners[a].x, corners[a].y); ctx.lineTo(corners[b].x, corners[b].y); ctx.stroke();
+    });
+    const cubes = [];
+    let count = 0;
+    for (let y = 0; y < H; y++) for (let z = 0; z < W; z++) for (let x = 0; x < L; x++) {
+      if (count < this.volFilled) {
+        cubes.push({ y, pr: this.project([ox + (x + 0.5) * s, oy - (y + 0.5) * s, oz + (z + 0.5) * s]) });
+      }
+      count++;
+    }
+    cubes.sort((a, b) => b.pr.z - a.pr.z);
+    cubes.forEach(c => {
+      const r = 13;
+      ctx.fillStyle = c.y % 2 === 0 ? 'rgba(34,211,238,0.78)' : 'rgba(244,114,182,0.78)';
+      ctx.strokeStyle = '#120e24'; ctx.lineWidth = 1.2;
+      ctx.fillRect(c.pr.x - r, c.pr.y - r, r * 2, r * 2);
+      ctx.strokeRect(c.pr.x - r, c.pr.y - r, r * 2, r * 2);
+    });
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(`קוביות 1 סמ״ק בתיבה: ${this.volFilled} / ${total}`, this.el.width / 2, 24);
+  },
+
+  handleClick(x, y) {
+    if (!this.shape || this.shape.kind !== 'poly' || !this._proj) return;
+    if (this.mode === 'vertex') {
+      let best = -1, bestD = 22;
+      this._proj.forEach((p, i) => { const d = Math.hypot(p.x - x, p.y - y); if (d < bestD) { bestD = d; best = i; } });
+      if (best >= 0) {
+        this.clickedVerts[best] = !this.clickedVerts[best];
+        this.draw();
+        if (this.onInteract) this.onInteract({ type: 'vertex', idx: best, count: Object.values(this.clickedVerts).filter(Boolean).length });
+      }
+    } else if (this.mode === 'edge') {
+      let best = -1, bestD = 18;
+      this.shape.edges.forEach((e, i) => {
+        const a = this._proj[e[0]], b = this._proj[e[1]];
+        const d = Math.hypot((a.x + b.x) / 2 - x, (a.y + b.y) / 2 - y);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      if (best >= 0) {
+        this.paintedEdges[best] = this.activeColor;
+        this.draw();
+        if (this.onInteract) this.onInteract({ type: 'edge', idx: best, edges: this.paintedEdges });
+      }
+    } else if (this.mode === 'face') {
+      let best = -1, bestD = 44;
+      this.shape.faces.forEach((f, i) => {
+        const mx = f.idx.reduce((s, vi) => s + this._proj[vi].x, 0) / f.idx.length;
+        const my = f.idx.reduce((s, vi) => s + this._proj[vi].y, 0) / f.idx.length;
+        const d = Math.hypot(mx - x, my - y);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      if (best >= 0) {
+        this.paintedFaces[best] = 'rgba(244, 114, 182, 0.65)';
+        this.draw();
+        if (this.onInteract) this.onInteract({ type: 'face', idx: best, isBase: this.shape.faces[best].isBase });
+      }
+    }
+  },
+
+  renderControls() {
+    const c = $('canvas-controls'), ins = $('canvas-instruction');
+    if (!c || !ins) return;
+    let html = `
+      <button class="btn btn-ghost btn-sm" onclick="Canvas3D.toggleXray()">🔍 רנטגן</button>
+      <button class="btn btn-ghost btn-sm" onclick="Canvas3D.preset(-0.42, 0.58)">🔄 איפוס זווית</button>
+      <button class="btn btn-ghost btn-sm" onclick="Canvas3D.preset(-1.35, 0)">⬇️ מבט על</button>`;
+    if (this.mode === 'face') ins.textContent = '👆 סובבי בגרירה ולחצי על פאה כדי לצבוע אותה!';
+    else if (this.mode === 'edge') {
+      ins.textContent = '🎨 בחרי צבע ולחצי על המקצועות בגוף כדי לצבוע אותם!';
+      html += ['#f472b6', '#22d3ee', '#fbbf24'].map(col =>
+        `<span class="color-dot ${this.activeColor===col?'active':''}" style="background:${col}" onclick="Canvas3D.setColor('${col}')"></span>`
+      ).join('');
+    } else if (this.mode === 'vertex') ins.textContent = '👆 לחצי על הקודקודים הזוהרים כדי לסמן אותם!';
+    else if (this.mode === 'slice') {
+      ins.textContent = '✂️ לחצי על הכפתור כדי לחתוך ולהפריד את המנסרה!';
+      html += `<button class="btn btn-gold btn-sm" onclick="Canvas3D.toggleSlice()">✂️ חתכי!</button>`;
+    } else if (this.shape && this.shape.kind === 'volume') {
+      ins.textContent = '🧊 מלאי את התיבה בקוביות של 1 סמ״ק כדי לראות את הנפח!';
+      html += `
+        <button class="btn btn-cyan btn-sm" onclick="Canvas3D.addLayer()">➕ מלאי שכבה</button>
+        <button class="btn btn-primary btn-sm" onclick="Canvas3D.fillAll()">🧊 מלאי הכל</button>
+        <button class="btn btn-ghost btn-sm" onclick="Canvas3D.clearVol()">🧹 רוקני</button>`;
+    } else ins.textContent = '🖱️ גררי עם העכבר או האצבע כדי לסובב את הגוף ב-360°';
+    c.innerHTML = html;
+  },
+  toggleXray() { this.xray = !this.xray; this.draw(); },
+  preset(rx, ry) { this.rotX = rx; this.rotY = ry; this.draw(); },
+  setColor(col) { this.activeColor = col; this.renderControls(); },
+  toggleSlice() { this.sliceSplit = this.sliceSplit ? 0 : 1; this.draw(); },
+  addLayer() { const [L, W, H] = this.volDims; this.volFilled = Math.min(L * W * H, this.volFilled + L * W); this.draw(); },
+  fillAll() { const [L, W, H] = this.volDims; this.volFilled = L * W * H; this.draw(); },
+  clearVol() { this.volFilled = 0; this.draw(); }
+};
+
+/* ===== 6. 5 CORE MODULES & PARAMETRIC QUESTION POOLS (160 STUDY + 50 EXAM) ===== */
+const MODULES = [
+  {
+    id: 'polyhedra', icon: '💎', title: 'פאון או לא פאון?',
+    desc: 'זיהוי פאונים, פאות, קודקודים, מקצועות, תיבה וקובייה',
+    memo: '• <b>פאון</b> בנוי <b>רק ממצולעים</b> (ללא משטחים עגולים).<br>• המצולעים הם <b>פאות</b>, הצלעות הן <b>מקצועות</b>, והפינות הן <b>קודקודים</b>.<br>• <b>תיבה</b>: כל פאותיה מלבנים (6 פאות, 8 קודקודים, 12 מקצועות). <b>קובייה</b>: תיבה שכל פאותיה ריבועים.'
+  },
+  {
+    id: 'boxes', icon: '👟', title: 'תיבות וממדים',
+    desc: 'צלעות שוות בתיבה, 3 ממדים מקודקוד אחד ופאות ריבועיות',
+    memo: '• מכל קודקוד של תיבה יוצאות <b>3 צלעות</b> — אורכיהן הם <b>ממדי התיבה</b>.<br>• בתיבה יש 4 מקצועות לכל ממד (סה״כ 12 מקצועות).<br>• 2 ממדים שווים = 2 פאות ריבועיות. 3 ממדים שווים = <b>קובייה</b>!'
+  },
+  {
+    id: 'prisms', icon: '🏙️', title: 'הכרת המנסרה וחיתוכים',
+    desc: 'מנסרה ישרה, בסיסים ומעטפת, תיבה כמנסרה וחיתוכים',
+    memo: '• <b>מנסרה ישרה</b>: שני <b>בסיסים</b> מצולעים חופפים ומקבילים + <b>מעטפת</b> של מלבנים.<br>• שם המנסרה נקבע לפי צורת הבסיס.<br>• כל תיבה היא מנסרה מרובעת, אך לא כל מנסרה מרובעת היא תיבה.'
+  },
+  {
+    id: 'formulas', icon: '🧠', title: 'תכונות המנסרה, חישובים וחידות',
+    desc: 'נוסחאות קודקודים/מקצועות/פאות, חידות הפוכות, זוגי/אי-זוגי ואוילר',
+    memo: 'במנסרה שלבסיס שלה <span class="ltr">n</span> צלעות:<br>• <b>קודקודים</b> = <span class="ltr">n × 2</span> (תמיד זוגי!)<br>• <b>מקצועות</b> = <span class="ltr">n × 3</span> (תמיד מתחלק ב-3!)<br>• <b>פאות</b> = <span class="ltr">n + 2</span><br>• <b>נוסחת אוילר</b>: פאות + קודקודים − מקצועות = 2.'
+  },
+  {
+    id: 'volume', icon: '📦', title: 'חישוב נפח תיבה',
+    desc: 'השוואת נפחים, קוביות 1 סמ״ק, אורך×רוחב×גובה וממד חסר',
+    memo: '• <b>נפח תיבה</b> = אורך × רוחב × גובה (ביחידות של <b>סמ״ק</b>).<br>• מציאת <b>ממד חסר</b>: מחלקים את הנפח במכפלת שני הממדים הנתונים.<br>• נפח קובייה שצלעה <span class="ltr">a</span> הוא <span class="ltr">a × a × a</span>.'
+  }
+];
+
+const PRISM_NAMES = { 3:'משולשת', 4:'מרובעת', 5:'מחומשת', 6:'משושה', 7:'משובעת', 8:'מתומנת', 9:'מתושעת', 10:'מעושרת', 11:'בת 11 צלעות', 12:'בת 12 צלעות' };
+
+function buildStudyPools() {
+  const pools = { polyhedra: [], boxes: [], prisms: [], formulas: [], volume: [] };
+  const add = (mod, sub, q) => pools[mod].push({ id: `${mod}_${sub}_${pools[mod].length}`, mod, sub, ...q });
+
+  // 1. POLYHEDRA (4 x 8 = 32)
+  [['גליל','cylinder','לא פאון','לגליל יש בסיסים עגולים ומעטפת מעוגלת.'],
+   ['קובייה','cube','פאון','הקובייה בנויה מ-6 ריבועים (מצולעים) בלבד.'],
+   ['כדור','sphere','לא פאון','לכדור אין מצולעים — כולו מעוגל.'],
+   ['פירמידה מרובעת','pyramid','פאון','בנויה מריבוע ומ-4 משולשים — כולם מצולעים.'],
+   ['חרוט','cone','לא פאון','לחרוט יש בסיס עגול, לכן אינו פאון.'],
+   ['תיבה','box','פאון','התיבה בנויה מ-6 מלבנים (מצולעים).'],
+   ['מנסרה משולשת','prism','פאון','בנויה מ-2 משולשים ו-3 מלבנים — כולם מצולעים.'],
+   ['פירמידה קטומה','frustum','פאון','בנויה ממרובעים (מצולעים) בלבד, לכן היא פאון.']
+  ].forEach(([name, st, ans, exp], i) => add('polyhedra', 'classify_solid', {
+    type: 'mc', prompt: `הסתכלי על הגוף (${name}). האם זה פאון או לא פאון?`,
+    options: ['פאון', 'לא פאון'], answer: ans, explain: exp,
+    hints: ['בדקי אם כל הפאות שטוחות ובנויות ממצולעים.', 'גופים עם עיגולים אינם פאונים.', exp],
+    canvas: { type: st, n: i === 6 ? 3 : 4 }, mode: 'view'
+  }));
+  for (let i = 0; i < 8; i++) {
+    const isV = i % 2 === 0;
+    add('polyhedra', 'parts_identify', {
+      type: 'canvas_check',
+      prompt: isV ? 'לחצי על 2 קודקודים בגוף התלת-ממדי כדי לסמן אותם!' : 'לחצי על אחת הפאות של הגוף כדי לצבוע אותה!',
+      target: isV ? { kind: 'vertex', min: 2 } : { kind: 'face', min: 1 },
+      explain: isV ? 'קודקוד הוא נקודת המפגש של המקצועות.' : 'פאה היא אחד המצולעים המרכיבים את הפאון.',
+      hints: ['סובבי את הגוף ולחצי ישירות על הקנבס.', isV ? 'חפשי את הנקודות הצהובות בפינות.' : 'לחצי במרכז אחד המצולעים.', 'עוד לחיצה אחת ותצליחי!'],
+      canvas: { type: i % 3 === 0 ? 'cube' : (i % 3 === 1 ? 'box' : 'prism'), n: 5 }, mode: isV ? 'vertex' : 'face'
+    });
+  }
+  [['5, 5, 5','קובייה (והיא גם תיבה)'],['6, 4, 3','תיבה שאינה קובייה'],['8, 8, 8','קובייה (והיא גם תיבה)'],['10, 5, 5','תיבה שאינה קובייה'],
+   ['7, 7, 7','קובייה (והיא גם תיבה)'],['9, 2, 4','תיבה שאינה קובייה'],['4, 4, 4','קובייה (והיא גם תיבה)'],['12, 6, 3','תיבה שאינה קובייה']
+  ].forEach(([dims, ans]) => add('polyhedra', 'box_cube', {
+    type: 'mc', prompt: `לתיבה ממדים <span class="ltr">${dims}</span> ס״מ. איזה גוף זה?`,
+    options: ['קובייה (והיא גם תיבה)', 'תיבה שאינה קובייה', 'פירמידה', 'לא פאון'], answer: ans,
+    explain: 'כשכל שלושת הממדים שווים — כל הפאות הן ריבועים, ולכן זו קובייה.',
+    hints: ['בדקי האם כל 3 הממדים שווים.', 'בקובייה כל הצלעות שוות.', 'אם יש ממד שונה — זו תיבה שאינה קובייה.'],
+    canvas: { type: ans.includes('קובייה (') ? 'cube' : 'box' }, mode: 'view'
+  }));
+  [['כמה פאות יש לתיבה?',6,'box'],['כמה קודקודים יש לתיבה?',8,'box'],['כמה מקצועות יש לתיבה?',12,'box'],['כמה פאות יש לקובייה?',6,'cube'],
+   ['כמה קודקודים יש לקובייה?',8,'cube'],['כמה מקצועות יש לקובייה?',12,'cube'],['כמה פאות יש לפירמידה מרובעת?',5,'pyramid'],['כמה קודקודים יש לפירמידה מרובעת?',5,'pyramid']
+  ].forEach(([p, ans, st]) => add('polyhedra', 'basic_counts', {
+    type: 'num', prompt: p, answer: ans, explain: `התשובה הנכונה היא ${ans}.`,
+    hints: ['סובבי את הגוף בקנבס וספרי.', 'השתמשי בכפתור הרנטגן.', 'לתיבה/קובייה יש 6 פאות, 8 קודקודים ו-12 מקצועות.'],
+    canvas: { type: st, n: 4 }, mode: 'view'
+  }));
+
+  // 2. BOXES (4 x 8 = 32)
+  for (let i = 0; i < 8; i++) add('boxes', 'equal_edges', {
+    type: 'canvas_check', prompt: 'צבעי לפחות 3 מקצועות של התיבה בקנבס (בחרי צבע ולחצי על הצלעות)!',
+    target: { kind: 'edge', min: 3 }, explain: 'בתיבה כל קבוצה של 4 מקצועות מקבילים שווה באורכה.',
+    hints: ['בחרי צבע מתחת לקנבס.', 'לחצי על אמצע של 3 צלעות שונות בתיבה.', 'נשאר רק לצבוע 3 צלעות!'],
+    canvas: { type: 'box' }, mode: 'edge'
+  });
+  const dimSets = [[12,5,6],[10,7,5],[8,4,6],[9,3,5],[11,4,4],[7,6,2],[14,5,3],[8,8,5]];
+  dimSets.forEach(([a,b,c]) => add('boxes', 'red_vertex', {
+    type: 'num', prompt: `מהקודקוד האדום בתיבה יוצאות 3 צלעות באורכים ${a} ס״מ, ${b} ס״מ ו-${c} ס״מ. מהו סכום שלושת הממדים?`,
+    answer: a+b+c, explain: `${a} + ${b} + ${c} = ${a+b+c} ס״מ.`,
+    hints: ['מכל קודקוד של תיבה יוצאים 3 ממדים.', 'חברי את שלושת המספרים.', `${a} + ${b} + ${c} = ?`],
+    canvas: { type: 'box', redVertex: 0 }, mode: 'edge'
+  }));
+  [['8, 8, 6','כן — יש לה 2 פאות ריבועיות'],['12, 5, 6','לא — כל פאותיה מלבנים שאינם ריבועים'],
+   ['5, 5, 5','כן — כל 6 פאותיה הן ריבועים (קובייה)'],['9, 4, 4','כן — יש לה 2 פאות ריבועיות'],
+   ['10, 7, 3','לא — כל פאותיה מלבנים שאינם ריבועים'],['6, 6, 6','כן — כל 6 פאותיה הן ריבועים (קובייה)'],
+   ['15, 15, 2','כן — יש לה 2 פאות ריבועיות'],['11, 8, 4','לא — כל פאותיה מלבנים שאינם ריבועים']
+  ].forEach(([d, ans]) => add('boxes', 'square_faces', {
+    type: 'mc', prompt: `לתיבה ממדים <span class="ltr">${d}</span> ס״מ. האם יש לה פאות בצורת ריבוע?`,
+    options: ['כן — יש לה 2 פאות ריבועיות', 'כן — כל 6 פאותיה הן ריבועים (קובייה)', 'לא — כל פאותיה מלבנים שאינם ריבועים'],
+    answer: ans, explain: 'פאה היא ריבוע כאשר שני הממדים שיוצרים אותה שווים.',
+    hints: ['בדקי כמה ממדים שווים יש ברשימה.', '2 שווים = 2 פאות ריבועיות. 3 שווים = קובייה.', 'אין ממדים שווים = אין פאות ריבועיות.'],
+    canvas: { type: ans.includes('קובייה') ? 'cube' : 'box' }, mode: 'view'
+  }));
+  dimSets.forEach(([a,b,c]) => add('boxes', 'edge_math', {
+    type: 'num', prompt: `לתיבת סניקרס ממדים ${a}, ${b} ו-${c} ס״מ. מהו סכום אורכי כל 12 המקצועות שלה?`,
+    answer: 4*(a+b+c), explain: `לכל ממד 4 מקצועות: 4 × (${a}+${b}+${c}) = ${4*(a+b+c)} ס״מ.`,
+    hints: ['בתיבה יש 4 מקצועות מכל ממד.', `סכום 3 הממדים הוא ${a+b+c}.`, `כפלי ${a+b+c} ב-4.`],
+    canvas: { type: 'box' }, mode: 'view'
+  }));
+
+  // 3. PRISMS (4 x 8 = 32)
+  [['מנסרה משולשת','prism',3,'מנסרה ישרה'],['מנסרה מחומשת','prism',5,'מנסרה ישרה'],
+   ['פירמידה קטומה','frustum',4,'לא מנסרה'],['פירמידה מרובעת','pyramid',4,'לא מנסרה'],
+   ['גליל','cylinder',4,'לא מנסרה'],['מנסרה משושה','prism',6,'מנסרה ישרה'],
+   ['חרוט','cone',4,'לא מנסרה'],['תיבה','box',4,'מנסרה ישרה']
+  ].forEach(([name, st, n, ans]) => add('prisms', 'is_prism', {
+    type: 'mc', prompt: `בדקי את הגוף בקנבס (${name}): האם זו מנסרה ישרה?`,
+    options: ['מנסרה ישרה', 'לא מנסרה'], answer: ans,
+    explain: ans==='לא מנסרה'?'למנסרה ישרה יש שני בסיסים מצולעים חופפים ומקבילים ומעטפת מלבנים.':'כן! יש שני בסיסים חופפים ומקבילים ומעטפת מלבנים.',
+    hints: ['בדקי שיש שני בסיסים מצולעים זהים ומקבילים.', 'פאות המעטפת חייבות להיות מלבנים.', 'גליל, חרוט, פירמידה ופירמידה קטומה אינם מנסרות.'],
+    canvas: { type: st, n }, mode: 'view'
+  }));
+  [3,4,5,6,7,8,9,10].forEach(n => add('prisms', 'name_prism', {
+    type: 'mc', prompt: `לבסיס של מנסרה ישרה יש ${n} צלעות. איך נקראת המנסרה?`,
+    options: [`מנסרה ${PRISM_NAMES[n]}`, `מנסרה ${PRISM_NAMES[n===3?5:3]}`, `מנסרה ${PRISM_NAMES[n===6?8:6]}`, 'פירמידה'],
+    answer: `מנסרה ${PRISM_NAMES[n]}`, explain: `סוג המנסרה נקבע לפי צורת הבסיס (${n} צלעות -> מנסרה ${PRISM_NAMES[n]}).`,
+    hints: ['שם המנסרה נקבע לפי מספר הצלעות של הבסיס.', `מצולע בעל ${n} צלעות.`, `מנסרה ${PRISM_NAMES[n]}.`],
+    canvas: { type: 'prism', n: Math.min(n, 8) }, mode: 'view'
+  }));
+  [3,4,5,6,7,8,5,6].forEach(n => add('prisms', 'paint_base', {
+    type: 'canvas_check', prompt: `סובבי את המנסרה ה${PRISM_NAMES[n]} ולחצי על אחד הבסיסים שלה כדי לצבוע אותו!`,
+    target: { kind: 'base' }, explain: 'במנסרה שני הבסיסים הם המצולעים החופפים והמקבילים.',
+    hints: ['השתמשי בכפתור "מבט על".', 'הבסיסים הם שתי הפאות הנגדיות בטורקיז.', 'לחצי במרכז הפאה העליונה או התחתונה.'],
+    canvas: { type: 'prism', n }, mode: 'face'
+  }));
+  [[4,'parallel','שתי מנסרות מרובעות (תיבות)'],[5,'parallel','שתי מנסרות מחומשות'],[6,'parallel','שתי מנסרות משושות'],[3,'parallel','שתי מנסרות משולשות'],
+   [6,'perp','שתי מנסרות מרובעות'],[4,'perp','שתי מנסרות מרובעות'],[8,'parallel','שתי מנסרות מתומנות'],[7,'parallel','שתי מנסרות משובעות']
+  ].forEach(([n, dir, ans]) => add('prisms', 'slice_prism', {
+    type: 'mc', prompt: `חתכו מנסרה ${PRISM_NAMES[n]} ${dir==='parallel'?'במקביל לבסיסים':'במאונך לבסיסים (דרך מרכז הבסיס)'}. לחצי "✂️ חתכי!" ובדקי מה התקבל!`,
+    options: [ans, 'שתי פירמידות', ans==='שתי מנסרות משולשות'?'שתי מנסרות משושות':'שתי מנסרות משולשות', 'גליל ומנסרה'],
+    answer: ans, explain: dir==='parallel'?'חיתוך במקביל לבסיסים משאיר את צורת הבסיס זהה!':'חיתוך במאונך לבסיסים משנה את צורת הבסיס החדש.',
+    hints: ['לחצי על "✂️ חתכי!" מתחת לקנבס.', 'חיתוך במקביל לבסיסים יוצר שתי מנסרות מאותו סוג.', 'בדקי כמה צלעות יש לבסיס של כל חלק.'],
+    canvas: { type: 'prism', n, sliceDir: dir }, mode: 'slice'
+  }));
+
+  // 4. FORMULAS (4 x 8 = 32)
+  [['במנסרה ישרה אורך צלע צדדית אחת הוא 7 ס״מ. מה אורך כל שאר הצלעות הצדדיות?',7,'כל הצלעות הצדדיות במנסרה ישרה שוות!'],
+   ['בסיס מנסרה הוא משושה משוכלל שצלעו 4 ס״מ. מה אורך כל צלע בבסיס השני?',4,'הבסיסים חופפים ובמשוכלל כל הצלעות שוות (4 ס״מ).'],
+   ['בסיס מנסרה הוא דלתון שצלעותיו 3 ס״מ ו-5 ס״מ. מה היקף הבסיס?',16,'3 + 3 + 5 + 5 = 16 ס״מ.'],
+   ['במנסרה מחומשת הבסיס הוא מחומש משוכלל שצלעו 6 ס״מ. מה היקף בסיס אחד?',30,'5 × 6 = 30 ס״מ.'],
+   ['במנסרה ישרה אורך צלע צדדית 9 ס״מ. מה סכום 3 צלעות צדדיות?',27,'3 × 9 = 27 ס״מ.'],
+   ['במנסרה משולשת גובה המנסרה 8 ס״מ. מה סכום כל 3 המקצועות הצדדיים?',24,'3 × 8 = 24 ס״מ.'],
+   ['במנסרה מתומנת משוכללת צלע הבסיס 3 ס״מ. מה היקף בסיס אחד?',24,'8 × 3 = 24 ס״מ.'],
+   ['במנסרה ישרה היקף בסיס אחד הוא 25 ס״מ. מה היקף הבסיס השני?',25,'הבסיסים חופפים ולכן היקפם זהה!']
+  ].forEach(([p, ans, exp]) => add('formulas', 'prism_edges', {
+    type: 'num', prompt: p, answer: ans, explain: exp,
+    hints: ['כל הצלעות הצדדיות שוות והבסיסים חופפים.', 'במצולע משוכלל כל הצלעות שוות.', exp],
+    canvas: { type: 'prism', n: 6 }, mode: 'view'
+  }));
+  [3,4,5,6,7,8,10,12].forEach((n, i) => {
+    const ask = i % 3 === 0 ? 'קודקודים' : (i % 3 === 1 ? 'מקצועות' : 'פאות');
+    const ans = ask === 'קודקודים' ? n * 2 : (ask === 'מקצועות' ? n * 3 : n + 2);
+    add('formulas', 'forward_formulas', {
+      type: 'num', prompt: `רוני עיצבה קופסת סקווישי בצורת מנסרה ${PRISM_NAMES[n]} (${n} צלעות בבסיס). כמה ${ask} יש לה?`,
+      answer: ans, explain: `עבור n=${n}: קודקודים=${n*2}, מקצועות=${n*3}, פאות=${n+2}.`,
+      hints: ['פתחי את המזכירון!', 'קודקודים: פי 2 | מקצועות: פי 3 | פאות: ועוד 2.', `חשבי לפי n = ${n}.`],
+      canvas: { type: 'prism', n: Math.min(n, 8) }, mode: 'view'
+    });
+  });
+  [['למנסרה יש 16 קודקודים. כמה צלעות בבסיס?',8,'16 ÷ 2 = 8'],['למנסרה יש 9 פאות. כמה צלעות בבסיס?',7,'9 − 2 = 7'],
+   ['למנסרה יש 24 מקצועות. כמה צלעות בבסיס?',8,'24 ÷ 3 = 8'],['למנסרה יש 12 פאות. כמה קודקודים יש לה?',20,'בסיס = 10, קודקודים = 20'],
+   ['למנסרה יש 18 מקצועות. כמה פאות יש לה?',8,'בסיס = 6, פאות = 8'],['למנסרה יש 14 קודקודים. כמה מקצועות יש לה?',21,'בסיס = 7, מקצועות = 21'],
+   ['במנסרה מספר הקודקודים הקטן ביותר האפשרי. כמה קודקודים יש לה?',6,'משולש (3) × 2 = 6'],['למנסרה יש 10 קודקודים. כמה פאות יש לה?',7,'בסיס = 5, פאות = 7']
+  ].forEach(([p, ans, exp]) => add('formulas', 'reverse_riddles', {
+    type: 'num', prompt: p, answer: ans, explain: exp,
+    hints: ['מצאי קודם את מספר צלעות הבסיס (n).', 'מקודקודים מחלקים ב-2; ממקצועות ב-3; מפאות מחסרים 2.', exp],
+    canvas: { type: 'prism', n: 6 }, mode: 'view'
+  }));
+  [['מי מהטענות בלתי אפשרית למנסרה?',['למנסרה שלי יש 21 קודקודים','למנסרה שלי יש 21 פאות','למנסרה שלי יש 21 מקצועות'],'למנסרה שלי יש 21 קודקודים','מספר הקודקודים תמיד זוגי (n×2), לכן 21 בלתי אפשרי!'],
+   ['מי מהטענות בלתי אפשרית למנסרה?',['למנסרה שלי יש 14 מקצועות','למנסרה שלי יש 14 קודקודים','למנסרה שלי יש 14 פאות'],'למנסרה שלי יש 14 מקצועות','מספר המקצועות חייב להתחלק ב-3!'],
+   ['בסיס המנסרה עם מספר זוגי של צלעות. מספר הקודקודים הוא:',['תמיד זוגי','תמיד אי-זוגי','אי אפשר לדעת'],'תמיד זוגי','מספר הקודקודים במנסרה תמיד זוגי.'],
+   ['בסיס המנסרה עם מספר אי-זוגי של צלעות. מספר הפאות הוא:',['אי-זוגי','זוגי','אי אפשר לדעת'],'אי-זוגי','אי-זוגי + 2 = אי-זוגי!'],
+   ['בסיס המנסרה עם מספר אי-זוגי של צלעות. מספר המקצועות הוא:',['אי-זוגי','זוגי','אי אפשר לדעת'],'אי-זוגי','אי-זוגי × 3 = אי-זוגי!'],
+   ['מי מהטענות בלתי אפשרית למנסרה?',['למנסרה שלי יש 15 קודקודים','למנסרה שלי יש 15 מקצועות','למנסרה שלי יש 15 פאות'],'למנסרה שלי יש 15 קודקודים','15 אי-זוגי, וקודקודים תמיד זוגי!'],
+   ['מי מהטענות בלתי אפשרית למנסרה?',['למנסרה שלי יש 20 מקצועות','למנסרה שלי יש 20 קודקודים','למנסרה שלי יש 20 פאות'],'למנסרה שלי יש 20 מקצועות','20 לא מתחלק ב-3!'],
+   ['בכל פאון (נוסחת אוילר): פאות + קודקודים − מקצועות שווה תמיד ל:',['2','0','4','1'],'2','אוילר הוכיח שבכל פאון F + V − E = 2!']
+  ].forEach(([p, opts, ans, exp]) => add('formulas', 'parity_euler', {
+    type: 'mc', prompt: p, options: opts, answer: ans, explain: exp,
+    hints: ['קודקודים תמיד זוגי, מקצועות תמיד מתחלק ב-3.', 'בדקי על דוגמה פשוטה כמו n=3 או n=4.', exp],
+    canvas: { type: 'prism', n: 5 }, mode: 'view'
+  }));
+
+  // 5. VOLUME (4 x 8 = 32)
+  [['דן מילא כלי 1 במים ושפך לכלי 2 — כלי 2 התמלא בחציו. לאיזה כלי נפח גדול יותר?','כלי 2','כלי 2 יכול להכיל יותר מים.'],
+   ['רוני שפכה מים מכלי 1 לכלי 2 והמים גלשו החוצה. לאיזה כלי נפח גדול יותר?','כלי 1','בכלי 1 היו יותר מים מכלי 2.'],
+   ['שפכו מים מכלי 1 לכלי 2 והוא התמלא בדיוק עד השפה. מה הקשר בין הנפחים?','הנפחים שווים','שני הכלים מכילים אותה כמות.'],
+   ['קופסה א׳ מכילה 24 קוביות של 1 סמ״ק, וקופסה ב׳ 30 קוביות. לאיזו נפח גדול יותר?','קופסה ב׳','30 גדול מ-24.'],
+   ['האם ייתכן שלשתי תיבות בצורות שונות יהיה אותו נפח?','כן, בהחלט','למשל 2×3×4=24 ו-2×2×6=24!'],
+   ['מהי היחידה המקובלת לנפח תיבה שצלעותיה בס״מ?','סמ״ק (סנטימטר מעוקב)','נפח נמדד בסמ״ק.'],
+   ['בכלי א׳ 400 מ״ל ובכלי ב׳ 400 סמ״ק. לאיזה כלי נפח גדול יותר?','הנפחים שווים','1 מ״ל = 1 סמ״ק!'],
+   ['תיבה א׳: 2×5×3 ס״מ. תיבה ב׳: 3×3×3 ס״מ. לאיזו תיבה נפח גדול יותר?','תיבה א׳','30 סמ״ק > 27 סמ״ק.']
+  ].forEach(([p, ans, exp]) => add('volume', 'capacity_compare', {
+    type: 'mc', prompt: p, options: Array.from(new Set([ans, 'כלי 1', 'כלי 2', 'הנפחים שווים'])).slice(0, 4),
+    answer: ans, explain: exp, hints: ['נפח הוא כמות המקום שהגוף תופס.', 'אם מים גולשים — הכלי הראשון גדול יותר.', exp],
+    canvas: { type: 'box' }, mode: 'view'
+  }));
+  [[3,2,2],[4,2,2],[3,3,2],[4,3,2],[2,2,3],[5,2,2],[3,2,3],[4,2,3]].forEach(([L,W,H]) => add('volume', 'unit_cubes', {
+    type: 'num', prompt: `בני בקנבס את התיבה ${L}×${W}×${H} ס״מ (לחצי "מלאי שכבה" או "מלאי הכל"). מהו הנפח בסמ״ק?`,
+    answer: L*W*H, explain: `בכל שכבה ${L*W} קוביות × ${H} שכבות = ${L*W*H} סמ״ק.`,
+    hints: ['לחצי על "➕ מלאי שכבה" בקנבס.', `בשכבה אחת יש ${L*W} קוביות.`, `${L} × ${W} × ${H} = ${L*W*H}.`],
+    canvas: { type: 'volume', dims: [L,W,H], prefill: L*W }, mode: 'view'
+  }));
+  [[5,4,3],[6,5,2],[8,3,4],[10,4,5],[4,4,4],[7,5,2],[9,2,5],[5,5,5]].forEach(([L,W,H]) => add('volume', 'calc_volume', {
+    type: 'num', prompt: `חשבי את נפח קופסת הסניקרס בממדים: אורך ${L} ס״מ, רוחב ${W} ס״מ וגובה ${H} ס״מ (בסמ״ק).`,
+    answer: L*W*H, explain: `${L} × ${W} × ${H} = ${L*W*H} סמ״ק.`,
+    hints: ['נפח תיבה = אורך × רוחב × גובה.', `קודם ${L} × ${W} = ${L*W}.`, `עכשיו ${L*W} × ${H}.`],
+    canvas: { type: L===W&&W===H ? 'cube' : 'box' }, mode: 'view'
+  }));
+  [[120,6,5,4],[60,5,4,3],[80,8,5,2],[90,6,3,5],[100,5,5,4],[72,6,4,3],[150,10,5,3],[48,4,3,4]].forEach(([V,L,W,H]) => add('volume', 'missing_dim', {
+    type: 'num', prompt: `נפח תיבת סקווישיז הוא ${V} סמ״ק. האורך ${L} ס״מ והרוחב ${W} ס״מ. מהו הגובה (בס״מ)?`,
+    answer: H, explain: `שטח הבסיס ${L*W}, ולכן ${V} ÷ ${L*W} = ${H} ס״מ.`,
+    hints: ['חשבי קודם את מכפלת שני הממדים הנתונים.', `${L} × ${W} = ${L*W}.`, `חלקי ${V} ב-${L*W}.`],
+    canvas: { type: 'box' }, mode: 'view'
+  }));
+
+  return pools;
+}
+
+function buildExamPool() {
+  const exam = [];
+  const push = (mod, q) => exam.push({ id: `exam_${mod}_${exam.length}`, mod, sub: 'exam', ...q });
+
+  [['האם פירמידה משולשת היא פאון?',['פאון','לא פאון'],'פאון','pyramid',3],
+   ['האם כדורגל (כדור) הוא פאון?',['פאון','לא פאון'],'לא פאון','sphere',4],
+   ['האם קופסת נעליים (תיבה) היא פאון?',['פאון','לא פאון'],'פאון','box',4],
+   ['האם פחית שתייה (גליל) היא פאון?',['פאון','לא פאון'],'לא פאון','cylinder',4],
+   ['האם גביע גלידה (חרוט) הוא פאון?',['פאון','לא פאון'],'לא פאון','cone',4],
+   ['לפאון שכל פאותיו ריבועים קוראים:',['קובייה','פירמידה','גליל','חרוט'],'קובייה','cube',4],
+   ['לפאון שכל פאותיו מלבנים קוראים:',['תיבה','פירמידה','חרוט','כדור'],'תיבה','box',4],
+   ['איך נקראות צלעות הפאון?',['מקצועות','קודקודים','בסיסים','אלכסונים'],'מקצועות','box',4],
+   ['כמה קודקודים יש לפירמידה משולשת?',['4','5','6','8'],'4','pyramid',3],
+   ['כמה פאות יש למנסרה משולשת?',['5','6','4','3'],'5','prism',3]
+  ].forEach(([p,opts,ans,st,n]) => push('polyhedra', { type:'mc', prompt:p, options:opts, answer:ans, explain:`התשובה: ${ans}.`, canvas:{type:st,n}, mode:'view' }));
+
+  [['לתיבה ממדים 13, 4, 2 ס״מ. מה סכום הממדים?',19],['לתיבה ממדים 7, 7, 10 ס״מ. כמה פאות ריבועיות יש לה?',2],
+   ['לתיבה ממדים 9, 9, 9 ס״מ. כמה פאות ריבועיות יש לה?',6],['לתיבה ממדים 11, 6, 3 ס״מ. כמה פאות ריבועיות יש לה?',0],
+   ['כמה צלעות יוצאות מכל קודקוד בתיבה?',3],['לתיבה ממדים 5, 4, 2 ס״מ. מה סכום אורכי כל 12 המקצועות?',44],
+   ['לקובייה מקצוע באורך 6 ס״מ. מה סכום כל 12 המקצועות?',72],['לתיבה ממדים 8, 5, 3 ס״מ. כמה מקצועות באורך 8 ס״מ?',4],
+   ['לתיבה ממדים 10, 10, 4 ס״מ. מה היקף הפאה הריבועית?',40],['לתיבה ממדים 12, 3, 2 ס״מ. מה סכום הממדים?',17]
+  ].forEach(([p,ans]) => push('boxes', { type:'num', prompt:p, answer:ans, explain:`התשובה: ${ans}.`, canvas:{type:'box'}, mode:'view' }));
+
+  [['איזו מנסרה מתקבלת מבסיסים בצורת מחומש?',['מנסרה מחומשת','מנסרה משושה','מנסרה מרובעת','פירמידה'],'מנסרה מחומשת','prism',5],
+   ['איזו מנסרה מתקבלת מבסיסים בצורת מתומן?',['מנסרה מתומנת','מנסרה משובעת','מנסרה משושה','תיבה'],'מנסרה מתומנת','prism',8],
+   ['מהי צורת כל הפאות במעטפת של מנסרה ישרה?',['מלבנים','משולשים','מחומשים','עיגולים'],'מלבנים','prism',6],
+   ['חתכו מנסרה משושה במקביל לבסיסים. מה התקבל?',['שתי מנסרות משושות','שתי פירמידות','שתי מנסרות משולשות','גליל'],'שתי מנסרות משושות','prism',6],
+   ['חתכו מנסרה משולשת במקביל לבסיסים. מה התקבל?',['שתי מנסרות משולשות','שתי תיבות','שתי מנסרות מחומשות','חרוט'],'שתי מנסרות משולשות','prism',3],
+   ['האם כל מנסרה מרובעת היא תיבה?',['לא','כן'],'לא','box',4],
+   ['האם כל קובייה היא מנסרה?',['כן','לא'],'כן','cube',4],
+   ['כמה בסיסים יש לכל מנסרה?',['2','1','3','4'],'2','prism',5],
+   ['האם פירמידה היא מנסרה?',['לא','כן'],'לא','pyramid',4],
+   ['בתיבה, כמה זוגות של פאות יכולים לשמש כבסיסים?',['3 זוגות','זוג אחד','2 זוגות','6 זוגות'],'3 זוגות','box',4]
+  ].forEach(([p,opts,ans,st,n]) => push('prisms', { type:'mc', prompt:p, options:opts, answer:ans, explain:`התשובה: ${ans}.`, canvas:{type:st,n}, mode:'view' }));
+
+  [['כמה קודקודים יש למנסרה בת 11 צלעות בבסיס?',22],['כמה מקצועות יש למנסרה בת 11 צלעות בבסיס?',33],
+   ['כמה פאות יש למנסרה בת 11 צלעות בבסיס?',13],['למנסרה יש 22 קודקודים. כמה צלעות בבסיס?',11],
+   ['למנסרה יש 30 מקצועות. כמה צלעות בבסיס?',10],['למנסרה יש 15 פאות. כמה צלעות בבסיס?',13],
+   ['למנסרה יש 14 פאות. כמה קודקודים יש לה?',24],['למנסרה יש 27 מקצועות. כמה פאות יש לה?',11],
+   ['בפאון יש 9 פאות ו-14 קודקודים. לפי אוילר, כמה מקצועות יש לו?',21],['למנסרה משושה משוכללת צלע בסיס 7 ס״מ. מה היקף בסיס אחד?',42]
+  ].forEach(([p,ans]) => push('formulas', { type:'num', prompt:p, answer:ans, explain:`התשובה: ${ans}.`, canvas:{type:'prism',n:6}, mode:'view' }));
+
+  [['מה נפח תיבה בממדים 7×4×3 ס״מ (בסמ״ק)?',84],['מה נפח תיבה בממדים 10×6×2 ס״מ (בסמ״ק)?',120],
+   ['מה נפח קובייה שצלעה 6 ס״מ (בסמ״ק)?',216],['מה נפח תיבה בממדים 8×5×4 ס״מ (בסמ״ק)?',160],
+   ['נפח תיבה 140 סמ״ק, אורך 7 ס״מ, רוחב 5 ס״מ. מה הגובה?',4],['נפח תיבה 96 סמ״ק, אורך 8 ס״מ, רוחב 4 ס״מ. מה הגובה?',3],
+   ['נפח תיבה 200 סמ״ק, אורך 10 ס״מ, גובה 4 ס״מ. מה הרוחב?',5],['כמה קוביות של 1 סמ״ק נכנסות בתיבה 5×3×3 ס״מ?',45],
+   ['מה נפח קובייה שצלעה 3 ס״מ (בסמ״ק)?',27],['נפח תיבה 180 סמ״ק, שטח הבסיס 30 סמ״ר. מה הגובה?',6]
+  ].forEach(([p,ans]) => push('volume', { type:'num', prompt:p, answer:ans, explain:`התשובה: ${ans}.`, canvas:{type:'box'}, mode:'view' }));
+
+  return exam;
+}
+
+const STUDY_POOLS = buildStudyPools();
+const EXAM_POOL = buildExamPool();
+
+/* ===== 7. MAIN APPLICATION CONTROLLER ===== */
+const STORAGE_KEY = 'roni_geo_studio_v6';
+
+const App = {
+  state: null, currentView: 'home', studioCat: 'look', cinemaMode: false,
+  activeSession: null, hintLevel: 0, answeredCurrent: false, lastReport: null,
+
+  defaultState() {
+    return {
+      version: 6, coins: 0, streak: 0, soundEnabled: true,
+      mastery: { polyhedra:{a:0,c:0}, boxes:{a:0,c:0}, prisms:{a:0,c:0}, formulas:{a:0,c:0}, volume:{a:0,c:0} },
+      unlocked: ['look1','bg1','fash1','sq1','amb1'],
+      equipped: { look:'look1', bg:'bg1', ambient:'amb1', ootd:['fash1'] },
+      pausedSessions: {}, pausedExam: null, examHistory: []
+    };
+  },
+
+  loadState() {
+    const def = this.defaultState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return def;
+      const p = JSON.parse(raw);
+      return {
+        ...def, ...p,
+        mastery: { ...def.mastery, ...(p.mastery || {}) },
+        equipped: { ...def.equipped, ...(p.equipped || {}) },
+        unlocked: Array.isArray(p.unlocked) ? p.unlocked : def.unlocked,
+        pausedSessions: p.pausedSessions && typeof p.pausedSessions === 'object' ? p.pausedSessions : {},
+        pausedExam: p.pausedExam || null,
+        examHistory: Array.isArray(p.examHistory) ? p.examHistory : []
+      };
+    } catch (e) { return def; }
+  },
+
+  saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {} },
+
+  toast(msg) {
+    const t = $('toast'); if (!t) return;
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+  },
+
+  calcReadiness() {
+    let sum = 0;
+    MODULES.forEach(m => {
+      const st = this.state.mastery[m.id] || { a: 0, c: 0 };
+      sum += st.a ? Math.min(100, Math.round((st.c / Math.max(st.a, 6)) * 100)) : 0;
+    });
+    return Math.round(sum / MODULES.length);
+  },
+
+  updateHeader() {
+    setText('stat-coins', this.state.coins);
+    setText('stat-streak', this.state.streak);
+    setText('btn-sound', this.state.soundEnabled ? '🔊' : '🔇');
+    setText('studio-coins', this.state.coins);
+  },
+
+  toggleSound() { this.state.soundEnabled = !this.state.soundEnabled; this.saveState(); this.updateHeader(); },
+
+  go(view) {
+    if (this.currentView === 'session' && this.activeSession && view !== 'session') this.saveActiveSession();
+    const target = $('view-' + view); if (!target) return;
+    this.currentView = view;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    target.classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const tb = $('tab-' + view); if (tb) tb.classList.add('active');
+    if (view === 'home') this.renderHome();
+    if (view === 'studio') this.renderStudioTab();
+    if (view === 'learn') this.renderLearn();
+    if (view === 'exam') this.renderExamHub();
+  },
+
+  renderHome() {
+    const ready = this.calcReadiness();
+    setText('home-ready-pct', ready + '%');
+    const bar = $('home-ready-bar'); if (bar) bar.style.width = ready + '%';
+    const pCount = Object.keys(this.state.pausedSessions).length + (this.state.pausedExam ? 1 : 0);
+    const alertEl = $('home-paused-alert');
+    if (alertEl) {
+      alertEl.style.display = pCount ? 'block' : 'none';
+      if (pCount) alertEl.textContent = `⏸️ יש לך ${pCount} תרגולים בהפסקה — לחצי על "המשיכי" כדי לחזור בדיוק לאותה שאלה!`;
+    }
+    setHTML('home-lesson-list', MODULES.map(m => {
+      const st = this.state.mastery[m.id] || { a: 0, c: 0 };
+      const pct = st.a ? Math.min(100, Math.round((st.c / Math.max(st.a, 6)) * 100)) : 0;
+      const paused = this.state.pausedSessions[m.id];
+      return `
+        <div class="home-lesson-row ${paused ? 'paused' : ''}">
+          <div style="flex:1; min-width:170px;">
+            <div style="font-weight:900; font-size:0.94rem;">${m.icon} ${m.title}</div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+              <span style="font-size:0.78rem; color:var(--cyan); font-weight:800;">שליטה: ${pct}%</span>
+              ${paused ? `<span class="pause-badge">⏸️ בהפסקה • שאלה ${paused.idx + 1} מתוך ${paused.queue.length}</span>` : ''}
+            </div>
+          </div>
+          <div>${paused
+            ? `<button class="btn btn-amber btn-sm" onclick="App.resumeSession('${m.id}')">▶️ המשיכי</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="App.startStudy('${m.id}')">🚀 התחילי</button>`}</div>
+        </div>`;
+    }).join(''));
+    setHTML('home-studio-mount', renderStudioShowcaseHTML(false));
+  },
+
+  toggleCinemaMode() { this.cinemaMode = !this.cinemaMode; this.renderStudioTab(); },
+  selectStudioCat(cat) { this.studioCat = cat; this.renderStudioTab(); },
+
+  renderStudioTab() {
+    const grid = $('studio-full-grid'); if (grid) grid.classList.toggle('cinema-mode', this.cinemaMode);
+    setHTML('full-studio-mount', renderStudioShowcaseHTML(true));
+    this.updateHeader();
+    setHTML('studio-cat-tabs', STUDIO_CATS.map(c =>
+      `<button class="cat-tab ${this.studioCat === c.id ? 'active' : ''}" onclick="App.selectStudioCat('${c.id}')">${c.label}</button>`
+    ).join(''));
+    const items = STUDIO_ITEMS[this.studioCat] || [];
+    const fbMap = { bg: '1763075', look: '3755706', fashion: '2529148', squishy: '1191639' };
+    setHTML('studio-catalog-grid', items.map((it, idx) => {
+      const owned = this.state.unlocked.includes(it.id) || it.price === 0;
+      let isEq = false;
+      if (this.studioCat === 'fashion') isEq = (this.state.equipped.ootd || []).includes(it.id);
+      else if (this.studioCat === 'squishy') isEq = owned;
+      else isEq = this.state.equipped[this.studioCat] === it.id;
+      const visual = this.studioCat === 'ambient'
+        ? `<div class="item-swatch" style="background:${it.grad};">${it.badge.split(' ')[0]}</div>`
+        : `<img class="item-thumb" src="${pexelsUrl(it.pid, 600)}" alt="${it.name}" loading="lazy" onerror="imgFallback(this, '${fbMap[this.studioCat]}')">`;
+      const pct = it.price > 0 ? Math.min(100, Math.round((this.state.coins / it.price) * 100)) : 100;
+      return `
+        <div class="item-card ${isEq ? 'equipped' : ''}" onclick="App.selectStudioItem('${this.studioCat}', '${it.id}')">
+          <span class="item-num">${idx + 1}</span>
+          ${visual}
+          <div class="item-info">
+            <div class="item-name">${it.name}</div>
+            ${owned
+              ? `<div class="item-price owned">${isEq ? '✓ פעיל בסטודיו' : 'בחרי עכשיו'}</div>`
+              : `<div class="item-price">🔒 ${it.price} 🪙 (${pct}%)</div><div class="item-prog"><div class="item-prog-fill" style="width:${pct}%"></div></div>`}
+          </div>
+        </div>`;
+    }).join(''));
+  },
+
+  selectStudioItem(cat, id) {
+    const it = (STUDIO_ITEMS[cat] || []).find(x => x.id === id); if (!it) return;
+    const owned = this.state.unlocked.includes(id) || it.price === 0;
+    if (!owned) {
+      if (this.state.coins < it.price) { SFX.play('err'); this.toast(`חסרים לך ${it.price - this.state.coins} מטבעות! 🪙`); return; }
+      this.state.coins -= it.price; this.state.unlocked.push(id);
+      SFX.play('unlock'); this.toast(`🎉 פתחת את "${it.name}"!`);
+    } else SFX.play('squish');
+    if (cat === 'fashion') {
+      let arr = Array.isArray(this.state.equipped.ootd) ? [...this.state.equipped.ootd] : [];
+      if (arr.includes(id)) arr = arr.filter(x => x !== id);
+      else { arr.unshift(id); if (arr.length > 3) arr.pop(); }
+      this.state.equipped.ootd = arr;
+    } else if (cat !== 'squishy') this.state.equipped[cat] = id;
+    this.saveState(); this.updateHeader(); this.renderStudioTab();
+  },
+
+  squishMe(btn, owned) {
+    if (!owned) { this.toast('פתחי את הסקווישי הזה בחנות הסטודיו! 🧸'); return; }
+    SFX.play('squish'); btn.classList.remove('wobble'); void btn.offsetWidth; btn.classList.add('wobble');
+  },
+
+  renderLearn() {
+    setHTML('modules-grid', MODULES.map(m => {
+      const st = this.state.mastery[m.id] || { a: 0, c: 0 };
+      const pct = st.a ? Math.min(100, Math.round((st.c / Math.max(st.a, 6)) * 100)) : 0;
+      const paused = this.state.pausedSessions[m.id];
+      const pPct = paused ? Math.round((paused.idx / paused.queue.length) * 100) : 0;
+      return `
+        <div class="module-card ${paused ? 'paused' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:1.1rem; font-weight:900;">${m.icon} ${m.title}</span>
+            <span style="font-size:0.82rem; color:var(--cyan); font-weight:800;">שליטה: ${pct}%</span>
+          </div>
+          ${paused ? `<div class="pause-badge">⏸️ בהפסקה • שאלה ${paused.idx + 1} מתוך ${paused.queue.length}</div>` : ''}
+          <p style="margin:0; font-size:0.86rem; color:var(--muted);">${m.desc}</p>
+          ${paused
+            ? `<div class="bar-track"><div class="bar-fill amber" style="width:${pPct}%"></div></div>
+               <div style="display:flex; gap:8px; margin-top:4px;">
+                 <button class="btn btn-amber" style="flex:1;" onclick="App.resumeSession('${m.id}')">▶️ המשיכי מאיפה שעצרת</button>
+                 <button class="btn btn-ghost btn-sm" onclick="App.startStudy('${m.id}')">🔄 התחל מחדש</button>
+               </div>`
+            : `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+               <button class="btn btn-primary" style="margin-top:4px;" onclick="App.startStudy('${m.id}')">🚀 התחילי לתרגל (8 שאלות)</button>`}
+        </div>`;
+    }).join(''));
+  },
+
+  renderExamHub() {
+    const pe = this.state.pausedExam, hist = this.state.examHistory || [], rep = this.lastReport;
+    const reportHtml = rep ? `
+      <div class="card" style="border-color:var(--cyan);">
+        <div class="section-head">
+          <h2>📋 תעודת מוכנות — ציון: ${rep.score}% (${rep.correct}/${rep.total})</h2>
+          ${rep.missed.length ? `<button class="btn btn-primary btn-sm" onclick="App.practiceMistakes()">💪 תרגלי רק את הטעויות (${rep.missed.length})</button>` : '<span class="pill" style="color:var(--green);">🌟 מושלם! 0 טעויות</span>'}
+        </div>
+        ${MODULES.map(m => {
+          const b = rep.byMod[m.id] || { a: 0, c: 0 };
+          const p = b.a ? Math.round((b.c / b.a) * 100) : 100;
+          return `<div class="home-lesson-row"><span>${m.icon} ${m.title}</span><strong style="color:${p>=80?'var(--green)':'var(--gold)'};">${p}% (${b.c}/${b.a})</strong></div>`;
+        }).join('')}
+      </div>` : '';
+
+    setHTML('exam-panel', `
+      ${reportHtml}
+      <div class="card">
+        <div class="section-head">
+          <h2>🏆 מבחן ההכנה של רוני</h2>
+          <span class="pill" style="color:var(--cyan);">מאגר נפרד של 50 שאלות מבחן</span>
+        </div>
+        <p style="color:var(--muted); margin-top:0;">בחרי מבחן רגיל (20 שאלות) או מבחן ענק (50 שאלות) המכסים את כל 5 נושאי הליבה.</p>
+        ${pe ? `
+          <div class="paused-banner" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span>⏸️ יש לך מבחן בהפסקה • שאלה ${pe.idx + 1} מתוך ${pe.queue.length}</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-amber btn-sm" onclick="App.resumeExam()">▶️ המשיכי מבחן</button>
+              <button class="btn btn-ghost btn-sm" onclick="App.clearPausedExam()">🗑️ בטלי</button>
+            </div>
+          </div>` : ''}
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="App.startExam(20)">📝 מבחן רגיל (20 שאלות)</button>
+          <button class="btn btn-gold" onclick="App.startExam(50)">🔥 מבחן ענק (50 שאלות)</button>
+        </div>
+      </div>
+      ${hist.length ? `
+        <div class="card">
+          <h3 style="margin-top:0;">📊 היסטוריית מבחנים</h3>
+          ${hist.slice(0, 6).map(h => `
+            <div class="home-lesson-row">
+              <span>📅 ${h.date} • ${h.total} שאלות</span>
+              <strong style="color:${h.score >= 85 ? 'var(--green)' : 'var(--gold)'};">ציון: ${h.score}% (${h.correct}/${h.total})</strong>
+            </div>`).join('')}
+        </div>` : ''}`);
+  },
+
+  shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  },
+
+  startStudy(modId) {
+    const pool = STUDY_POOLS[modId] || [];
+    const subs = [...new Set(pool.map(q => q.sub))];
+    let queue = [];
+    subs.forEach(s => queue.push(...this.shuffle(pool.filter(q => q.sub === s)).slice(0, 2).map(q => ({ ...q, reinforced: false }))));
+    this.activeSession = {
+      isExam: false, modId, queue: this.shuffle(queue), idx: 0, targetCount: 8,
+      extraMode: false, baseAwarded: false, combo: 0,
+      correct: 0, extraPerSub: {}, missed: [], byMod: {}
+    };
+    this.saveActiveSession(); this.go('session'); this.showMemoFor(modId, false); this.renderQuestion();
+  },
+
+  resumeSession(modId) {
+    const saved = this.state.pausedSessions[modId];
+    if (!saved) { this.startStudy(modId); return; }
+    this.activeSession = saved; this.go('session'); this.showMemoFor(modId, false); this.renderQuestion();
+  },
+
+  startExam(count) {
+    let queue = [];
+    const perMod = Math.floor(count / 5);
+    MODULES.forEach(m => queue.push(...this.shuffle(EXAM_POOL.filter(q => q.mod === m.id)).slice(0, perMod)));
+    this.activeSession = { isExam: true, modId: 'exam', queue: this.shuffle(queue), idx: 0, correct: 0, extraPerSub: {}, missed: [], byMod: {} };
+    this.saveActiveSession(); this.go('session'); this.renderQuestion();
+  },
+
+  practiceMistakes() {
+    if (!this.lastReport || !this.lastReport.missed.length) return;
+    this.activeSession = { isExam: false, modId: 'review', queue: this.lastReport.missed.map(q => ({ ...q, reinforced: true })), idx: 0, correct: 0, extraPerSub: {}, missed: [], byMod: {} };
+    this.go('session'); this.renderQuestion();
+  },
+
+  resumeExam() { if (!this.state.pausedExam) return; this.activeSession = this.state.pausedExam; this.go('session'); this.renderQuestion(); },
+  clearPausedExam() { this.state.pausedExam = null; this.saveState(); this.renderExamHub(); },
+
+  saveActiveSession() {
+    if (!this.activeSession || this.activeSession.modId === 'review') return;
+    if (this.activeSession.isExam) this.state.pausedExam = this.activeSession;
+    else this.state.pausedSessions[this.activeSession.modId] = this.activeSession;
+    this.saveState();
+  },
+
+  pauseAndExit() {
+    this.saveActiveSession();
+    const target = this.activeSession && this.activeSession.isExam ? 'exam' : 'learn';
+    this.activeSession = null;
+    this.toast('⏸️ התרגול נשמר! תוכלי להמשיך מאיפה שעצרת.');
+    this.go(target);
+  },
+
+  showMemoFor(modId, open) {
+    const m = MODULES.find(x => x.id === modId), card = $('memo-card');
+    if (!card) return;
+    if (!m) { card.style.display = 'none'; return; }
+    setHTML('memo-body', m.memo); card.style.display = open ? 'block' : 'none';
+  },
+
+  toggleMemo(force) {
+    const card = $('memo-card');
+    if (!card || !this.activeSession || this.activeSession.isExam) return;
+    this.showMemoFor(this.activeSession.modId, typeof force === 'boolean' ? force : card.style.display === 'none');
+  },
+
+  renderQuestion() {
+    const s = this.activeSession; if (!s) return;
+    const q = s.queue[s.idx];
+    this.hintLevel = 0; this.answeredCurrent = false;
+    const m = MODULES.find(x => x.id === s.modId);
+    const totalPool = (!s.isExam && STUDY_POOLS[s.modId]) ? STUDY_POOLS[s.modId].length : s.queue.length;
+    const isExtra = Boolean(s.extraMode && !s.isExam && s.modId !== 'review');
+
+    setText('sess-title', s.isExam ? '🏆 מבחן הכנה' : (m ? `${m.icon} ${m.title}` : '💪 תרגול טעויות'));
+    setText('sess-counter', isExtra ? `🔥 אקסטרה • שאלה ${s.idx + 1} מתוך ${totalPool}` : `שאלה ${s.idx + 1} מתוך ${s.queue.length}`);
+    const bar = $('sess-bar');
+    if (bar) bar.style.width = Math.round((s.idx / (isExtra ? totalPool : s.queue.length)) * 100) + '%';
+
+    const bFin = $('btn-finish-extra'); if (bFin) bFin.style.display = isExtra ? 'inline-flex' : 'none';
+    const bMemo = $('btn-memo'); if (bMemo) bMemo.style.display = (!s.isExam && m) ? 'inline-flex' : 'none';
+    const bHint = $('btn-hint'); if (bHint) bHint.style.display = s.isExam ? 'none' : 'inline-flex';
+    const bNext = $('btn-next'); if (bNext) bNext.style.display = 'none';
+    const hBox = $('q-hint-box'); if (hBox) hBox.style.display = 'none';
+    const fb = $('q-feedback'); if (fb) { fb.className = 'feedback-box'; fb.textContent = ''; }
+
+    const qCard = $('quiz-card'); if (qCard) qCard.classList.toggle('extra-overdrive', isExtra);
+    const comboIcon = s.combo >= 4 ? '💎' : (s.combo >= 3 ? '⚡' : '🔥');
+    setHTML('q-extra-banner', isExtra ? `
+      <div class="extra-banner">
+        <span>🔥 מצב אקסטרה • שאלה ${s.idx + 1} מתוך ${totalPool} בפרק • בונוס מטבעות + אפקטים!</span>
+        ${s.combo > 0 ? `<span class="combo-pill">${comboIcon} רצף x${s.combo}</span>` : ''}
+      </div>` : '');
+
+    setHTML('q-reinforce-tag', (!isExtra && q.reinforced) ? `<span class="reinforce-badge">💪 שאלת חיזוק</span>` : '');
+    setHTML('q-prompt', q.prompt);
+
+    Canvas3D.load(q.canvas, q.mode, ev => this.onCanvasInteract(ev));
+
+    if (q.type === 'mc') {
+      const opts = this.shuffle(q.options);
+      setHTML('q-input-area', `<div class="mc-grid">${opts.map((o, i) =>
+        `<button class="mc-btn" id="mc-${i}" onclick="App.submitMC(this, '${o.replace(/'/g, "\\'")}')">${o}</button>`
+      ).join('')}</div>`);
+    } else if (q.type === 'num') {
+      setHTML('q-input-area', `
+        <div class="num-input-row">
+          <input type="number" class="num-input" id="num-ans" placeholder="?" onkeydown="if(event.key==='Enter')App.submitNum()">
+          <button class="btn btn-primary" onclick="App.submitNum()">בדיקה ✓</button>
+        </div>`);
+      const ni = $('num-ans'); if (ni) ni.focus();
+    } else if (q.type === 'canvas_check') {
+      setHTML('q-input-area', `<p style="color:var(--cyan); font-weight:800; margin:0;">בצעי את המשימה ישירות על הקנבס התלת-ממדי!</p>`);
+    }
+  },
+
+  onCanvasInteract(ev) {
+    const s = this.activeSession; if (!s || this.answeredCurrent) return;
+    const q = s.queue[s.idx]; if (q.type !== 'canvas_check') return;
+    const t = q.target;
+    if (t.kind === 'vertex' && ev.type === 'vertex' && ev.count >= t.min) this.finishAnswer(true);
+    else if (t.kind === 'face' && ev.type === 'face') this.finishAnswer(true);
+    else if (t.kind === 'base' && ev.type === 'face') {
+      if (ev.isBase) this.finishAnswer(true);
+      else this.toast('זו פאת מעטפת! נסי ללחוץ על אחד הבסיסים (בטורקיז) 👆');
+    } else if (t.kind === 'edge' && ev.type === 'edge' && Object.keys(ev.edges).length >= t.min) this.finishAnswer(true);
+  },
+
+  submitMC(btn, val) {
+    if (this.answeredCurrent) return;
+    const ok = val === this.activeSession.queue[this.activeSession.idx].answer;
+    btn.classList.add(ok ? 'correct' : 'wrong');
+    this.finishAnswer(ok);
+  },
+
+  submitNum() {
+    if (this.answeredCurrent) return;
+    const inp = $('num-ans'); if (!inp || inp.value === '') return;
+    this.finishAnswer(Number(inp.value) === Number(this.activeSession.queue[this.activeSession.idx].answer));
+  },
+
+  showHint() {
+    const s = this.activeSession; if (!s || s.isExam) return;
+    const hints = s.queue[s.idx].hints || ['נסי להסתכל במזכירון של רוני!'];
+    const txt = hints[Math.min(this.hintLevel, hints.length - 1)];
+    this.hintLevel++;
+    const hBox = $('q-hint-box');
+    if (hBox) { hBox.style.display = 'block'; hBox.textContent = `💡 רמז ${this.hintLevel}: ${txt}`; }
+  },
+
+  finishAnswer(ok) {
+    this.answeredCurrent = true;
+    const s = this.activeSession, q = s.queue[s.idx], fb = $('q-feedback');
+    const isExtra = Boolean(s.extraMode && !s.isExam && s.modId !== 'review');
+    if (!s.byMod) s.byMod = {};
+    if (!s.byMod[q.mod]) s.byMod[q.mod] = { a: 0, c: 0 };
+    s.byMod[q.mod].a++; if (ok) s.byMod[q.mod].c++;
+
+    if (!s.isExam && this.state.mastery[q.mod]) {
+      this.state.mastery[q.mod].a++; if (ok) this.state.mastery[q.mod].c++;
+    }
+
+    if (ok) {
+      s.correct++; this.state.streak++;
+      let reward = this.hintLevel > 0 ? 5 : 10;
+      if (isExtra) {
+        s.combo = (s.combo || 0) + 1;
+        reward = Math.min(25, 15 + Math.max(0, s.combo - 1) * 2);
+        this.state.coins += reward;
+        SFX.play('extra_ok', s.combo);
+        FX.burst(`+${reward} 🪙🔥 EXTRA!`, false);
+        if (fb) { fb.className = 'feedback-box ok'; fb.textContent = `🔥 אקסטרה מטורף רוני! (+${reward} 🪙 • רצף x${s.combo}) ${q.explain || ''}`; }
+      } else {
+        this.state.coins += reward;
+        SFX.play('ok');
+        if (fb) { fb.className = 'feedback-box ok'; fb.textContent = `🎉 מעולה רוני! (+${reward} 🪙) ${q.explain || ''}`; }
+      }
+    } else {
+      this.state.streak = 0; s.combo = 0; SFX.play('err');
+      if (!s.missed) s.missed = [];
+      s.missed.push(q);
+      let extraMsg = '';
+      if (!s.isExam && s.modId !== 'review' && !isExtra) {
+        const sub = q.sub, usedExtra = s.extraPerSub[sub] || 0;
+        if (usedExtra < 6) {
+          const usedIds = new Set(s.queue.map(x => x.id));
+          const cands = this.shuffle((STUDY_POOLS[s.modId] || []).filter(x => x.sub === sub && !usedIds.has(x.id))).slice(0, 2);
+          if (cands.length) {
+            cands.forEach(c => s.queue.push({ ...c, reinforced: true }));
+            s.targetCount = s.queue.length;
+            s.extraPerSub[sub] = usedExtra + cands.length;
+            setText('sess-counter', `שאלה ${s.idx + 1} מתוך ${s.queue.length}`);
+            const bar = $('sess-bar'); if (bar) bar.style.width = Math.round((s.idx / s.queue.length) * 100) + '%';
+            this.toast('+2 שאלות חיזוק נוספו!');
+            extraMsg = ` 💪 הוספנו ${cands.length} שאלות חיזוק בנושא הזה!`;
+          }
+        }
+      }
+      if (fb) { fb.className = 'feedback-box err'; fb.textContent = `לא נורא! התשובה הנכונה: ${q.answer}. ${q.explain || ''}${extraMsg}`; }
+    }
+    this.updateHeader(); this.saveActiveSession();
+    const bNext = $('btn-next');
+    if (bNext) {
+      bNext.style.display = 'inline-flex';
+      if (isExtra) bNext.textContent = 'לשאלת האקסטרה הבאה 🔥 ←';
+      else bNext.textContent = s.idx + 1 >= s.queue.length ? 'לנקודת הציון 🎉' : 'לשאלה הבאה ←';
+    }
+  },
+
+  showCheckpoint() {
+    const s = this.activeSession; if (!s) return;
+    if (!s.baseAwarded) {
+      s.baseAwarded = true; this.state.coins += 40;
+      this.saveState(); this.updateHeader();
+    }
+    const pool = STUDY_POOLS[s.modId] || [];
+    const usedIds = new Set(s.queue.map(x => x.id));
+    const rem = pool.filter(x => !usedIds.has(x.id)).length;
+    const score = Math.round((s.correct / s.queue.length) * 100);
+    SFX.play('unlock'); FX.burst('+40 🪙 סיימת את היעד!', false);
+
+    const bHint = $('btn-hint'); if (bHint) bHint.style.display = 'none';
+    const bNext = $('btn-next'); if (bNext) bNext.style.display = 'none';
+    const hBox = $('q-hint-box'); if (hBox) hBox.style.display = 'none';
+    const fb = $('q-feedback'); if (fb) { fb.className = 'feedback-box'; fb.textContent = ''; }
+    setHTML('q-reinforce-tag', ''); setHTML('q-extra-banner', ''); setHTML('q-prompt', '');
+    setHTML('q-input-area', `
+      <div class="checkpoint-card">
+        <div style="font-size:2.4rem; margin-bottom:6px;">🎉🔥</div>
+        <h3 style="margin:0 0 8px; color:var(--gold); font-size:1.25rem;">כל הכבוד רוני! סיימת את כל ${s.queue.length} השאלות!</h3>
+        <p style="margin:0 0 14px; color:var(--text); font-weight:800;">ציון עד כה: ${score}% • קיבלת +40 🪙 בונוס!</p>
+        ${rem > 0 ? `<p style="margin:0 0 16px; color:var(--cyan); font-size:0.9rem; font-weight:800;">נשארו עוד ${rem} שאלות חדשות בפרק (מתוך ${pool.length}). במצב אקסטרה מקבלים עד +25 🪙 לכל שאלה + אפקטים מטורפים!</p>` : ''}
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          ${rem > 0 ? `<button class="btn btn-gold" onclick="App.enterExtraMode()">🔥 המשיכי לשאלות אקסטרה! (עוד ${rem} שאלות בפרק)</button>` : ''}
+          <button class="btn btn-primary" onclick="App.finishExtraSession()">🏁 סיום וחזרה לסטודיו</button>
+        </div>
+      </div>`);
+  },
+
+  enterExtraMode() {
+    const s = this.activeSession; if (!s) return;
+    const pool = STUDY_POOLS[s.modId] || [];
+    const usedIds = new Set(s.queue.map(x => x.id));
+    const nextQ = this.shuffle(pool.filter(x => !usedIds.has(x.id)))[0];
+    if (!nextQ) { this.finishAll32(); return; }
+    s.extraMode = true; s.combo = 0;
+    s.queue.push({ ...nextQ, reinforced: false });
+    SFX.play('extra_start'); FX.burst('🔥 מצב אקסטרה הופעל!', true);
+    this.saveActiveSession(); this.renderQuestion();
+  },
+
+  finishAll32() {
+    const s = this.activeSession; if (!s) return;
+    delete this.state.pausedSessions[s.modId];
+    this.state.coins += 120;
+    SFX.play('grand_win'); FX.burst('👑 אלופת הפרק! +120 🪙', true);
+    this.toast('👑 אלופת הפרק! סיימת את כל 32 השאלות! (+120 🪙)');
+    this.activeSession = null; this.saveState(); this.updateHeader(); this.go('learn');
+  },
+
+  finishExtraSession() {
+    const s = this.activeSession; if (!s) return;
+    if (s.modId !== 'review') delete this.state.pausedSessions[s.modId];
+    this.activeSession = null; this.saveState(); this.updateHeader(); this.go('learn');
+  },
+
+  nextQuestion() {
+    const s = this.activeSession; if (!s) return;
+    s.idx++;
+    if (s.extraMode && !s.isExam && s.modId !== 'review') {
+      const pool = STUDY_POOLS[s.modId] || [];
+      const usedIds = new Set(s.queue.map(x => x.id));
+      const nextQ = this.shuffle(pool.filter(x => !usedIds.has(x.id)))[0];
+      if (!nextQ) { this.finishAll32(); return; }
+      s.queue.push({ ...nextQ, reinforced: false });
+      this.saveActiveSession(); this.renderQuestion();
+      return;
+    }
+    if (s.idx >= s.queue.length) {
+      const score = Math.round((s.correct / s.queue.length) * 100);
+      if (s.isExam) {
+        this.state.pausedExam = null;
+        const bonus = score >= 80 ? (s.queue.length >= 50 ? 300 : 150) : 40;
+        this.state.coins += bonus;
+        this.lastReport = { score, correct: s.correct, total: s.queue.length, byMod: s.byMod || {}, missed: s.missed || [] };
+        this.state.examHistory.unshift({ date: new Date().toLocaleDateString('he-IL'), score, correct: s.correct, total: s.queue.length });
+        SFX.play('grand_win'); FX.burst(`🏆 ציון ${score}% (+${bonus} 🪙)`, true);
+        this.toast(`🏆 סיימת את המבחן בציון ${score}%! (+${bonus} 🪙)`);
+        this.activeSession = null; this.saveState(); this.updateHeader(); this.go('exam');
+      } else if (s.modId === 'review') {
+        this.state.coins += 40; SFX.play('unlock'); this.toast(`🎉 סיימת תרגול טעויות בציון ${score}% (+40 🪙)`);
+        this.activeSession = null; this.saveState(); this.updateHeader(); this.go('exam');
+      } else {
+        this.showCheckpoint();
+      }
+    } else { this.saveActiveSession(); this.renderQuestion(); }
+  },
+
+  openResetModal() { const m = $('reset-modal'); if (m) m.classList.add('open'); },
+  closeResetModal() { const m = $('reset-modal'); if (m) m.classList.remove('open'); },
+  confirmReset() {
+    this.state = this.defaultState(); this.activeSession = null; this.lastReport = null;
+    this.saveState(); this.closeResetModal(); this.updateHeader(); this.go('home');
+    this.toast('ההתקדמות אופסה בהצלחה!');
+  },
+
+  init() {
+    this.state = this.loadState();
+    FX.init();
+    Canvas3D.init();
+    Music.render();
+    this.updateHeader();
+    this.renderHome();
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  try { App.init(); } catch (e) { window.onerror(e.message, 'init', 0); }
+});
+</script>
+</body>
+</html>
