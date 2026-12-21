@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>הספא של רוני - לוח הכפל</title>
+<style>
+  :root {
+    --bg: #0f1b24;
+    --bg2: #162936;
+    --card: rgba(21, 40, 52, 0.92);
+    --border: rgba(204, 245, 240, 0.16);
+    --text: #f7fffe;
+    --muted: #b8d8d6;
+    --pink: #f472b6;
+    --hotpink: #ec4899;
+    --purple: #a78bfa;
+    --cyan: #2dd4bf;
+    --teal: #14b8a6;
+    --gold: #fbbf24;
+    --amber: #f59e0b;
+    --peach: #fb923c;
+    --green: #10b981;
+    --red: #f43f5e;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 18% 12%, #1d3c49 0%, var(--bg) 54%, #081016 100%);
+    color: var(--text);
+    font-family: 'Heebo', 'Rubik', 'Assistant', 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body { padding-bottom: 84px; }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 900; }
+
+  /* Non-blocking Error Banner & Toast */
+  #error-bar {
+    display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+    background: #be123c; color: #fff; padding: 8px 14px; font-weight: 800; font-size: 0.85rem;
+    text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  #toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 600;
+    background: linear-gradient(135deg, var(--teal), var(--hotpink)); color: #fff;
+    padding: 9px 20px; border-radius: 999px; font-weight: 900; font-size: 0.88rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); display: none; white-space: nowrap;
+  }
+
+  /* Top Sticky Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15, 27, 36, 0.93); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); padding: 10px 16px;
+  }
+  .topbar-inner {
+    max-width: 1520px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 900; font-size: 1.15rem; cursor: pointer; user-select: none;
+    background: linear-gradient(90deg, var(--cyan), var(--pink), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .nav-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+  .nav-btn {
+    border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text);
+    padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
+    cursor: pointer; transition: 0.16s; font-family: inherit;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.14); transform: translateY(-1px); }
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--teal), var(--hotpink));
+    border-color: transparent; box-shadow: 0 4px 14px rgba(45, 212, 191, 0.35);
+  }
+  .stats-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+    padding: 5px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 800;
+  }
+
+  /* Views */
+  .view { display: none; padding: 18px 16px; }
+  .view.active { display: block; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .container { max-width: 1280px; margin: 0 auto; }
+  #view-studio .container { max-width: 1520px; }
+
+  /* Cards & Buttons */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .section-head h2 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; border-radius: 12px; padding: 9px 15px; font-weight: 800; font-size: 0.9rem;
+    cursor: pointer; transition: 0.15s; font-family: inherit; color: #fff; text-decoration: none;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn:active { transform: scale(0.97); }
+  .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 10px; }
+  .btn-primary { background: linear-gradient(135deg, #0d9488, var(--hotpink)); box-shadow: 0 4px 14px rgba(236,72,153,0.3); }
+  .btn-cyan { background: linear-gradient(135deg, #0d9488, var(--cyan)); color: #041917; }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, var(--gold)); color: #1b1102; }
+  .btn-amber { background: linear-gradient(135deg, #d97706, #fbbf24); color: #1b1102; }
+  .btn-red { background: linear-gradient(135deg, #be123c, var(--red)); }
+  .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text); }
+
+  /* Progress Bars & Badges */
+  .bar-track { width: 100%; height: 10px; background: rgba(255,255,255,0.09); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--pink), var(--gold)); border-radius: 999px; transition: width 0.3s ease; }
+  .bar-fill.amber { background: linear-gradient(90deg, #f59e0b, #fde047); }
+  .pause-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fde047; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+  }
+  .reinforce-badge {
+    display: inline-flex; align-items: center; gap: 5px; margin-bottom: 10px;
+    background: rgba(244, 114, 182, 0.2); border: 1px solid var(--pink);
+    color: #fbcfe8; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 900;
+  }
+
+  /* TAB 1: HOME 50/50 SPLIT */
+  .home-split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .home-lesson-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 14px; padding: 11px 14px; margin-bottom: 9px;
+  }
+  .home-lesson-row.paused { border-color: rgba(251, 191, 36, 0.65); background: rgba(245, 158, 11, 0.08); }
+  .paused-banner {
+    background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fef08a; border-radius: 12px; padding: 9px 14px; margin-bottom: 12px;
+    font-size: 0.86rem; font-weight: 800;
+  }
+
+  /* TAB 2: WIDE CINEMATIC SPA STUDIO */
+  .studio-full-grid { display: grid; grid-template-columns: 1.85fr 0.95fr; gap: 20px; align-items: start; }
+  .studio-full-grid.cinema-mode { grid-template-columns: 1fr; }
+  .studio-full-grid.cinema-mode .studio-drawer-card { display: none; }
+
+  .studio-stage {
+    position: relative; border-radius: 22px; overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.18);
+    background-color: #132530; background-size: cover; background-position: center;
+    min-height: 450px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+  }
+  .studio-stage.wide { min-height: 580px; height: calc(100vh - 210px); max-height: 780px; }
+  .studio-ambient { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.28; mix-blend-mode: screen; }
+  .studio-top-bar {
+    position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .studio-badge {
+    background: rgba(12, 24, 32, 0.78); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.22); padding: 6px 13px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 800; color: #fff;
+  }
+  .studio-mid {
+    position: relative; z-index: 3; flex: 1;
+    display: flex; align-items: center; justify-content: flex-start; padding: 10px 4px;
+  }
+  .roni-portrait-frame {
+    position: relative; width: 195px; height: 265px; border-radius: 20px; overflow: hidden;
+    border: 3px solid rgba(255,255,255,0.9);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.6), 0 0 24px rgba(45, 212, 191, 0.4);
+    background: linear-gradient(135deg, #1b3a4b, #0f1b24);
+  }
+  .studio-stage.wide .roni-portrait-frame { width: 235px; height: 330px; }
+  .roni-portrait-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .portrait-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(10,20,28,0.94));
+    padding: 18px 8px 8px; text-align: center; font-size: 0.8rem; font-weight: 900;
+  }
+  .studio-bottom-dock {
+    position: relative; z-index: 3;
+    background: rgba(12, 24, 32, 0.78); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 16px;
+    padding: 9px 14px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .dock-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dock-label { font-size: 0.78rem; font-weight: 900; color: var(--gold); }
+  .ootd-thumb {
+    width: 44px; height: 44px; border-radius: 10px; object-fit: cover;
+    border: 2px solid var(--gold); background: #1d3544;
+  }
+  .squishy-btn {
+    width: 46px; height: 46px; border-radius: 50%; padding: 0; overflow: hidden;
+    border: 2px solid var(--pink); background: #1c3240; cursor: pointer;
+    transition: transform 0.15s; box-shadow: 0 4px 12px rgba(244,114,182,0.35);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem;
+  }
+  .squishy-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .squishy-btn.locked { filter: grayscale(1) brightness(0.45); border-color: rgba(255,255,255,0.2); cursor: default; }
+  .squishy-btn.wobble { animation: squishAnim 0.45s ease; }
+  @keyframes squishAnim {
+    0% { transform: scale(1, 1); }
+    30% { transform: scale(1.26, 0.74); }
+    60% { transform: scale(0.86, 1.16); }
+    100% { transform: scale(1, 1); }
+  }
+
+  /* Studio Drawer */
+  .studio-drawer-card { margin-bottom: 0; }
+  .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cat-tab {
+    border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text);
+    padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .cat-tab.active { background: var(--hotpink); border-color: transparent; }
+  .catalog-scroll { max-height: 500px; overflow-y: auto; padding-left: 4px; }
+  .catalog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .item-card {
+    position: relative; border-radius: 14px; overflow: hidden; cursor: pointer;
+    background: rgba(255,255,255,0.05); border: 2px solid var(--border); transition: 0.16s;
+  }
+  .item-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.35); }
+  .item-card.equipped { border-color: var(--cyan); box-shadow: 0 0 14px rgba(45,212,191,0.35); }
+  .item-num {
+    position: absolute; top: 6px; left: 6px; z-index: 2;
+    width: 22px; height: 22px; border-radius: 50%; background: rgba(12,24,32,0.85);
+    border: 1px solid var(--gold); color: var(--gold); font-size: 0.72rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .item-thumb { width: 100%; height: 98px; object-fit: cover; display: block; background: linear-gradient(135deg, #1b3a4b, #0f1b24); }
+  .item-swatch { width: 100%; height: 98px; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; }
+  .item-info { padding: 7px; text-align: center; }
+  .item-name { font-size: 0.78rem; font-weight: 900; margin-bottom: 2px; }
+  .item-price { font-size: 0.74rem; font-weight: 800; color: var(--gold); }
+  .item-price.owned { color: var(--cyan); }
+  .item-prog { width: 100%; height: 5px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .item-prog-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--pink)); border-radius: 999px; transition: width 0.3s; }
+
+  /* Full-Screen FX Canvas & Extra Overdrive Mode */
+  #fx-canvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 950;
+  }
+  .extra-overdrive {
+    border: 2px solid var(--gold) !important;
+    box-shadow: 0 0 28px rgba(251, 191, 36, 0.38), 0 0 54px rgba(236, 72, 153, 0.25) !important;
+    animation: overdriveGlow 2.2s ease-in-out infinite alternate;
+  }
+  @keyframes overdriveGlow {
+    0% { border-color: #fbbf24; box-shadow: 0 0 24px rgba(251,191,36,0.45), 0 0 46px rgba(236,72,153,0.22); }
+    50% { border-color: #f472b6; box-shadow: 0 0 30px rgba(244,114,182,0.5), 0 0 56px rgba(45,212,191,0.28); }
+    100% { border-color: #2dd4bf; box-shadow: 0 0 28px rgba(45,212,191,0.5), 0 0 52px rgba(167,139,250,0.32); }
+  }
+  .extra-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(236,72,153,0.24), rgba(45,212,191,0.2));
+    border: 1px solid rgba(251,191,36,0.65); border-radius: 12px; padding: 8px 13px; margin-bottom: 12px;
+    font-size: 0.84rem; font-weight: 900; color: #fef08a;
+  }
+  .combo-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff;
+    padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 900;
+    box-shadow: 0 0 12px rgba(236,72,153,0.5);
+  }
+  .checkpoint-card {
+    background: linear-gradient(135deg, rgba(45,212,191,0.2), rgba(236,72,153,0.22));
+    border: 2px solid var(--gold); border-radius: 18px; padding: 22px; text-align: center;
+    box-shadow: 0 0 32px rgba(251,191,36,0.28);
+  }
+
+  /* TAB 3: LEARN MODULES GRID */
+  .modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 16px; }
+  .module-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .module-card.paused { border-color: rgba(251, 191, 36, 0.75); box-shadow: 0 0 22px rgba(245, 158, 11, 0.18); }
+
+  /* TAB 5: SESSION & INTERACTIVE CANVAS */
+  .quiz-layout { display: grid; grid-template-columns: 1.08fr 1fr; gap: 18px; align-items: start; }
+  .canvas-box {
+    background: radial-gradient(circle at 50% 35%, #1d3c49 0%, #0d1a22 100%);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; text-align: center;
+  }
+  #spa-canvas {
+    width: 100%; max-width: 520px; height: 340px; display: block; margin: 0 auto;
+    border-radius: 12px; cursor: pointer; touch-action: manipulation;
+  }
+  .canvas-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+  .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mc-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .mc-btn {
+    background: rgba(255,255,255,0.06); border: 2px solid var(--border); color: var(--text);
+    padding: 12px 10px; border-radius: 12px; font-weight: 800; font-size: 1rem;
+    cursor: pointer; transition: 0.15s; font-family: inherit; text-align: center;
+    min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .mc-btn:hover { background: rgba(255,255,255,0.12); border-color: var(--cyan); }
+  .mc-btn.correct { background: rgba(16,185,129,0.22); border-color: var(--green); }
+  .mc-btn.wrong { background: rgba(244,63,94,0.22); border-color: var(--red); }
+  .num-input-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .num-input {
+    width: 130px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--border);
+    background: rgba(0,0,0,0.35); color: #fff; font-size: 1.2rem; font-weight: 900;
+    text-align: center; font-family: inherit;
+  }
+  .hint-box {
+    display: none; margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+    background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.5);
+    color: #fef08a; font-size: 0.88rem; line-height: 1.5;
+  }
+  .feedback-box {
+    display: none; margin-top: 12px; padding: 11px 14px; border-radius: 12px;
+    font-weight: 800; font-size: 0.9rem; line-height: 1.55;
+  }
+  .feedback-box.ok { display: block; background: rgba(16,185,129,0.18); border: 1px solid var(--green); color: #a7f3d0; }
+  .feedback-box.err { display: block; background: rgba(244,63,94,0.18); border: 1px solid var(--red); color: #fecdd3; }
+
+  /* Persistent Bottom Music Player */
+  .music-dock {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+    background: rgba(12, 23, 31, 0.96); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border); padding: 8px 16px;
+  }
+  .music-inner {
+    max-width: 1520px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  #yt-player-dock {
+    display: none; position: fixed; bottom: 64px; left: 16px; z-index: 201;
+    background: #0f1b24; border: 2px solid var(--cyan); border-radius: 14px;
+    padding: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.75); width: 320px; max-width: calc(100vw - 32px);
+  }
+  #yt-player-dock.active { display: block; }
+  #yt-player-dock.minimized {
+    width: 300px; height: 170px;
+    opacity: 0.01; pointer-events: none;
+    transform: translateY(400px);
+  }
+  .yt-select {
+    background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 10px; font-family: inherit; font-size: 0.82rem; font-weight: 800;
+    max-width: 260px; cursor: pointer; outline: none;
+  }
+  .yt-select option { background: #162936; color: #f7fffe; }
+  .eq-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 15px; margin-inline: 3px; }
+  .eq-bar { width: 3px; height: 4px; border-radius: 2px; background: var(--cyan); }
+  .eq-bars.playing .eq-bar:nth-child(1) { animation: eqB 0.55s ease-in-out infinite alternate; }
+  .eq-bars.playing .eq-bar:nth-child(2) { animation: eqB 0.42s ease-in-out 0.12s infinite alternate; background: var(--pink); }
+  .eq-bars.playing .eq-bar:nth-child(3) { animation: eqB 0.62s ease-in-out 0.24s infinite alternate; background: var(--gold); }
+  .eq-bars.playing .eq-bar:nth-child(4) { animation: eqB 0.48s ease-in-out 0.08s infinite alternate; }
+  @keyframes eqB { from { height: 4px; } to { height: 15px; } }
+  .btn-offline-on {
+    background: linear-gradient(135deg, var(--cyan), var(--purple)) !important;
+    color: #06131a !important; border-color: transparent !important;
+  }
+
+  /* Custom Reset Confirmation Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #162936; border: 2px solid var(--cyan); border-radius: 20px;
+    padding: 22px; max-width: 400px; width: 100%; text-align: center;
+  }
+
+  @media (max-width: 980px) {
+    .home-split, .studio-full-grid, .quiz-layout { grid-template-columns: 1fr; }
+    .studio-stage.wide { height: auto; min-height: 490px; }
+    .mc-grid, .mc-grid.three { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fx-canvas"></canvas>
+<div id="error-bar"></div>
+<div id="toast"></div>
+
+<!-- TOP STICKY HEADER -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="App.go('home')">🧖‍♀️ הספא של רוני • לוח הכפל</div>
+    <nav class="nav-tabs">
+      <button class="nav-btn active" id="tab-home" onclick="App.go('home')">🏠 ראשי</button>
+      <button class="nav-btn" id="tab-studio" onclick="App.go('studio')">🧖‍♀️ הספא שלי</button>
+      <button class="nav-btn" id="tab-learn" onclick="App.go('learn')">📚 שיעורים</button>
+      <button class="nav-btn" id="tab-exam" onclick="App.go('exam')">🏆 מבחן</button>
+    </nav>
+    <div class="stats-bar">
+      <span class="pill" style="color:var(--gold);">🪙 <span id="stat-coins">0</span></span>
+      <span class="pill" style="color:var(--pink);">🔥 <span id="stat-streak">0</span></span>
+      <button class="btn btn-ghost btn-sm" id="btn-sound" onclick="App.toggleSound()" title="צלילים">🔊</button>
+    </div>
+  </div>
+</header>
+
+<!-- TAB 1: HOME (50/50 SPLIT) -->
+<section id="view-home" class="view active">
+  <div class="container">
+    <div class="home-split">
+      <!-- Right half (RTL): Lessons -->
+      <div class="card">
+        <div class="section-head">
+          <h2>📚 השיעורים שלי • לוח הכפל</h2>
+          <button class="btn btn-primary btn-sm" onclick="App.go('learn')">📚 כל השיעורים</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:800; margin-bottom:6px;">
+          <span>מד שליטה מלאה בלוח הכפל</span>
+          <span id="home-ready-pct" style="color:var(--cyan);">0%</span>
+        </div>
+        <div class="bar-track" style="margin-bottom:14px;"><div class="bar-fill" id="home-ready-bar" style="width:0%"></div></div>
+        <div id="home-paused-alert" class="paused-banner" style="display:none;"></div>
+        <div id="home-lesson-list"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap;">
+          <button class="btn btn-gold" style="flex:1;" onclick="App.go('exam')">🏆 למבחן לוח הכפל</button>
+          <button class="btn btn-ghost btn-sm" onclick="App.openResetModal()">🔄 איפוס התקדמות</button>
+        </div>
+      </div>
+
+      <!-- Left half (RTL): Live Spa Preview -->
+      <div class="card" style="padding:14px;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <h2>🧖‍♀️ הספא של רוני</h2>
+          <button class="btn btn-cyan btn-sm" onclick="App.go('studio')">✨ עיצוב הספא</button>
+        </div>
+        <div id="home-studio-mount"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 2: WIDE CINEMATIC SPA DESIGNER -->
+<section id="view-studio" class="view">
+  <div class="container">
+    <div class="studio-full-grid" id="studio-full-grid">
+      <div><div id="full-studio-mount"></div></div>
+      <div class="card studio-drawer-card">
+        <div class="section-head" style="margin-bottom:10px;">
+          <h2>🧴 בוטיק הספא והטיפוח של רוני</h2>
+          <span class="pill" style="color:var(--gold);">🪙 <span id="studio-coins">0</span></span>
+        </div>
+        <div class="cat-tabs" id="studio-cat-tabs"></div>
+        <div class="catalog-scroll">
+          <div class="catalog-grid" id="studio-catalog-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 3: LEARN (5 CORE MODULES) -->
+<section id="view-learn" class="view">
+  <div class="container">
+    <div class="section-head">
+      <h2>📚 מסלול הלימוד של רוני — לוח הכפל (5 נושאי ליבה)</h2>
+      <button class="btn btn-gold btn-sm" onclick="App.go('exam')">🏆 למבחן לוח הכפל</button>
+    </div>
+    <div id="modules-grid" class="modules-grid"></div>
+  </div>
+</section>
+
+<!-- TAB 4: EXAM HUB & REPORT CARD -->
+<section id="view-exam" class="view">
+  <div class="container">
+    <div id="exam-panel"></div>
+  </div>
+</section>
+
+<!-- VIEW 5: ACTIVE STUDY / EXAM SESSION -->
+<section id="view-session" class="view">
+  <div class="container">
+    <div class="card" style="padding:14px 18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="App.pauseAndExit()">⏸️ השהיה וחזרה</button>
+          <button class="btn btn-gold btn-sm" id="btn-finish-extra" style="display:none;" onclick="App.finishExtraSession()">🏁 סיום ושמירה</button>
+          <span id="sess-title" style="font-weight:900; font-size:1.02rem;"></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn btn-cyan btn-sm" id="btn-memo" onclick="App.toggleMemo()">📖 המזכירון של רוני</button>
+          <span class="pill" id="sess-counter" style="color:var(--gold);">שאלה 1 מתוך 8</span>
+        </div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="sess-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="card" id="memo-card" style="display:none; border-color:var(--cyan); background:rgba(45,212,191,0.08);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="color:var(--cyan);">📖 המזכירון של רוני</strong>
+        <button class="btn btn-ghost btn-sm" onclick="App.toggleMemo(false)">סגירה ✕</button>
+      </div>
+      <div id="memo-body" style="line-height:1.75; font-size:0.92rem;"></div>
+    </div>
+
+    <div class="quiz-layout">
+      <div class="canvas-box">
+        <canvas id="spa-canvas" width="500" height="340"></canvas>
+        <div id="canvas-instruction" style="font-size:0.83rem; color:var(--cyan); font-weight:700; margin-top:6px;"></div>
+        <div class="canvas-controls" id="canvas-controls"></div>
+      </div>
+      <div class="card" id="quiz-card" style="margin-bottom:0;">
+        <div id="q-extra-banner"></div>
+        <div id="q-reinforce-tag"></div>
+        <h3 id="q-prompt" style="margin:0 0 12px; font-size:1.08rem; line-height:1.6;"></h3>
+        <div id="q-input-area"></div>
+        <div class="hint-box" id="q-hint-box"></div>
+        <div class="feedback-box" id="q-feedback"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" id="btn-hint" onclick="App.showHint()">💡 רמז</button>
+          <button class="btn btn-primary" id="btn-next" style="display:none;" onclick="App.nextQuestion()">לשאלה הבאה ←</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESET CONFIRMATION MODAL -->
+<div class="modal-backdrop" id="reset-modal">
+  <div class="modal-box">
+    <h3 style="margin-top:0; color:var(--gold);">🔄 איפוס התקדמות</h3>
+    <p style="color:var(--muted); font-size:0.9rem;">האם את בטוחה שברצונך לאפס את כל המטבעות, ההתקדמות והפריטים שפתחת בספא?</p>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
+      <button class="btn btn-red" onclick="App.confirmReset()">כן, אפסי הכל</button>
+      <button class="btn btn-ghost" onclick="App.closeResetModal()">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- PERSISTENT BOTTOM MUSIC PLAYER -->
+<div id="yt-player-dock">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+    <strong id="yt-dock-title" style="font-size:0.78rem; color:var(--cyan); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">📺 נגן יוטיוב</strong>
+    <button class="btn btn-ghost btn-sm" style="padding:3px 7px; font-size:0.72rem;" onclick="Music.toggleHost()" title="החלפת שרת יוטיוב">🔄 שרת חלופי</button>
+    <button class="btn btn-ghost btn-sm" style="padding:3px 8px;" onclick="Music.toggleMinimize()">🔽 מזערי</button>
+  </div>
+  <div id="yt-iframe-wrap"></div>
+</div>
+<footer class="music-dock">
+  <div class="music-inner">
+    <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+      <span style="font-size:0.85rem; font-weight:900; color:var(--cyan);">🎧 רדיו הספא של רוני</span>
+      <div class="eq-bars" id="music-eq">
+        <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="Music.prev()" title="שיר קודם">⏮</button>
+      <select id="yt-song-select" class="yt-select" onchange="Music.selectTrack(this.value)" aria-label="בחירת שיר"></select>
+      <button class="btn btn-ghost btn-sm" onclick="Music.next()" title="שיר הבא">⏭</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" id="music-play-btn" onclick="Music.toggleYouTube()">▶️ נגני</button>
+      <button class="btn btn-ghost btn-sm" id="music-min-btn" style="display:none;" onclick="Music.toggleMinimize()">🔽 מזערי</button>
+      <button class="btn btn-ghost btn-sm" id="music-offline-btn" onclick="Music.toggleOfflineBeat()">🎹 מנגינת ספא</button>
+      <input type="range" id="music-vol" min="0" max="100" value="55" title="עוצמת מנגינת ספא" oninput="BeatSynth.setVol(this.value)" style="width:64px; accent-color:var(--cyan); cursor:pointer;">
+      <a id="music-yt-link" class="btn btn-cyan btn-sm" href="https://www.youtube.com/watch?v=n61ULEU7CO0" target="_blank" rel="noopener">↗️ פתח ביוטיוב</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== 1. SAFE DOM HELPERS, MATH FORMATTER & ERROR GUARD ===== */
+const $ = id => document.getElementById(id);
+const setHTML = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+const setText = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+
+function fmtMath(str) {
+  if (typeof str !== 'string') return String(str);
+  // Wrap standalone math expressions with LTR isolation when needed
+  return str;
+}
+
+window.onerror = function(msg, src, line) {
+  const b = $('error-bar');
+  if (b) { b.style.display = 'block'; b.textContent = 'שגיאה טכנית: ' + msg + ' (שורה ' + line + ')'; }
+  return false;
+};
+
+/* ===== 2. WEB AUDIO SFX & OFFLINE SPA CHILL SYNTH ===== */
+const SFX = {
+  ctx: null,
+  play(type, combo = 1) {
+    if (!App.state || !App.state.soundEnabled) return;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const now = this.ctx.currentTime;
+      const tone = (freq, start, dur, wave, vol, endFreq) => {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = wave; o.frequency.setValueAtTime(freq, now + start);
+        if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + start + dur);
+        g.gain.setValueAtTime(0.0001, now + start);
+        g.gain.linearRampToValueAtTime(vol, now + start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + start + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now + start); o.stop(now + start + dur + 0.02);
+      };
+      if (type === 'ok') {
+        tone(523.25, 0, 0.16, 'sine', 0.14);
+        tone(659.25, 0.08, 0.2, 'triangle', 0.13);
+      } else if (type === 'extra_ok') {
+        const mult = Math.pow(1.06, Math.min(combo - 1, 8));
+        tone(110, 0, 0.24, 'sine', 0.28, 46);
+        tone(523.25 * mult, 0.02, 0.14, 'triangle', 0.11);
+        tone(659.25 * mult, 0.09, 0.14, 'triangle', 0.13);
+        tone(783.99 * mult, 0.16, 0.16, 'sine', 0.14);
+        tone(1046.5 * mult, 0.23, 0.28, 'sine', 0.16);
+      } else if (type === 'extra_start' || type === 'grand_win') {
+        tone(130, 0, 0.3, 'sine', 0.3, 52);
+        [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.07, 0.24, 'sine', 0.13));
+      } else if (type === 'err') {
+        tone(210, 0, 0.2, 'sawtooth', 0.08, 135);
+      } else if (type === 'squish') {
+        tone(340, 0, 0.16, 'sine', 0.14, 680);
+      } else {
+        tone(587.33, 0, 0.15, 'sine', 0.15);
+        tone(880, 0.1, 0.26, 'triangle', 0.14);
+      }
+    } catch (e) {}
+  }
+};
+
+/* ===== 2B. FULL-SCREEN CELEBRATION FX ENGINE ===== */
+const FX = {
+  el: null, ctx: null, particles: [], rings: [], texts: [], raf: null,
+  init() {
+    this.el = $('fx-canvas');
+    if (!this.el) return;
+    this.ctx = this.el.getContext('2d');
+    const resize = () => { this.el.width = window.innerWidth; this.el.height = window.innerHeight; };
+    resize();
+    window.addEventListener('resize', resize);
+  },
+  burst(label, big = false) {
+    if (!this.el || !this.ctx) this.init();
+    if (!this.ctx) return;
+    const cx = this.el.width / 2, cy = this.el.height * 0.42;
+    const colors = ['#2dd4bf', '#f472b6', '#fbbf24', '#a78bfa', '#fb923c', '#ffffff'];
+    const count = big ? 130 : 75;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = (big ? 5 : 3.5) + Math.random() * (big ? 9 : 6.5);
+      this.particles.push({
+        x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 2.5,
+        size: 4 + Math.random() * 6, color: colors[i % colors.length],
+        life: 1, decay: 0.012 + Math.random() * 0.014, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 0.25,
+        star: i % 3 === 0
+      });
+    }
+    this.rings.push({ x: cx, y: cy, r: 16, maxR: big ? 360 : 230, color: '#2dd4bf', life: 1 });
+    this.rings.push({ x: cx, y: cy, r: 8, maxR: big ? 280 : 170, color: '#f472b6', life: 1 });
+    if (label) this.texts.push({ x: cx, y: cy - 10, vy: -1.8, text: label, life: 1, big });
+    if (!this.raf) this.loop();
+  },
+  loop() {
+    const ctx = this.ctx, w = this.el.width, h = this.el.height;
+    ctx.clearRect(0, 0, w, h);
+    this.rings = this.rings.filter(r => r.life > 0.02);
+    this.rings.forEach(r => {
+      r.r += (r.maxR - r.r) * 0.11; r.life -= 0.025;
+      ctx.save(); ctx.globalAlpha = Math.max(0, r.life);
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.strokeStyle = r.color; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
+    });
+    this.particles = this.particles.filter(p => p.life > 0.02);
+    this.particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.rot += p.vrot; p.life -= p.decay;
+      ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.star) { ctx.beginPath(); ctx.arc(0, 0, p.size * 0.6, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65); }
+      ctx.restore();
+    });
+    this.texts = this.texts.filter(t => t.life > 0.02);
+    this.texts.forEach(t => {
+      t.y += t.vy; t.life -= 0.015;
+      ctx.save(); ctx.globalAlpha = Math.max(0, t.life);
+      ctx.font = `900 ${t.big ? 34 : 26}px Heebo, Arial`; ctx.textAlign = 'center';
+      ctx.strokeStyle = '#0f1b24'; ctx.lineWidth = 5; ctx.strokeText(t.text, t.x, t.y);
+      ctx.fillStyle = '#fde047'; ctx.fillText(t.text, t.x, t.y); ctx.restore();
+    });
+    if (this.particles.length || this.rings.length || this.texts.length) this.raf = requestAnimationFrame(() => this.loop());
+    else { ctx.clearRect(0, 0, w, h); this.raf = null; }
+  }
+};
+
+const BeatSynth = {
+  ctx: null, master: null, timer: null, step: 0, vol: 0.26,
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.vol;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return true;
+  },
+  setVol(pct) {
+    this.vol = Math.max(0, Math.min(0.6, (Number(pct) / 100) * 0.5));
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.vol, this.ctx.currentTime, 0.04);
+  },
+  note(f, dur, wave, vol) {
+    if (!this.ctx || !this.master) return;
+    const now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = wave; o.frequency.setValueAtTime(f, now);
+    g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(vol, now + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    o.connect(g); g.connect(this.master); o.start(now); o.stop(now + dur + 0.04);
+  },
+  tick() {
+    const s = this.step % 32, bar = Math.floor(s / 8), beat = s % 8;
+    const chords = [
+      [220.0, 261.6, 329.6, 392.0],
+      [196.0, 246.9, 293.7, 349.2],
+      [174.6, 220.0, 261.6, 329.6],
+      [164.8, 196.0, 246.9, 293.7]
+    ];
+    const chimes = [523.25, 587.33, 659.25, 783.99, 880.0];
+    if (beat === 0) {
+      chords[bar].forEach(f => this.note(f, 2.2, 'sine', 0.065));
+    }
+    if (beat === 2 || beat === 5) {
+      this.note(chimes[(bar + beat) % chimes.length], 0.55, 'triangle', 0.045);
+    }
+    this.step++;
+  },
+  start() {
+    this.stop();
+    if (!this.init()) return;
+    this.step = 0; this.tick();
+    this.timer = setInterval(() => this.tick(), 420);
+  },
+  stop() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+};
+
+/* ===== 3. PERSISTENT MUSIC PLAYER ===== */
+const Music = {
+  ytIdx: 0, ytPlaying: false, minimized: false, offlinePlaying: false, useNoCookie: false,
+  ytTracks: [
+    { id: 'n61ULEU7CO0', title: 'מוזיקת ספא וריכוז רגועה (Lofi Girl)' },
+    { id: 'X-yJhGcS7U4', title: 'מנגינות פופ נעימות ללימודים (Mood Melodies)' },
+    { id: 'WSCQwj6dK7U', title: 'ביט קיצי שמח ומרענן (LitKidBeats)' },
+    { id: 'RIu4vp_PuXU', title: 'מוזיקת ריכוז קצבית (StockSounds)' },
+    { id: 'P4r9LeM7DiQ', title: 'צלילי רוגע וזן לספא (Settle)' }
+  ],
+  loadIframe(id) {
+    const wrap = $('yt-iframe-wrap');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const host = this.useNoCookie ? 'https://www.youtube-nocookie.com/embed/' : 'https://www.youtube.com/embed/';
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.style.width = '100%'; iframe.style.height = '170px';
+    iframe.style.border = '0'; iframe.style.borderRadius = '10px'; iframe.style.display = 'block';
+    iframe.src = `${host}${id}?autoplay=1&rel=0&playsinline=1`;
+    wrap.appendChild(iframe);
+  },
+  mountIframe() {
+    const tr = this.ytTracks[this.ytIdx];
+    setText('yt-dock-title', '📺 ' + tr.title);
+    this.loadIframe(tr.id);
+  },
+  unmountIframe() { setHTML('yt-iframe-wrap', ''); },
+  toggleHost() {
+    this.useNoCookie = !this.useNoCookie;
+    if (this.ytPlaying) this.mountIframe();
+    if (typeof App !== 'undefined' && App.toast) {
+      App.toast(this.useNoCookie ? '🔄 עברנו לשרת youtube-nocookie.com' : '🔄 עברנו לשרת youtube.com הרגיל');
+    }
+  },
+  render() {
+    const sel = $('yt-song-select');
+    if (sel) {
+      if (sel.options.length !== this.ytTracks.length) {
+        sel.innerHTML = this.ytTracks.map((tr, i) => `<option value="${i}">${tr.title}</option>`).join('');
+      }
+      sel.value = String(this.ytIdx);
+    }
+    const tr = this.ytTracks[this.ytIdx];
+    const link = $('music-yt-link'); if (link) link.href = 'https://www.youtube.com/watch?v=' + tr.id;
+    const eq = $('music-eq'); if (eq) eq.classList.toggle('playing', this.ytPlaying || this.offlinePlaying);
+    setText('music-play-btn', this.ytPlaying ? '⏹️ עצרי' : '▶️ נגני');
+    const minBtn = $('music-min-btn');
+    if (minBtn) {
+      minBtn.style.display = this.ytPlaying ? 'inline-flex' : 'none';
+      minBtn.textContent = this.minimized ? '📺 וידאו' : '🔽 מזערי';
+    }
+    const offBtn = $('music-offline-btn');
+    if (offBtn) {
+      offBtn.classList.toggle('btn-offline-on', this.offlinePlaying);
+      offBtn.textContent = this.offlinePlaying ? '⏹️ עצרי מנגינה' : '🎹 מנגינת ספא';
+    }
+    const dock = $('yt-player-dock');
+    if (dock) {
+      dock.classList.toggle('active', this.ytPlaying);
+      dock.classList.toggle('minimized', this.ytPlaying && this.minimized);
+    }
+  },
+  selectTrack(idxStr) {
+    const idx = Number(idxStr);
+    if (isNaN(idx) || idx < 0 || idx >= this.ytTracks.length) return;
+    this.ytIdx = idx;
+    if (this.ytPlaying) this.mountIframe();
+    this.render();
+  },
+  toggleYouTube() {
+    if (this.ytPlaying) { this.ytPlaying = false; this.minimized = false; this.unmountIframe(); }
+    else {
+      if (this.offlinePlaying) { BeatSynth.stop(); this.offlinePlaying = false; }
+      this.ytPlaying = true; this.mountIframe();
+    }
+    this.render();
+  },
+  toggleMinimize() { if (!this.ytPlaying) return; this.minimized = !this.minimized; this.render(); },
+  toggleOfflineBeat() {
+    if (this.offlinePlaying) { BeatSynth.stop(); this.offlinePlaying = false; }
+    else {
+      if (this.ytPlaying) { this.ytPlaying = false; this.minimized = false; this.unmountIframe(); }
+      BeatSynth.start(); this.offlinePlaying = true;
+    }
+    this.render();
+  },
+  next() { this.ytIdx = (this.ytIdx + 1) % this.ytTracks.length; if (this.ytPlaying) this.mountIframe(); this.render(); },
+  prev() { this.ytIdx = (this.ytIdx - 1 + this.ytTracks.length) % this.ytTracks.length; if (this.ytPlaying) this.mountIframe(); this.render(); }
+};
+
+/* ===== 4. RONI'S SPA DESIGN CATALOG ===== */
+const pexelsUrl = (pid, w = 600) => `https://images.pexels.com/photos/${pid}/pexels-photo-${pid}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+function imgFallback(img, fbPid) {
+  if (!img.dataset.fb) { img.dataset.fb = '1'; img.src = pexelsUrl(fbPid, 600); }
+  else { img.style.display = 'none'; }
+}
+
+const STUDIO_CATS = [
+  { id: 'spa', label: '🧖‍♀️ סגנון הספא' },
+  { id: 'treatment', label: '💆‍♀️ פינת הפינוק' },
+  { id: 'products', label: '🧴 מוצרי טיפוח' },
+  { id: 'treats', label: '🕯️ נרות ופינוקים' },
+  { id: 'ambient', label: '✨ תאורה וניחוח' }
+];
+
+const STUDIO_ITEMS = {
+  spa: [
+    { id: 'sp1', name: 'ספא נרות ואבנים חמות', pid: '3757942', price: 0 },
+    { id: 'sp2', name: 'ספא זן במבוק ושלווה', pid: '3757952', price: 45 },
+    { id: 'sp3', name: 'סוויטת אמבט יוקרתית', pid: '6663467', price: 80 },
+    { id: 'sp4', name: 'ספא בוטיק ורדים', pid: '3865676', price: 115 },
+    { id: 'sp5', name: 'ספא מינרלים ורוגע', pid: '3757949', price: 165 },
+    { id: 'sp6', name: 'ריזורט VIP של רוני', pid: '3735657', price: 225 }
+  ],
+  treatment: [
+    { id: 'tr1', name: 'פינת עיסוי אבנים חמות', pid: '3757943', price: 0 },
+    { id: 'tr2', name: 'טיפול פנים זוהר', pid: '3865792', price: 40 },
+    { id: 'tr3', name: 'מסכת יופי ורוגע', pid: '3764013', price: 70 },
+    { id: 'tr4', name: 'פינת מניקור פסטל', pid: '3997989', price: 105 },
+    { id: 'tr5', name: 'אמבט עלי ורדים', pid: '3997993', price: 155 },
+    { id: 'tr6', name: 'סוויטת טיפולים VIP', pid: '3757954', price: 220 }
+  ],
+  products: [
+    { id: 'pr1', name: 'שמנים אתריים טבעיים', pid: '4041392', price: 0 },
+    { id: 'pr2', name: 'סרום זוהר לעור', pid: '4202325', price: 40 },
+    { id: 'pr3', name: 'פצצות אמבט ריחניות', pid: '4465124', price: 65 },
+    { id: 'pr4', name: 'קרם לחות וניל-לבנדר', pid: '3737594', price: 95 },
+    { id: 'pr5', name: 'שמן בוטני מרגיע', pid: '4202924', price: 145 },
+    { id: 'pr6', name: 'סט מגבות ובוטניקה', pid: '6621462', price: 200 }
+  ],
+  treats: [
+    { id: 'td1', name: 'נר וניל ריחני', pid: '3757944', emoji: '🕯️', price: 0 },
+    { id: 'td2', name: 'אבני בזלת ופרח', pid: '3757955', emoji: '🪷', price: 40 },
+    { id: 'td3', name: 'עלי ורדים לאמבט', pid: '3997982', emoji: '🌹', price: 70 },
+    { id: 'td4', name: 'חליטת תה צמחים', pid: '4046316', emoji: '🍵', price: 100 },
+    { id: 'td5', name: 'סבון לבנדר טבעי', pid: '4202328', emoji: '🧼', price: 150 },
+    { id: 'td6', name: 'ג׳ייד רולר קריסטל', pid: '6621339', emoji: '💎', price: 205 }
+  ],
+  ambient: [
+    { id: 'amb1', name: 'אור נרות זהוב', badge: '🕯️ אור נרות', grad: 'radial-gradient(circle at 30% 20%, #fbbf24, #92400e)', price: 0 },
+    { id: 'amb2', name: 'ניחוח אקליפטוס ומנטה', badge: '🌿 אקליפטוס', grad: 'linear-gradient(135deg, #2dd4bf, #0f766e)', price: 40 },
+    { id: 'amb3', name: 'רוז קוורץ ועלי ורדים', badge: '🌸 רוז קוורץ', grad: 'linear-gradient(135deg, #f472b6, #be185d)', price: 65 },
+    { id: 'amb4', name: 'שלוות לבנדר סגול', badge: '💜 ניחוח לבנדר', grad: 'radial-gradient(circle at 70% 30%, #a78bfa, #312e81)', price: 95 },
+    { id: 'amb5', name: 'ערפל אוקיינוס מרענן', badge: '🌊 אוקיינוס', grad: 'linear-gradient(135deg, #38bdf8, #0369a1)', price: 135 },
+    { id: 'amb6', name: 'זוהר קריסטל VIP', badge: '✨ זוהר VIP', grad: 'linear-gradient(135deg, #2dd4bf, #f472b6, #fbbf24)', price: 190 }
+  ]
+};
+
+function renderStudioShowcaseHTML(isWide) {
+  const eq = App.state.equipped;
+  const bgItem = STUDIO_ITEMS.spa.find(x => x.id === eq.spa) || STUDIO_ITEMS.spa[0];
+  const treatItem = STUDIO_ITEMS.treatment.find(x => x.id === eq.treatment) || STUDIO_ITEMS.treatment[0];
+  const ambItem = STUDIO_ITEMS.ambient.find(x => x.id === eq.ambient) || STUDIO_ITEMS.ambient[0];
+  const prodIds = eq.displayProducts && eq.displayProducts.length ? eq.displayProducts : ['pr1'];
+  const prodItems = prodIds.map(id => STUDIO_ITEMS.products.find(x => x.id === id)).filter(Boolean);
+
+  return `
+    <div class="studio-stage ${isWide ? 'wide' : ''}" style="background-image:url('${pexelsUrl(bgItem.pid, 1200)}');">
+      <div class="studio-ambient" style="background:${ambItem.grad};"></div>
+      <div class="studio-top-bar">
+        <span class="studio-badge">🧖‍♀️ הספא של רוני • ${bgItem.name}</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="studio-badge">${ambItem.badge}</span>
+          ${isWide ? `<button class="btn btn-ghost btn-sm" onclick="App.toggleCinemaMode()">${App.cinemaMode ? '🎨 חזרה לעיצוב' : '🖼️ תצוגה מלאה'}</button>` : ''}
+        </div>
+      </div>
+      <div class="studio-mid">
+        <div class="roni-portrait-frame">
+          <img src="${pexelsUrl(treatItem.pid, 600)}" alt="${treatItem.name}" onerror="imgFallback(this, '3757942')">
+          <div class="portrait-caption">💆‍♀️ ${treatItem.name}</div>
+        </div>
+      </div>
+      <div class="studio-bottom-dock">
+        <div class="dock-group">
+          <span class="dock-label">🧴 מוצרי טיפוח:</span>
+          ${prodItems.map(c => `<img class="ootd-thumb" src="${pexelsUrl(c.pid, 300)}" alt="${c.name}" title="${c.name}" onerror="imgFallback(this, '4041392')">`).join('')}
+        </div>
+        <div class="dock-group">
+          <span class="dock-label">🕯️ פינוקי הספא:</span>
+          ${STUDIO_ITEMS.treats.map(p => {
+            const owned = App.state.unlocked.includes(p.id) || p.price === 0;
+            return `<button class="squishy-btn ${owned ? '' : 'locked'}" title="${p.name}" onclick="App.squishMe(this, ${owned})">
+              <img src="${pexelsUrl(p.pid, 300)}" alt="${p.name}" onerror="this.style.display='none'; this.parentElement.textContent='${p.emoji || '🕯️'}';">
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ===== 5. INTERACTIVE VISUAL LAB FOR MULTIPLICATION TABLE ===== */
+const SpaCanvas = {
+  el: null, ctx: null, cfg: null, mode: 'view', onInteract: null,
+  jumpStep: 0, splitArray: false, showTableHelp: true,
+  selRows: 0, selCols: 0, hitBoxes: [],
+
+  init() {
+    this.el = $('spa-canvas');
+    if (!this.el) return;
+    this.ctx = this.el.getContext('2d');
+    const getPos = e => {
+      const r = this.el.getBoundingClientRect();
+      const t = e.changedTouches ? e.changedTouches[0] : e;
+      return { x: (t.clientX - r.left) * (this.el.width / r.width), y: (t.clientY - r.top) * (this.el.height / r.height) };
+    };
+    this.el.addEventListener('click', e => {
+      const p = getPos(e);
+      this.handleClick(p.x, p.y);
+    });
+  },
+
+  load(cfg, mode, cb) {
+    this.cfg = cfg || { kind: 'board', headline: '🧖‍♀️ הספא של רוני', expr: '', sub: '' };
+    this.mode = mode || 'view';
+    this.onInteract = cb;
+    this.jumpStep = this.cfg.jumps || 4;
+    this.splitArray = false;
+    this.showTableHelp = true;
+    this.selRows = 0;
+    this.selCols = 0;
+    this.hitBoxes = [];
+    this.renderControls();
+    this.draw();
+  },
+
+  roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  },
+
+  drawLTR(ctx, text, x, y) {
+    ctx.save();
+    ctx.direction = 'ltr';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  },
+
+  draw() {
+    if (!this.ctx || !this.cfg) return;
+    const ctx = this.ctx, w = this.el.width, h = this.el.height;
+    ctx.clearRect(0, 0, w, h);
+    this.hitBoxes = [];
+    const k = this.cfg.kind;
+    if (k === 'array') this.drawArray(ctx, w, h);
+    else if (k === 'pick_array') this.drawPickArray(ctx, w, h);
+    else if (k === 'jumps') this.drawJumps(ctx, w, h);
+    else if (k === 'table_grid') this.drawTableGrid(ctx, w, h);
+    else if (k === 'family') this.drawFamily(ctx, w, h);
+    else this.drawBoard(ctx, w, h);
+  },
+
+  drawArray(ctx, w, h) {
+    const { rows = 4, cols = 6, itemIcon = '🫧', color = '#2dd4bf', title = '' } = this.cfg;
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(title || `🫧 מערך ספא: ${rows} שורות × ${cols} עמודות`, w / 2, 28);
+
+    const maxW = 350, maxH = 215;
+    const cellSize = Math.min(34, Math.floor(maxW / Math.max(cols, 1)), Math.floor(maxH / Math.max(rows, 1)));
+    const gap = Math.max(4, Math.floor(cellSize * 0.16));
+    const gridW = cols * cellSize + (cols - 1) * gap;
+    const gridH = rows * cellSize + (rows - 1) * gap;
+    const sx = (w - gridW) / 2 + 12;
+    const sy = 56 + (maxH - gridH) / 2;
+
+    // Row & col dimension labels
+    ctx.fillStyle = '#2dd4bf'; ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(`${cols} בעמודה`, sx + gridW / 2, sy - 10);
+    ctx.fillStyle = '#f472b6'; ctx.textAlign = 'right';
+    ctx.fillText(`${rows} שורות`, sx - 12, sy + gridH / 2 + 5);
+
+    const splitAt = cols > 5 ? 5 : (rows > 5 ? 5 : Math.floor(rows / 2));
+    const splitByCols = cols > 5;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = sx + c * (cellSize + gap);
+        const y = sy + r * (cellSize + gap);
+        let fill = color;
+        if (this.splitArray) {
+          const inPart2 = splitByCols ? c >= splitAt : r >= splitAt;
+          fill = inPart2 ? '#f472b6' : '#2dd4bf';
+        }
+        ctx.beginPath();
+        ctx.arc(x + cellSize / 2, y + cellSize / 2, cellSize * 0.44, 0, Math.PI * 2);
+        ctx.fillStyle = fill + 'cc';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffffaa';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Small highlight dot
+        ctx.beginPath();
+        ctx.arc(x + cellSize * 0.38, y + cellSize * 0.36, cellSize * 0.12, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fill();
+      }
+    }
+
+    ctx.fillStyle = '#c7cde8'; ctx.font = 'bold 13px Heebo, Arial'; ctx.textAlign = 'center';
+    if (this.splitArray && splitAt > 0) {
+      const msg = splitByCols
+        ? `פירוק חכם: (${rows} × ${splitAt}) + (${rows} × ${cols - splitAt})`
+        : `פירוק חכם: (${splitAt} × ${cols}) + (${rows - splitAt} × ${cols})`;
+      this.drawLTR(ctx, msg, w / 2, h - 20);
+    } else {
+      ctx.fillText(`${itemIcon} ספרי בשורות שוות של ${cols} או פרקי לשתי קבוצות נוחות!`, w / 2, h - 20);
+    }
+  },
+
+  drawPickArray(ctx, w, h) {
+    const { title = '👆 לחצי על אריח כדי לבנות מערך ספא!', gridSize = 8 } = this.cfg;
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(title, w / 2, 26);
+
+    const cell = Math.min(28, Math.floor(235 / gridSize));
+    const gap = 4;
+    const total = gridSize * cell + (gridSize - 1) * gap;
+    const sx = (w - total) / 2 + 10;
+    const sy = 44;
+
+    // Column & row headers
+    ctx.fillStyle = '#b8d8d6'; ctx.font = 'bold 11px Heebo, Arial'; ctx.textAlign = 'center';
+    for (let i = 0; i < gridSize; i++) {
+      ctx.fillText(String(i + 1), sx + i * (cell + gap) + cell / 2, sy - 6);
+      ctx.fillText(String(i + 1), sx - 14, sy + i * (cell + gap) + cell / 2 + 4);
+    }
+
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        const x = sx + c * (cell + gap);
+        const y = sy + r * (cell + gap);
+        const active = r < this.selRows && c < this.selCols;
+        this.roundRect(ctx, x, y, cell, cell, 6);
+        ctx.fillStyle = active ? 'rgba(45, 212, 191, 0.85)' : 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+        ctx.strokeStyle = active ? '#fbbf24' : 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = active ? 2 : 1;
+        ctx.stroke();
+        this.hitBoxes.push({ x, y, w: cell, h: cell, r: r + 1, c: c + 1 });
+      }
+    }
+
+    ctx.fillStyle = '#2dd4bf'; ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
+    if (this.selRows > 0 && this.selCols > 0) {
+      ctx.fillText(`בחרת מערך של ${this.selRows} שורות × ${this.selCols} עמודות`, w / 2, h - 14);
+    } else {
+      ctx.fillText('לחצי על אריח בלוח כדי לסמן את פינת המלבן!', w / 2, h - 14);
+    }
+  },
+
+  drawJumps(ctx, w, h) {
+    const { step = 5, jumps = 6, title = '' } = this.cfg;
+    const x1 = 38, x2 = w - 38, y = h / 2 + 30;
+    const span = x2 - x1;
+    const stepW = span / Math.max(jumps, 1);
+
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(title || `📏 ${jumps} דילוגים של ${step} מ-0`, w / 2, 30);
+
+    // Number line
+    ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x1 - 8, y); ctx.lineTo(x2 + 16, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2 + 16, y); ctx.lineTo(x2 + 6, y - 6); ctx.lineTo(x2 + 6, y + 6); ctx.closePath();
+    ctx.fillStyle = '#2dd4bf'; ctx.fill();
+
+    const drawJ = Math.min(this.jumpStep, jumps);
+    for (let i = 0; i <= jumps; i++) {
+      const tx = x1 + i * stepW;
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(tx, y - 9); ctx.lineTo(tx, y + 9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(tx, y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = i === jumps ? '#f472b6' : '#fbbf24'; ctx.fill();
+
+      ctx.fillStyle = i === jumps ? '#f472b6' : '#fff';
+      ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
+      const lbl = i === jumps ? '?' : String(i * step);
+      ctx.fillText(lbl, tx, y + 30);
+    }
+
+    for (let i = 0; i < drawJ; i++) {
+      const ax1 = x1 + i * stepW, ax2 = x1 + (i + 1) * stepW, mid = (ax1 + ax2) / 2;
+      ctx.strokeStyle = i % 2 === 0 ? '#f472b6' : '#fbbf24'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(ax1, y - 8); ctx.quadraticCurveTo(mid, y - 64, ax2, y - 8); ctx.stroke();
+      ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 11px Heebo, Arial'; ctx.textAlign = 'center';
+      this.drawLTR(ctx, `+${step}`, mid, y - 42);
+    }
+
+    ctx.fillStyle = '#c7cde8'; ctx.font = 'bold 13px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(`דילוגים שצויירו: ${drawJ} מתוך ${jumps} • כל דילוג מוסיף ${step}`, w / 2, h - 22);
+  },
+
+  drawTableGrid(ctx, w, h) {
+    const { row = 7, col = 8, title = '' } = this.cfg;
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(title || `✨ לוח הכפל • איפה נפגשים ${row} ו-${col}?`, w / 2, 22);
+
+    const n = 10, cell = 24, gap = 2;
+    const total = (n + 1) * cell + n * gap;
+    const sx = (w - total) / 2;
+    const sy = 34;
+
+    for (let r = 0; r <= n; r++) {
+      for (let c = 0; c <= n; c++) {
+        const x = sx + c * (cell + gap);
+        const y = sy + r * (cell + gap);
+        const isHeader = r === 0 || c === 0;
+        const isTarget = r === row && c === col;
+        const isLine = this.showTableHelp && ((r === row && c <= col && c > 0) || (c === col && r <= row && r > 0));
+
+        ctx.fillStyle = isTarget ? '#ec4899'
+          : isHeader ? 'rgba(45, 212, 191, 0.25)'
+          : isLine ? 'rgba(251, 191, 36, 0.28)'
+          : 'rgba(255, 255, 255, 0.05)';
+        ctx.fillRect(x, y, cell, cell);
+        ctx.strokeStyle = isTarget ? '#fbbf24' : 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = isTarget ? 2 : 0.8;
+        ctx.strokeRect(x, y, cell, cell);
+
+        ctx.fillStyle = isTarget ? '#fff' : (isHeader ? '#2dd4bf' : 'rgba(255,255,255,0.45)');
+        ctx.font = isHeader || isTarget ? 'bold 12px Heebo, Arial' : '10px Heebo, Arial';
+        ctx.textAlign = 'center';
+        if (r === 0 && c === 0) ctx.fillText('×', x + cell / 2, y + 16);
+        else if (r === 0) ctx.fillText(String(c), x + cell / 2, y + 16);
+        else if (c === 0) ctx.fillText(String(r), x + cell / 2, y + 16);
+        else if (isTarget) ctx.fillText('?', x + cell / 2, y + 16);
+        else if (this.showTableHelp && (r === row && c === col - 1)) ctx.fillText(String(r * c), x + cell / 2, y + 15);
+        else if (this.showTableHelp && (c === col && r === row - 1)) ctx.fillText(String(r * c), x + cell / 2, y + 15);
+      }
+    }
+    ctx.fillStyle = '#c7cde8'; ctx.font = 'bold 12px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText('התא הוורוד הוא המפגש בין השורה לעמודה — הרמז השכן יכול לעזור!', w / 2, h - 8);
+  },
+
+  drawFamily(ctx, w, h) {
+    const { f1 = '7', f2 = '8', prod = '?', title = 'משפחת תרגילים • כפל וחילוק' } = this.cfg;
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(`🧩 ${title}`, w / 2, 32);
+
+    ctx.beginPath();
+    ctx.moveTo(w / 2, 62); ctx.lineTo(w / 2 - 145, 255); ctx.lineTo(w / 2 + 145, 255); ctx.closePath();
+    ctx.fillStyle = 'rgba(45, 212, 191, 0.14)'; ctx.fill();
+    ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Product top
+    this.roundRect(ctx, w / 2 - 58, 78, 116, 48, 12);
+    ctx.fillStyle = '#ec4899'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Heebo, Arial'; ctx.textAlign = 'center';
+    this.drawLTR(ctx, String(prod), w / 2, 110);
+    ctx.fillStyle = '#fbcfe8'; ctx.font = 'bold 11px Heebo, Arial';
+    ctx.fillText('מכפלה', w / 2, 72);
+
+    // Factors bottom
+    [[w / 2 - 90, f1], [w / 2 + 90, f2]].forEach(([cx, txt]) => {
+      this.roundRect(ctx, cx - 48, 196, 96, 46, 12);
+      ctx.fillStyle = '#0d9488'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Heebo, Arial'; ctx.textAlign = 'center';
+      this.drawLTR(ctx, String(txt), cx, 226);
+    });
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 24px Heebo, Arial';
+    ctx.fillText('×', w / 2, 226);
+    ctx.fillStyle = '#c7cde8'; ctx.font = 'bold 13px Heebo, Arial';
+    ctx.fillText('מכפלה = גורם × גורם  |  מכפלה : גורם = הגורם השני', w / 2, h - 22);
+  },
+
+  drawBoard(ctx, w, h) {
+    const { headline = '🧖‍♀️ אתגר בספא של רוני', expr = '', sub = '' } = this.cfg;
+    this.roundRect(ctx, 26, 32, w - 52, h - 64, 22);
+    const g = ctx.createLinearGradient(26, 32, w - 26, h - 32);
+    g.addColorStop(0, 'rgba(45,212,191,0.2)'); g.addColorStop(1, 'rgba(244,114,182,0.16)');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 17px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(headline, w / 2, 82);
+
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 32px Heebo, Arial'; ctx.textAlign = 'center';
+    this.drawLTR(ctx, expr, w / 2, h / 2 + 8);
+
+    if (sub) {
+      ctx.fillStyle = '#2dd4bf'; ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
+      ctx.fillText(sub, w / 2, h - 64);
+    }
+  },
+
+  handleClick(x, y) {
+    for (const box of this.hitBoxes) {
+      if (x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) {
+        if (this.mode === 'pick_array') {
+          this.selRows = box.r;
+          this.selCols = box.c;
+          SFX.play('squish');
+          this.draw();
+          if (this.onInteract) this.onInteract({ type: 'array', rows: this.selRows, cols: this.selCols });
+        }
+        return;
+      }
+    }
+  },
+
+  renderControls() {
+    const c = $('canvas-controls'), ins = $('canvas-instruction');
+    if (!c || !ins || !this.cfg) return;
+    let html = '';
+    const k = this.cfg.kind;
+    if (k === 'array') {
+      ins.textContent = '🫧 אפשר לפרק את המערך לשני חלקים כדי לחשב בקלות!';
+      html = `<button class="btn btn-cyan btn-sm" onclick="SpaCanvas.toggleSplit()">${this.splitArray ? '🔄 צבע אחיד' : '✂️ פרקי לקבוצות נוחות'}</button>`;
+    } else if (k === 'pick_array') {
+      ins.textContent = '👆 לחצי על אריח בלוח כדי ליצור מלבן בגודל המבוקש!';
+      html = `<button class="btn btn-ghost btn-sm" onclick="SpaCanvas.clearArray()">🧹 נקי לוח</button>`;
+    } else if (k === 'jumps') {
+      ins.textContent = '📏 עקבי אחרי הדילוגים השווים על ישר המספרים!';
+      html = `<button class="btn btn-cyan btn-sm" onclick="SpaCanvas.animateJumps()">▶️ הפעילי דילוגים</button>`;
+    } else if (k === 'table_grid') {
+      ins.textContent = '✨ מצאי את המפגש בין השורה לעמודה בלוח הכפל!';
+      html = `<button class="btn btn-cyan btn-sm" onclick="SpaCanvas.toggleTableHelp()">${this.showTableHelp ? '🙈 הסתירי שכנים' : '🔍 הציגי שכנים'}</button>`;
+    } else if (k === 'family') {
+      ins.textContent = '🧩 מכפלה מחולקת בגורם אחד נותנת תמיד את הגורם השני!';
+    } else {
+      ins.textContent = '🧖‍♀️ נשמי עמוק וחשבי בצורה חכמה!';
+    }
+    c.innerHTML = html;
+  },
+
+  toggleSplit() { this.splitArray = !this.splitArray; this.renderControls(); this.draw(); },
+  toggleTableHelp() { this.showTableHelp = !this.showTableHelp; this.renderControls(); this.draw(); },
+  clearArray() { this.selRows = 0; this.selCols = 0; this.draw(); },
+  animateJumps() {
+    const maxJ = this.cfg.jumps || 5;
+    this.jumpStep = 0; this.draw();
+    let cur = 0;
+    const iv = setInterval(() => {
+      cur++; this.jumpStep = cur; this.draw();
+      if (cur >= maxJ) clearInterval(iv);
+    }, 280);
+  }
+};
+
+/* ===== 6. 5 CORE MODULES & QUESTION POOLS (160 STUDY + 50 EXAM) ===== */
+const MODULES = [
+  {
+    id: 'basics_2_5_10', icon: '🕯️', title: 'כפולות הבסיס: 2, 5, 10 ו-0/1',
+    desc: 'הכפלה בזוגות (×2), דילוגים של 5 (×5), הוספת אפס (×10) וחוקי האפס והאחד',
+    memo: '• <b>כפל ב-2:</b> פשוט מחברים את המספר לעצמו! לדוגמה: <span class="ltr">2 × 8 = 8 + 8 = 16</span>.<br>• <b>כפל ב-5:</b> התוצאה תמיד מסתיימת ב-0 או ב-5! (זוגי × 5 מסתיים ב-0, אי-זוגי × 5 מסתיים ב-5).<br>• <b>כפל ב-10:</b> מוסיפים 0 מימין למספר! לדוגמה: <span class="ltr">7 × 10 = 70</span>.<br>• <b>חוקי 0 ו-1:</b> כל מספר כפול 0 שווה <b>0</b>! כל מספר כפול 1 נשאר <b>אותו מספר</b>.'
+  },
+  {
+    id: 'mid_3_4_6', icon: '🫧', title: 'כפולות 3, 4 ו-6 (ומעבדת המערכים)',
+    desc: 'טריק ההכפלה הכפולה (×4), שלישיות (×3), שישיות (×6) ובניית מערכי אבנים על הלוח',
+    memo: '• <b>כפל ב-3:</b> הכפילי פי 2 והוסיפי עוד פעם אחת! לדוגמה: <span class="ltr">3 × 7 = 14 + 7 = 21</span>.<br>• <b>כפל ב-4:</b> הכפילי פעמיים! לדוגמה: <span class="ltr">4 × 6</span> → כפול 2 זה 12, ושוב כפול 2 זה <b>24</b>.<br>• <b>כפל ב-6:</b> כפלי ב-5 והוסיפי את המספר פעם אחת! לדוגמה: <span class="ltr">6 × 7 = 35 + 7 = 42</span>.'
+  },
+  {
+    id: 'hard_7_8_9', icon: '🌸', title: 'הכפולות המאתגרות: 7, 8, 9 וריבועים',
+    desc: 'טריק ה-9 המפורסם, כפולות 7 ו-8, והאלכסון הנוצץ של המספרים הריבועיים (6×6 עד 10×10)',
+    memo: '• <b>טריק ה-9:</b> כפלי ב-10 והחסירי את המספר! לדוגמה: <span class="ltr">9 × 7 = 70 - 7 = 63</span> (וגם סכום הספרות תמיד 9: <span class="ltr">6 + 3 = 9</span>!).<br>• <b>כפל ב-8:</b> שלוש הכפלות: ×2, ×2, ×2! לדוגמה: <span class="ltr">8 × 6</span> → 12 → 24 → <b>48</b>.<br>• <b>כפל ב-7:</b> פרקי ל-5 ועוד 2! לדוגמה: <span class="ltr">7 × 8 = 5 × 8 + 2 × 8 = 40 + 16 = 56</span>.<br>• <b>חרוז הזהב:</b> "שבע כפול שמונה — חמישים ושש!" (<span class="ltr">5, 6 = 7 × 8</span>).'
+  },
+  {
+    id: 'missing_div', icon: '🧩', title: 'גורם חסר, חילוק ומשפחות תרגילים',
+    desc: 'מציאת גורם חסר, חילוק מהיר מלוח הכפל, משולשי משפחת תרגילים והקלדת תשובות',
+    memo: '• <b>הקשר בין כפל לחילוק:</b> אם <span class="ltr">7 × 8 = 56</span>, אז מיד יודעים ש-<span class="ltr">56 : 7 = 8</span> וגם <span class="ltr">56 : 8 = 7</span>!<br>• <b>גורם חסר:</b> שאלי את עצמך "במה נכפיל את המספר כדי להגיע לתוצאה?" לדוגמה: <span class="ltr">__ × 6 = 42</span> → <b>7</b>.<br>• <b>טיפ חילוק:</b> הפכי כל תרגיל חילוק לשאלת כפל הפוכה!'
+  },
+  {
+    id: 'spa_stories', icon: '🧖‍♀️', title: 'אתגרי הספא, תכונות הכפל וסדר פעולות',
+    desc: 'בעיות מילוליות מהספא של רוני, חוק החילוף והפילוג, השוואות (<, >, =) וסדר פעולות',
+    memo: '• <b>חוק החילוף:</b> סדר הגורמים לא משנה! <span class="ltr">6 × 9 = 9 × 6 = 54</span>.<br>• <b>חוק הפילוג:</b> מותר לפרק גורם לחיבור או חיסור! למשל <span class="ltr">8 × 7 = 8 × 5 + 8 × 2 = 40 + 16 = 56</span>.<br>• <b>סדר פעולות:</b> קודם סוגריים, אחר כך <b>כפל וחילוק</b>, ורק בסוף חיבור וחיסור!'
+  }
+];
+
+function buildStudyPools() {
+  const pools = { basics_2_5_10: [], mid_3_4_6: [], hard_7_8_9: [], missing_div: [], spa_stories: [] };
+  const add = (mod, sub, q) => pools[mod].push({ id: `${mod}_${sub}_${pools[mod].length}`, mod, sub, ...q });
+
+  // ===== 1. BASICS_2_5_10 (4 x 8 = 32) =====
+  // 1a. mult_2
+  [
+    [2, 3, 6, ['5', '8', '9']],
+    [2, 4, 8, ['6', '10', '12']],
+    [2, 6, 12, ['10', '14', '8']],
+    [2, 7, 14, ['12', '16', '15']],
+    [2, 8, 16, ['14', '18', '12']],
+    [2, 9, 18, ['16', '20', '19']],
+    [5, 2, 10, ['7', '12', '8']],
+    [10, 2, 20, ['12', '22', '18']]
+  ].forEach(([a, b, ans, wrongs]) => add('basics_2_5_10', 'mult_2', {
+    type: 'mc',
+    prompt: `חשבי את המכפלה (זוגות של מגבות בספא): <span class="ltr">${a} × ${b} = ?</span>`,
+    options: [String(ans), ...wrongs], answer: String(ans),
+    explain: `כפל ב-2 הוא חיבור המספר לעצמו: ${a} × ${b} = ${ans}.`,
+    hints: ['כפל ב-2 אומר לקחת את המספר פעמיים!', `חברי ${a === 2 ? b : a} + ${a === 2 ? b : a}.`, `${a} × ${b} = ${ans}.`],
+    canvas: { kind: 'array', rows: a, cols: b, itemIcon: '🧖‍♀️', color: '#2dd4bf', title: `🧖‍♀️ זוגות מגבות: ${a} × ${b}` }, mode: 'view'
+  }));
+
+  // 1b. mult_5
+  [
+    [5, 3, 15, ['10', '20', '12']],
+    [5, 4, 20, ['15', '25', '24']],
+    [5, 6, 30, ['25', '35', '36']],
+    [5, 7, 35, ['30', '40', '32']],
+    [5, 8, 40, ['35', '45', '48']],
+    [5, 9, 45, ['40', '50', '54']],
+    [5, 5, 25, ['20', '30', '15']],
+    [5, 10, 50, ['45', '55', '15']]
+  ].forEach(([a, b, ans, wrongs]) => add('basics_2_5_10', 'mult_5', {
+    type: 'mc',
+    prompt: `בספא מדליקים נרות בקבוצות של 5. כמה זה <span class="ltr">${a} × ${b} = ?</span>`,
+    options: [String(ans), ...wrongs], answer: String(ans),
+    explain: `${b} דילוגים של 5 מגיעים בדיוק ל-${ans}!`,
+    hints: ['דלגי ב-5 על ישר המספרים: 5, 10, 15, 20...', 'כפולות של 5 מסתיימות תמיד ב-0 או ב-5!', `${a} × ${b} = ${ans}.`],
+    canvas: { kind: 'jumps', step: 5, jumps: b, title: `🕯️ ${b} דילוגים של 5 נרות` }, mode: 'view'
+  }));
+
+  // 1c. mult_10
+  [
+    [10, 3, 30, ['13', '300', '20']],
+    [10, 4, 40, ['14', '44', '30']],
+    [10, 6, 60, ['16', '50', '70']],
+    [10, 7, 70, ['17', '60', '80']],
+    [10, 8, 80, ['18', '70', '90']],
+    [10, 9, 90, ['19', '80', '99']],
+    [10, 10, 100, ['20', '110', '1000']],
+    [10, 2, 20, ['12', '30', '10']]
+  ].forEach(([a, b, ans, wrongs]) => add('basics_2_5_10', 'mult_10', {
+    type: 'mc',
+    prompt: `בכל מגש ספא יש 10 אבני קריסטל. כמה אבנים יש ב-<span class="ltr">${a} × ${b}</span>?`,
+    options: [String(ans), ...wrongs], answer: String(ans),
+    explain: `בכפל ב-10 מוסיפים 0 מימין למספר: ${a} × ${b} = ${ans}.`,
+    hints: ['כפל ב-10 פשוט מוסיף אפס בסוף המספר!', `קחי את ${b} והוסיפי 0.`, `${a} × ${b} = ${ans}.`],
+    canvas: { kind: 'jumps', step: 10, jumps: b, title: `💎 ${b} דילוגים של 10` }, mode: 'view'
+  }));
+
+  // 1d. mult_0_1
+  [
+    ['7 × 0', '0', ['7', '1', '70'], 'כל מספר כפול 0 תמיד שווה 0!'],
+    ['0 × 9', '0', ['9', '1', '90'], '0 קבוצות של 9 הן 0!'],
+    ['8 × 1', '8', ['1', '9', '0'], 'כל מספר כפול 1 נשאר אותו מספר: 8 × 1 = 8.'],
+    ['1 × 6', '6', ['1', '7', '0'], '1 קבוצה של 6 היא בדיוק 6.'],
+    ['0 × 10', '0', ['10', '1', '100'], 'אפילו 10 כפול 0 שווה 0!'],
+    ['10 × 1', '10', ['1', '11', '0'], '10 כפול 1 שווה 10.'],
+    ['1 × 1', '1', ['2', '0', '11'], '1 כפול 1 שווה 1!'],
+    ['0 × 0', '0', ['1', '10', '2'], '0 כפול 0 שווה 0!']
+  ].forEach(([expr, ans, wrongs, exp]) => add('basics_2_5_10', 'mult_0_1', {
+    type: 'mc',
+    prompt: `חוקי ה-0 וה-1 בספא: כמה שווה <span class="ltr">${expr} = ?</span>`,
+    options: [ans, ...wrongs], answer: ans, explain: exp,
+    hints: ['זכרי: כפל ב-0 תמיד מאפס את התוצאה ל-0!', 'כפל ב-1 שומר על המספר בדיוק כמו שהוא!', exp],
+    canvas: { kind: 'board', headline: '✨ חוקי ה-0 וה-1', expr: `${expr} = ?`, sub: 'כפל ב-0 → 0 | כפל ב-1 → המספר עצמו' }, mode: 'view'
+  }));
+
+  // ===== 2. MID_3_4_6 (4 x 8 = 32) =====
+  // 2a. mult_3
+  [
+    [3, 3, 9, ['6', '12', '8']],
+    [3, 4, 12, ['9', '15', '14']],
+    [3, 5, 15, ['12', '18', '16']],
+    [3, 6, 18, ['15', '21', '16']],
+    [3, 7, 21, ['18', '24', '27']],
+    [3, 8, 24, ['21', '27', '28']],
+    [3, 9, 27, ['24', '30', '29']],
+    [3, 10, 30, ['27', '33', '13']]
+  ].forEach(([a, b, ans, wrongs]) => add('mid_3_4_6', 'mult_3', {
+    type: 'mc',
+    prompt: `חשבי את תרגיל הכפל ב-3: <span class="ltr">${a} × ${b} = ?</span>`,
+    options: [String(ans), ...wrongs], answer: String(ans),
+    explain: `${a} × ${b} = ${ans} (כפול 2 זה ${2 * b}, ועוד ${b} נותן ${ans}).`,
+    hints: [`הכפילי ${b} פי 2 (זה ${2 * b}) והוסיפי עוד ${b}!`, 'אפשר גם לדלג ב-3 או להיעזר במערך.', `${a} × ${b} = ${ans}.`],
+    canvas: { kind: 'array', rows: a, cols: b, itemIcon: '🪷', color: '#f472b6', title: `🪷 שלישיות בספא: ${a} × ${b}` }, mode: 'view'
+  }));
+
+  // 2b. mult_4
+  [
+    [4, 3, 12, ['14', '16', '8']],
+    [4, 4, 16, ['12', '20', '14']],
+    [4, 5, 20, ['16', '24', '25']],
+    [4, 6, 24, ['20', '28', '26']],
+    [4, 7, 28, ['24', '32', '27']],
+    [4, 8, 32, ['28', '36', '34']],
+    [4, 9, 36, ['32', '40', '34']],
+    [4, 10, 40, ['36', '44', '14']]
+  ].forEach(([a, b, ans, wrongs]) => add('mid_3_4_6', 'mult_4', {
+    type: 'mc',
+    prompt: `טריק ההכפלה הכפולה (×4): כמה זה <span class="ltr">${a} × ${b} = ?</span>`,
+    options: [String(ans), ...wrongs], answer: String(ans),
+    explain: `כפול 2 זה ${2 * b}, ושוב כפול 2 זה ${ans}! לכן ${a} × ${b} = ${ans}.`,
+    hints: [`הכפילי ${b} פי 2 → ${2 * b}.`, `עכשיו הכפילי ${2 * b} שוב פי 2!`, `${a} × ${b} = ${ans}.`],
+    canvas: { kind: 'array', rows: a, cols: b, itemIcon: '🫧', color: '#38bdf8', title: `🫧 הכפלה כפולה: ${a} × ${b}` }, mode: 'view'
+  }));
+
+  // 2c. mult_6
+  [
+    [6, 3, 18, ['16', '21', '24']],
+    [6, 4, 24, ['20', '28', '26']],
+    [6, 5, 30, ['25', '35', '36']],
+    [6, 6, 36, ['30', '42', '32']],
+    [6, 7, 42, ['36', '48', '45']],
+    [6, 8, 48, ['42', '54', '46']],
+    [6, 9, 54, ['48', '56', '63']],
+    [6, 10, 60, ['54', '66', '16']]
+  ].forEach(([a, b, ans, wrongs]) => add('mid_3_4_6', 'mult_6', {
+    type: 'mc',
+    prompt: `חשבי את תרגיל הכפל ב-6: <span class="ltr">${a} × ${b} = ?</span>`,
+    options: [String(ans), ...wrongs], answer: String(ans),
+    explain: `6 × ${b} = 5 × ${b} + ${b} = ${5 * b} + ${b} = ${ans}!`,
+    hints: [`חשבי קודם 5 × ${b} = ${5 * b}.`, `הוסיפי עוד ${b} אחד ל-${5 * b}!`, `${a} × ${b} = ${ans}.`],
+    canvas: { kind: 'array', rows: a, cols: b, itemIcon: '🧴', color: '#a78bfa', title: `🧴 בקבוקי ספא: ${a} × ${b}` }, mode: 'view'
+  }));
+
+  // 2d. array_pick (INTERACTIVE CANVAS!)
+  [
+    [3, 4],
+    [3, 6],
+    [4, 5],
+    [4, 6],
+    [6, 3],
+    [5, 6],
+    [4, 7],
+    [6, 6]
+  ].forEach(([r, c]) => add('mid_3_4_6', 'array_pick', {
+    type: 'canvas_check',
+    target: { kind: 'array', rows: r, cols: c },
+    prompt: `בני על לוח הספא מערך של <b><span class="ltr">${r} × ${c}</span></b> אבני ספא (לחצי על האריח המתאים ואז "בדיקה")!`,
+    answer: `${r} × ${c} = ${r * c}`,
+    explain: `מעולה! מערך של ${r} × ${c} (או ${c} × ${r}) מכיל בדיוק ${r * c} אבני ספא!`,
+    hints: [`ספרי ${r} שורות מלמעלה למטה.`, `ספרי ${c} עמודות משמאל לימין ולחצי על האריח שבמפגש!`, `המלבן של ${r} × ${c} כולל ${r * c} אבנים.`],
+    canvas: { kind: 'pick_array', gridSize: 8, title: `👆 בני מערך של ${r} × ${c} אבני ספא` },
+    mode: 'pick_array'
+  }));
+
+  // ===== 3. HARD_7_8_9 (4 x 8 = 32) =====
+  // 3a. mult_7
+  [
+    [7, 3, 21, ['24', '28', '18']],
+    [7, 4, 28, ['24', '32', '27']],
+    [7, 5, 35, ['30', '40', '42']],
+    [7, 6, 42, ['36', '48', '49']],
+    [7, 7, 49, ['42', '56', '48']],
+    [7, 8, 56, ['54', '63', '48']],
+    [7, 9, 63, ['56', '72', '64']],
+    [7, 10, 70, ['63', '77', '17']]
+  ].forEach(([a, b, ans, wrongs]) => add('hard_7_8_9', 'mult_7', {
+    type: 'mc',
+    prompt: `כפולות 7 בלוח הכפל: כמה זה <span class="ltr">${a} × ${b} = ?</span>`,
+    options: [String(ans), ...wrongs], answer: String(ans),
+    explain: `7 × ${b} = 5 × ${b} + 2 × ${b} = ${5 * b} + ${2 * b} = ${ans}!`,
+    hints: [`פרקי את 7 ל-5 ועוד 2!`, `5 × ${b} = ${5 * b}, וגם 2 × ${b} = ${2 * b}. חברי אותם!`, `${a} × ${b} = ${ans}.`],
+    canvas: { kind: 'table_grid', row: a, col: b, title: `✨ לוח הכפל • ${a} × ${b}` }, mode: 'view'
+  }));
+
+  // 3b. mult_8
+  [
+    [8, 3, 24, ['21', '27', '28']],
+    [8, 4, 32, ['28', '36', '30']],
+    [8, 5, 40, ['35', '45', '48']],
+    [8, 6, 48, ['42', '54', '46']],
+    [8, 7, 56, ['54', '48', '64']],
+    [8, 8, 64, ['56', '72', '62']],
+    [8, 9, 72, ['64', '81', '74']],
+    [8, 10, 80, ['72', '88', '18']]
+  ].forEach(([a, b, ans, wrongs]) => add('hard_7_8_9', 'mult_8', {
+    type: 'mc',
+    prompt: `כפולות 8 (הכפלה משולשת): כמה זה <span class="ltr">${a} × ${b} = ?</span>`,
+    options: [String(ans), ...wrongs], answer: String(ans),
+    explain: `8 × ${b}: הכפלה ראשונה ${2 * b}, שנייה ${4 * b}, שלישית ${ans}!`,
+    hints: [`חשבי 4 × ${b} = ${4 * b}.`, `עכשיו הכפילי את ${4 * b} פי 2!`, `${a} × ${b} = ${ans}.`],
+    canvas: { kind: 'table_grid', row: a, col: b, title: `✨ לוח הכפל • ${a} × ${b}` }, mode: 'view'
+  }));
+
+  // 3c. mult_9
+  [
+    [9, 2, 18, ['16', '20', '27']],
+    [9, 3, 27, ['24', '29', '36']],
+    [9, 4, 36, ['32', '38', '45']],
+    [9, 5, 45, ['40', '54', '49']],
+    [9, 6, 54, ['48', '56', '63']],
+    [9, 7, 63, ['56', '64', '72']],
+    [9, 8, 72, ['64', '74', '81']],
+    [9, 9, 81, ['72', '90', '79']]
+  ].forEach(([a, b, ans, wrongs]) => add('hard_7_8_9', 'mult_9', {
+    type: 'mc',
+    prompt: `טריק ה-9 המפורסם: כמה זה <span class="ltr">${a} × ${b} = ?</span>`,
+    options: [String(ans), ...wrongs], answer: String(ans),
+    explain: `9 × ${b} = 10 × ${b} - ${b} = ${10 * b} - ${b} = ${ans} (וסכום הספרות הוא 9!).`,
+    hints: [`חשבי 10 × ${b} = ${10 * b} והחסירי ${b}!`, 'זכרי: סכום שתי הספרות של התשובה תמיד שווה 9!', `${a} × ${b} = ${ans}.`],
+    canvas: { kind: 'board', headline: '🌸 טריק ה-9 בספא', expr: `9 × ${b} = ${10 * b} - ${b}`, sub: 'כפלי ב-10 והחסירי פעם אחת את המספר!' }, mode: 'view'
+  }));
+
+  // 3d. squares
+  [
+    [3, 9, ['6', '12', '10']],
+    [4, 16, ['12', '18', '20']],
+    [5, 25, ['20', '30', '15']],
+    [6, 36, ['32', '42', '30']],
+    [7, 49, ['42', '56', '48']],
+    [8, 64, ['56', '72', '62']],
+    [9, 81, ['72', '90', '84']],
+    [10, 100, ['20', '90', '110']]
+  ].forEach(([n, ans, wrongs]) => add('hard_7_8_9', 'squares', {
+    type: 'mc',
+    prompt: `האלכסון הנוצץ של לוח הכפל! כמה זה <span class="ltr">${n} × ${n} = ?</span>`,
+    options: [String(ans), ...wrongs], answer: String(ans),
+    explain: `ריבוע של ${n} × ${n} נותן בדיוק ${ans}!`,
+    hints: ['מספר כפול עצמו יוצר ריבוע מושלם על לוח הכפל!', `הסתכלי במערך הריבועי של ${n} × ${n}.`, `${n} × ${n} = ${ans}.`],
+    canvas: { kind: 'array', rows: n, cols: n, itemIcon: '💎', color: '#fbbf24', title: `💎 ריבוע מושלם: ${n} × ${n}` }, mode: 'view'
+  }));
+
+  // ===== 4. MISSING_DIV (4 x 8 = 32) =====
+  // 4a. missing_factor
+  [
+    ['__ × 7 = 56', '8', ['7', '6', '9'], '8 × 7 = 56!'],
+    ['6 × __ = 42', '7', ['6', '8', '9'], '6 × 7 = 42!'],
+    ['__ × 9 = 72', '8', ['7', '9', '6'], '8 × 9 = 72!'],
+    ['8 × __ = 48', '6', ['7', '8', '5'], '8 × 6 = 48!'],
+    ['__ × 4 = 36', '9', ['8', '7', '6'], '9 × 4 = 36!'],
+    ['7 × __ = 63', '9', ['8', '7', '6'], '7 × 9 = 63!'],
+    ['__ × 6 = 54', '9', ['8', '7', '6'], '9 × 6 = 54!'],
+    ['5 × __ = 45', '9', ['8', '7', '10'], '5 × 9 = 45!']
+  ].forEach(([eq, ans, wrongs, exp]) => add('missing_div', 'missing_factor', {
+    type: 'mc',
+    prompt: `מצאי את הגורם החסר: <span class="ltr">${eq}</span>`,
+    options: [ans, ...wrongs], answer: ans, explain: exp,
+    hints: ['שאלי את עצמך: איזה מספר כפול הגורם הנתון נותן את המכפלה?', 'אפשר גם לחלק את המכפלה בגורם הנתון!', exp],
+    canvas: { kind: 'board', headline: '🔍 מציאת גורם חסר', expr: eq, sub: 'חפשי איזה גורם משלים את המכפלה!' }, mode: 'view'
+  }));
+
+  // 4b. div_table
+  [
+    ['56 : 7', '8', ['7', '6', '9'], 'כי 8 × 7 = 56!'],
+    ['63 : 9', '7', ['8', '6', '9'], 'כי 7 × 9 = 63!'],
+    ['48 : 6', '8', ['6', '7', '9'], 'כי 8 × 6 = 48!'],
+    ['72 : 8', '9', ['8', '7', '6'], 'כי 9 × 8 = 72!'],
+    ['42 : 7', '6', ['7', '8', '5'], 'כי 6 × 7 = 42!'],
+    ['36 : 4', '9', ['8', '7', '6'], 'כי 9 × 4 = 36!'],
+    ['54 : 6', '9', ['8', '7', '6'], 'כי 9 × 6 = 54!'],
+    ['81 : 9', '9', ['8', '7', '10'], 'כי 9 × 9 = 81!']
+  ].forEach(([expr, ans, wrongs, exp]) => add('missing_div', 'div_table', {
+    type: 'mc',
+    prompt: `חילוק מהיר מלוח הכפל: <span class="ltr">${expr} = ?</span>`,
+    options: [ans, ...wrongs], answer: ans, explain: `${expr} = ${ans}, ${exp}`,
+    hints: ['הפכי את תרגיל החילוק לתרגיל כפל הפוך!', 'איזה מספר כפול המחלק נותן את המספר הראשון?', `${expr} = ${ans}.`],
+    canvas: { kind: 'board', headline: '🧩 חילוק מלוח הכפל', expr: `${expr} = ?`, sub: 'הפכי לכפל הפוך כדי לפתור בשנייה!' }, mode: 'view'
+  }));
+
+  // 4c. fact_family
+  [
+    [7, 8, 56, '?', '56', ['54', '48', '63'], 'המכפלה היא 7 × 8 = 56!'],
+    [6, '?', 48, 48, '8', ['6', '7', '9'], '48 : 6 = 8, לכן הגורם החסר הוא 8!'],
+    ['?', 9, 63, 63, '7', ['6', '8', '9'], '63 : 9 = 7, לכן הגורם החסר הוא 7!'],
+    [8, '?', 64, 64, '8', ['6', '7', '9'], '64 : 8 = 8, לכן הגורם החסר הוא 8!'],
+    [9, 6, '?', '?', '54', ['48', '56', '63'], 'המכפלה היא 9 × 6 = 54!'],
+    ['?', 7, 49, 49, '7', ['6', '8', '9'], '49 : 7 = 7!'],
+    [4, '?', 32, 32, '8', ['6', '7', '9'], '32 : 4 = 8!'],
+    [9, '?', 72, 72, '8', ['7', '9', '6'], '72 : 9 = 8!']
+  ].forEach(([f1, f2, pVal, pDisp, ans, wrongs, exp]) => add('missing_div', 'fact_family', {
+    type: 'mc',
+    prompt: 'במשולש משפחת התרגילים שבקנבס חסר מספר אחד (<span class="ltr">?</span>). מהו המספר החסר?',
+    options: [ans, ...wrongs], answer: ans, explain: exp,
+    hints: ['המספר בראש המשולש הוא תמיד המכפלה של שני הגורמים למטה!', 'אם חסר גורם למטה — חלקי את המכפלה בגורם השני!', exp],
+    canvas: { kind: 'family', f1: String(f1), f2: String(f2), prod: String(pDisp), title: 'משולש משפחת התרגילים' }, mode: 'view'
+  }));
+
+  // 4d. num_input (Free typing speed drills!)
+  [
+    ['6 × 7', 42, '6 × 7 = 42.'],
+    ['8 × 7', 56, '8 × 7 = 56.'],
+    ['9 × 6', 54, '9 × 6 = 54.'],
+    ['8 × 9', 72, '8 × 9 = 72.'],
+    ['63 : 7', 9, '63 : 7 = 9 כי 9 × 7 = 63.'],
+    ['48 : 8', 6, '48 : 8 = 6 כי 6 × 8 = 48.'],
+    ['7 × 7', 49, '7 × 7 = 49.'],
+    ['9 × 9', 81, '9 × 9 = 81.']
+  ].forEach(([expr, ans, exp]) => add('missing_div', 'num_input', {
+    type: 'num',
+    prompt: `הקלידי את התשובה המדויקת: <span class="ltr">${expr} = ?</span>`,
+    answer: ans, explain: exp,
+    hints: ['חשבי בעזרת הטריק שלמדנו בפרקים הקודמים!', 'בדקי את עצמך בעזרת כפל או חילוק הפוך.', exp],
+    canvas: { kind: 'board', headline: '⌨️ אתגר הקלדה מהירה', expr: `${expr} = ?`, sub: 'הקלידי את המספר ולחצי Enter או בדיקה!' }, mode: 'view'
+  }));
+
+  // ===== 5. SPA_STORIES (4 x 8 = 32) =====
+  // 5a. spa_word
+  [
+    {
+      prompt: 'בספא של רוני יש 6 חדרי טיפולים, ובכל חדר יש 7 נרות ריחניים. כמה נרות יש בספא בסך הכול?',
+      ans: '42 נרות', wrongs: ['36 נרות', '48 נרות', '49 נרות'],
+      exp: '6 × 7 = 42 נרות ריחניים.',
+      canvas: { kind: 'array', rows: 6, cols: 7, itemIcon: '🕯️', color: '#fbbf24', title: '🕯️ 6 חדרים × 7 נרות' }
+    },
+    {
+      prompt: 'רוני סידרה 8 מדפים של פצצות אמבטיה, ועל כל מדף הניחה 9 פצצות. כמה פצצות אמבטיה יש בסך הכול?',
+      ans: '72 פצצות', wrongs: ['64 פצצות', '81 פצצות', '63 פצצות'],
+      exp: '8 × 9 = 72 פצצות אמבטיה.',
+      canvas: { kind: 'array', rows: 8, cols: 9, itemIcon: '🫧', color: '#f472b6', title: '🫧 8 מדפים × 9 פצצות' }
+    },
+    {
+      prompt: 'לספא הגיעו 56 אבני בזלת חמות. רוני מחלקת אותן שווה בשווה ל-7 קערות. כמה אבנים יהיו בכל קערה?',
+      ans: '8 אבנים', wrongs: ['7 אבנים', '9 אבנים', '6 אבנים'],
+      exp: '56 : 7 = 8 אבנים בכל קערה.',
+      canvas: { kind: 'family', f1: '7', f2: '?', prod: '56', title: '56 אבנים ב-7 קערות' }
+    },
+    {
+      prompt: 'טיפול פנים בספא נמשך 8 דקות לכל שלב, ויש 6 שלבים בטיפול. כמה דקות נמשך הטיפול כולו?',
+      ans: '48 דקות', wrongs: ['42 דקות', '54 דקות', '46 דקות'],
+      exp: '6 × 8 = 48 דקות של פינוק!',
+      canvas: { kind: 'jumps', step: 8, jumps: 6, title: '⏱️ 6 שלבים × 8 דקות' }
+    },
+    {
+      prompt: 'רוני הכינה 9 ערכות טיפוח לחברות, ובכל ערכה יש 7 מוצרים. כמה מוצרים היא ארזה בסך הכול?',
+      ans: '63 מוצרים', wrongs: ['56 מוצרים', '72 מוצרים', '54 מוצרים'],
+      exp: '9 × 7 = 63 מוצרים.',
+      canvas: { kind: 'board', headline: '🎁 ערכות טיפוח בספא', expr: '9 × 7 = ?', sub: '9 ערכות × 7 מוצרים בכל ערכה' }
+    },
+    {
+      prompt: 'בקבוק שמן לבנדר עולה 8 שקלים. רוני קנתה 8 בקבוקים לספא. כמה שקלים היא שילמה?',
+      ans: '64 שקלים', wrongs: ['56 שקלים', '72 שקלים', '60 שקלים'],
+      exp: '8 × 8 = 64 שקלים.',
+      canvas: { kind: 'array', rows: 8, cols: 8, itemIcon: '🧴', color: '#a78bfa', title: '🧴 8 בקבוקים × 8 ש״ח' }
+    },
+    {
+      prompt: 'רוני אפתה 45 עוגיות בריאות לאורחות הספא ומסדרת 5 עוגיות על כל צלחת. כמה צלחות תמלא?',
+      ans: '9 צלחות', wrongs: ['8 צלחות', '7 צלחות', '10 צלחות'],
+      exp: '45 : 5 = 9 צלחות.',
+      canvas: { kind: 'family', f1: '5', f2: '?', prod: '45', title: '45 עוגיות • 5 בצלחת' }
+    },
+    {
+      prompt: 'בחדר המנוחה של הספא יש 4 שורות של כורסאות, ובכל שורה 9 כורסאות. כמה כורסאות יש בסך הכול?',
+      ans: '36 כורסאות', wrongs: ['32 כורסאות', '40 כורסאות', '27 כורסאות'],
+      exp: '4 × 9 = 36 כורסאות.',
+      canvas: { kind: 'array', rows: 4, cols: 9, itemIcon: '🛋️', color: '#2dd4bf', title: '🛋️ 4 שורות × 9 כורסאות' }
+    }
+  ].forEach(q => add('spa_stories', 'spa_word', {
+    type: 'mc', prompt: q.prompt, options: [q.ans, ...q.wrongs], answer: q.ans, explain: q.exp,
+    hints: ['בדקי אם צריך לכפול (מציאת הסך הכול) או לחלק (חלוקה לקבוצות שוות)!', 'כתבי לעצמך את התרגיל המתאים.', q.exp],
+    canvas: q.canvas, mode: 'view'
+  }));
+
+  // 5b. props_dist (Commutative & Distributive laws)
+  [
+    ['7 × 8 = 7 × 5 + 7 × __', '3', ['2', '4', '5'], 'מפרקים את 8 ל-5 + 3, לכן 7 × 8 = 7 × 5 + 7 × 3!'],
+    ['6 × 9 = 6 × 10 - __', '6', ['9', '10', '1'], '9 פעמים 6 זה 10 פעמים 6 פחות פעם אחת 6!'],
+    ['8 × 7 = 8 × 4 + 8 × __', '3', ['4', '2', '5'], 'כי 4 + 3 = 7, לכן 8 × 7 = 8 × 4 + 8 × 3.'],
+    ['9 × 7 = 10 × 7 - __', '7', ['9', '10', '1'], '9 פעמים 7 זה 10 פעמים 7 פחות 7 אחד!'],
+    ['6 × 8 = 5 × 8 + __', '8', ['6', '5', '1'], '6 פעמים 8 זה 5 פעמים 8 ועוד 8 אחד!'],
+    ['4 × 7 = 2 × 7 + __ × 7', '2', ['4', '3', '7'], 'כי 2 + 2 = 4, לכן 4 × 7 = 2 × 7 + 2 × 7!'],
+    ['איזה תרגיל שווה ל-<span class="ltr">8 × 6</span> לפי חוק החילוף?', '6 × 8', ['8 + 6', '8 : 6', '6 × 6'], 'לפי חוק החילוף מותר להחליף את סדר הגורמים: 8 × 6 = 6 × 8.'],
+    ['7 × 6 = 7 × 3 + 7 × __', '3', ['2', '4', '6'], 'כי 3 + 3 = 6!']
+  ].forEach(([eq, ans, wrongs, exp]) => add('spa_stories', 'props_dist', {
+    type: 'mc',
+    prompt: eq.includes('?') ? eq : `השלימי לפי חוק הפילוג: <span class="ltr">${eq}</span>`,
+    options: [ans, ...wrongs], answer: ans, explain: exp,
+    hints: ['חוק הפילוג מאפשר לפרק גורם אחד לסכום או הפרש של מספרים נוחים!', 'בדקי כמה פעמים לקחנו את הגורם בכל צד.', exp],
+    canvas: { kind: 'board', headline: '🧠 חוק החילוף והפילוג', expr: eq.replace(/<[^>]+>/g, ''), sub: 'פירוק חכם הופך כל תרגיל לקל!' }, mode: 'view'
+  }));
+
+  // 5c. compare_ops (>, <, =)
+  [
+    ['6 × 8 ___ 7 × 7', '<', '6 × 8 = 48 ואילו 7 × 7 = 49, לכן 48 < 49!'],
+    ['8 × 9 ___ 70', '>', '8 × 9 = 72 שגדול מ-70!'],
+    ['4 × 9 ___ 6 × 6', '=', '4 × 9 = 36 וגם 6 × 6 = 36 — שווים!'],
+    ['7 × 8 ___ 9 × 6', '>', '7 × 8 = 56 ואילו 9 × 6 = 54, לכן 56 > 54!'],
+    ['3 × 8 ___ 4 × 6', '=', '3 × 8 = 24 וגם 4 × 6 = 24 — שווים!'],
+    ['9 × 7 ___ 8 × 8', '<', '9 × 7 = 63 ואילו 8 × 8 = 64, לכן 63 < 64!'],
+    ['5 × 9 ___ 6 × 7', '>', '5 × 9 = 45 ואילו 6 × 7 = 42, לכן 45 > 42!'],
+    ['0 × 9 ___ 1 × 1', '<', '0 × 9 = 0 ואילו 1 × 1 = 1, לכן 0 < 1!']
+  ].forEach(([expr, ans, exp]) => add('spa_stories', 'compare_ops', {
+    type: 'mc',
+    prompt: `איזה סימן מתאים במקום הקו? <span class="ltr">${expr}</span>`,
+    options: ['>', '<', '='], answer: ans, explain: exp,
+    hints: ['חשבי את התוצאה של הצד השמאלי ושל הצד הימני בנפרד.', 'השווי בין שתי התוצאות!', exp],
+    canvas: { kind: 'board', headline: '⚖️ השוואת מכפלות', expr, sub: 'חשבי כל צד והשווי!' }, mode: 'view'
+  }));
+
+  // 5d. order_ops
+  [
+    ['4 × 7 + 5', '33', ['48', '32', '28'], 'קודם כפל: 4 × 7 = 28, ואז 28 + 5 = 33!'],
+    ['60 - 6 × 8', '12', ['432', '18', '14'], 'קודם כפל: 6 × 8 = 48, ואז 60 - 48 = 12!'],
+    ['(3 + 5) × 7', '56', ['38', '48', '63'], 'קודם סוגריים: 3 + 5 = 8, ואז 8 × 7 = 56!'],
+    ['9 × 6 + 6', '60', ['54', '108', '58'], 'קודם כפל: 9 × 6 = 54, ואז 54 + 6 = 60!'],
+    ['7 × 7 + 1', '50', ['56', '48', '49'], 'קודם כפל: 7 × 7 = 49, ואז 49 + 1 = 50!'],
+    ['8 × (10 - 3)', '56', ['77', '64', '48'], 'קודם סוגריים: 10 - 3 = 7, ואז 8 × 7 = 56!'],
+    ['5 × 8 - 10', '30', ['10', '35', '40'], 'קודם כפל: 5 × 8 = 40, ואז 40 - 10 = 30!'],
+    ['3 × 9 + 2 × 9', '45', ['36', '54', '42'], '27 + 18 = 45 (או 5 × 9 = 45)!']
+  ].forEach(([expr, ans, wrongs, exp]) => add('spa_stories', 'order_ops', {
+    type: 'mc',
+    prompt: `חשבי לפי סדר פעולות החשבון: <span class="ltr">${expr} = ?</span>`,
+    options: [ans, ...wrongs], answer: ans, explain: exp,
+    hints: ['זכרי: סוגריים קודם, אחר כך כפל וחילוק, ובסוף חיבור וחיסור!', 'בצעי קודם את פעולת הכפל (או הסוגריים).', exp],
+    canvas: { kind: 'board', headline: '📐 סדר פעולות עם לוח הכפל', expr: `${expr} = ?`, sub: 'סוגריים → כפל/חילוק → חיבור/חיסור' }, mode: 'view'
+  }));
+
+  return pools;
+}
+
+/* ===== SEPARATE 50-QUESTION EXAM POOL (10 PER MODULE) ===== */
+function buildExamPool() {
+  const pool = [];
+  const add = (mod, q) => pool.push({ id: `exam_${mod}_${pool.length}`, mod, sub: 'exam', ...q });
+
+  // 10 Exam Qs: basics_2_5_10
+  [
+    ['2 × 9', '18', ['16', '20', '14']],
+    ['5 × 7', '35', ['30', '40', '25']],
+    ['10 × 8', '80', ['18', '70', '90']],
+    ['0 × 6', '0', ['6', '1', '60']],
+    ['1 × 9', '9', ['1', '10', '0']],
+    ['5 × 9', '45', ['40', '50', '54']],
+    ['2 × 7', '14', ['12', '16', '18']],
+    ['5 × 6', '30', ['25', '35', '36']],
+    ['10 × 10', '100', ['20', '110', '90']],
+    ['2 × 8', '16', ['14', '18', '12']]
+  ].forEach(([expr, ans, wrongs]) => add('basics_2_5_10', {
+    type: 'mc',
+    prompt: `חשבי: <span class="ltr">${expr} = ?</span>`,
+    options: [ans, ...wrongs], answer: ans, explain: `${expr} = ${ans}.`,
+    canvas: { kind: 'board', headline: '🏆 שאלת מבחן • כפולות הבסיס', expr: `${expr} = ?`, sub: 'חשבי מהר ובדייקנות!' }, mode: 'view'
+  }));
+
+  // 10 Exam Qs: mid_3_4_6
+  [
+    ['3 × 7', '21', ['18', '24', '27']],
+    ['4 × 7', '28', ['24', '32', '27']],
+    ['6 × 6', '36', ['30', '42', '32']],
+    ['6 × 8', '48', ['42', '54', '46']],
+    ['4 × 9', '36', ['32', '40', '34']],
+    ['3 × 8', '24', ['21', '27', '28']],
+    ['6 × 7', '42', ['36', '48', '49']],
+    ['4 × 8', '32', ['28', '36', '30']],
+    ['6 × 9', '54', ['48', '56', '63']],
+    ['3 × 9', '27', ['24', '30', '29']]
+  ].forEach(([expr, ans, wrongs]) => add('mid_3_4_6', {
+    type: 'mc',
+    prompt: `חשבי: <span class="ltr">${expr} = ?</span>`,
+    options: [ans, ...wrongs], answer: ans, explain: `${expr} = ${ans}.`,
+    canvas: { kind: 'board', headline: '🏆 שאלת מבחן • כפולות 3, 4 ו-6', expr: `${expr} = ?`, sub: 'היעזרי בהכפלה או בפירוק!' }, mode: 'view'
+  }));
+
+  // 10 Exam Qs: hard_7_8_9
+  [
+    ['7 × 8', '56', ['54', '48', '63']],
+    ['7 × 7', '49', ['42', '56', '48']],
+    ['8 × 8', '64', ['56', '72', '62']],
+    ['9 × 7', '63', ['56', '72', '64']],
+    ['9 × 8', '72', ['64', '81', '74']],
+    ['9 × 9', '81', ['72', '90', '79']],
+    ['8 × 6', '48', ['42', '54', '46']],
+    ['7 × 6', '42', ['36', '48', '49']],
+    ['9 × 4', '36', ['32', '45', '34']],
+    ['8 × 7', '56', ['48', '64', '54']]
+  ].forEach(([expr, ans, wrongs]) => add('hard_7_8_9', {
+    type: 'mc',
+    prompt: `חשבי: <span class="ltr">${expr} = ?</span>`,
+    options: [ans, ...wrongs], answer: ans, explain: `${expr} = ${ans}.`,
+    canvas: { kind: 'board', headline: '🏆 שאלת מבחן • כפולות 7, 8 ו-9', expr: `${expr} = ?`, sub: 'זכרי את הטריקים של 7, 8 ו-9!' }, mode: 'view'
+  }));
+
+  // 10 Exam Qs: missing_div
+  [
+    ['__ × 8 = 56', '7', ['6', '8', '9']],
+    ['9 × __ = 63', '7', ['6', '8', '9']],
+    ['__ × 6 = 48', '8', ['6', '7', '9']],
+    ['72 : 9', '8', ['7', '9', '6']],
+    ['54 : 6', '9', ['8', '7', '6']],
+    ['42 : 7', '6', ['7', '8', '5']],
+    ['64 : 8', '8', ['6', '7', '9']],
+    ['36 : 6', '6', ['4', '8', '9']],
+    ['49 : 7', '7', ['6', '8', '9']],
+    ['__ × 9 = 81', '9', ['8', '7', '10']]
+  ].forEach(([expr, ans, wrongs]) => add('missing_div', {
+    type: 'mc',
+    prompt: expr.includes('__') ? `מצאי את הגורם החסר: <span class="ltr">${expr}</span>` : `חשבי: <span class="ltr">${expr} = ?</span>`,
+    options: [ans, ...wrongs], answer: ans, explain: `התשובה הנכונה היא ${ans}.`,
+    canvas: { kind: 'board', headline: '🏆 שאלת מבחן • חילוק וגורם חסר', expr: expr.includes('__') ? expr : `${expr} = ?`, sub: 'חשבי על תרגיל הכפל ההפוך!' }, mode: 'view'
+  }));
+
+  // 10 Exam Qs: spa_stories
+  [
+    ['בספא של רוני 7 מגשים, ובכל מגש 6 אבנים חמות. כמה אבנים יש בסך הכול?', '42 אבנים', ['36 אבנים', '48 אבנים', '49 אבנים']],
+    ['רוני חילקה 63 נרות שווה בשווה בין 9 חדרים. כמה נרות בכל חדר?', '7 נרות', ['6 נרות', '8 נרות', '9 נרות']],
+    ['8 × 7 = 8 × 5 + 8 × __ (מה המספר החסר?)', '2', ['3', '4', '5']],
+    ['איזה סימן מתאים? <span class="ltr">7 × 8 ___ 6 × 9</span>', '>', ['<', '=']],
+    ['איזה סימן מתאים? <span class="ltr">6 × 6 ___ 4 × 9</span>', '=', ['>', '<']],
+    ['חשבי: <span class="ltr">5 × 9 + 4 = ?</span>', '49', ['65', '45', '54']],
+    ['חשבי: <span class="ltr">70 - 8 × 8 = ?</span>', '6', ['8', '14', '16']],
+    ['חשבי: <span class="ltr">(4 + 3) × 8 = ?</span>', '56', ['28', '35', '64']],
+    ['רוני קנתה 8 ערכות ספא ב-9 שקלים כל אחת. כמה שילמה בסך הכול?', '72 שקלים', ['64 שקלים', '81 שקלים', '63 שקלים']],
+    ['איזה סימן מתאים? <span class="ltr">7 × 7 ___ 6 × 8</span>', '>', ['<', '=']]
+  ].forEach(([prompt, ans, wrongs]) => add('spa_stories', {
+    type: 'mc',
+    prompt, options: [ans, ...wrongs], answer: ans, explain: `התשובה הנכונה היא ${ans}.`,
+    canvas: { kind: 'board', headline: '🏆 שאלת מבחן • אתגרי הספא', expr: 'לוח הכפל בפעולה!', sub: 'קראי היטב וחשבי שלב אחרי שלב' }, mode: 'view'
+  }));
+
+  return pool;
+}
+
+const STUDY_POOLS = buildStudyPools();
+const EXAM_POOL = buildExamPool();
+
+/* ===== 7. MAIN APPLICATION CONTROLLER ===== */
+const STORAGE_KEY = 'roni_spa_mult_table_v1';
+
+const App = {
+  state: null, currentView: 'home', studioCat: 'spa', cinemaMode: false,
+  activeSession: null, hintLevel: 0, answeredCurrent: false, lastReport: null,
+
+  defaultState() {
+    return {
+      version: 1, coins: 0, streak: 0, soundEnabled: true,
+      mastery: { basics_2_5_10:{a:0,c:0}, mid_3_4_6:{a:0,c:0}, hard_7_8_9:{a:0,c:0}, missing_div:{a:0,c:0}, spa_stories:{a:0,c:0} },
+      unlocked: ['sp1','tr1','pr1','td1','amb1'],
+      equipped: { spa:'sp1', treatment:'tr1', ambient:'amb1', displayProducts:['pr1'] },
+      pausedSessions: {}, pausedExam: null, examHistory: []
+    };
+  },
+
+  loadState() {
+    const def = this.defaultState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return def;
+      const p = JSON.parse(raw);
+      return {
+        ...def, ...p,
+        mastery: { ...def.mastery, ...(p.mastery || {}) },
+        equipped: { ...def.equipped, ...(p.equipped || {}) },
+        unlocked: Array.isArray(p.unlocked) ? p.unlocked : def.unlocked,
+        pausedSessions: p.pausedSessions && typeof p.pausedSessions === 'object' ? p.pausedSessions : {},
+        pausedExam: p.pausedExam || null,
+        examHistory: Array.isArray(p.examHistory) ? p.examHistory : []
+      };
+    } catch (e) { return def; }
+  },
+
+  saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {} },
+
+  toast(msg) {
+    const t = $('toast'); if (!t) return;
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+  },
+
+  calcReadiness() {
+    let sum = 0;
+    MODULES.forEach(m => {
+      const st = this.state.mastery[m.id] || { a: 0, c: 0 };
+      sum += st.a ? Math.min(100, Math.round((st.c / Math.max(st.a, 6)) * 100)) : 0;
+    });
+    return Math.round(sum / MODULES.length);
+  },
+
+  updateHeader() {
+    setText('stat-coins', this.state.coins);
+    setText('stat-streak', this.state.streak);
+    setText('btn-sound', this.state.soundEnabled ? '🔊' : '🔇');
+    setText('studio-coins', this.state.coins);
+  },
+
+  toggleSound() { this.state.soundEnabled = !this.state.soundEnabled; this.saveState(); this.updateHeader(); },
+
+  go(view) {
+    if (this.currentView === 'session' && this.activeSession && view !== 'session') this.saveActiveSession();
+    const target = $('view-' + view); if (!target) return;
+    this.currentView = view;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    target.classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const tb = $('tab-' + view); if (tb) tb.classList.add('active');
+    if (view === 'home') this.renderHome();
+    if (view === 'studio') this.renderStudioTab();
+    if (view === 'learn') this.renderLearn();
+    if (view === 'exam') this.renderExamHub();
+  },
+
+  renderHome() {
+    const ready = this.calcReadiness();
+    setText('home-ready-pct', ready + '%');
+    const bar = $('home-ready-bar'); if (bar) bar.style.width = ready + '%';
+    const pCount = Object.keys(this.state.pausedSessions).length + (this.state.pausedExam ? 1 : 0);
+    const alertEl = $('home-paused-alert');
+    if (alertEl) {
+      alertEl.style.display = pCount ? 'block' : 'none';
+      if (pCount) alertEl.textContent = `⏸️ יש לך ${pCount} תרגולים בהפסקה — לחצי על "המשיכי" כדי לחזור בדיוק לאותה שאלה!`;
+    }
+    setHTML('home-lesson-list', MODULES.map(m => {
+      const st = this.state.mastery[m.id] || { a: 0, c: 0 };
+      const pct = st.a ? Math.min(100, Math.round((st.c / Math.max(st.a, 6)) * 100)) : 0;
+      const paused = this.state.pausedSessions[m.id];
+      return `
+        <div class="home-lesson-row ${paused ? 'paused' : ''}">
+          <div style="flex:1; min-width:170px;">
+            <div style="font-weight:900; font-size:0.94rem;">${m.icon} ${m.title}</div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+              <span style="font-size:0.78rem; color:var(--cyan); font-weight:800;">שליטה: ${pct}%</span>
+              ${paused ? `<span class="pause-badge">⏸️ בהפסקה • שאלה ${paused.idx + 1} מתוך ${paused.queue.length}</span>` : ''}
+            </div>
+          </div>
+          <div>${paused
+            ? `<button class="btn btn-amber btn-sm" onclick="App.resumeSession('${m.id}')">▶️ המשיכי</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="App.startStudy('${m.id}')">🚀 התחילי</button>`}</div>
+        </div>`;
+    }).join(''));
+    setHTML('home-studio-mount', renderStudioShowcaseHTML(false));
+  },
+
+  toggleCinemaMode() { this.cinemaMode = !this.cinemaMode; this.renderStudioTab(); },
+  selectStudioCat(cat) { this.studioCat = cat; this.renderStudioTab(); },
+
+  renderStudioTab() {
+    const grid = $('studio-full-grid'); if (grid) grid.classList.toggle('cinema-mode', this.cinemaMode);
+    setHTML('full-studio-mount', renderStudioShowcaseHTML(true));
+    this.updateHeader();
+    setHTML('studio-cat-tabs', STUDIO_CATS.map(c =>
+      `<button class="cat-tab ${this.studioCat === c.id ? 'active' : ''}" onclick="App.selectStudioCat('${c.id}')">${c.label}</button>`
+    ).join(''));
+    const items = STUDIO_ITEMS[this.studioCat] || [];
+    const fbMap = { spa: '3757942', treatment: '3757943', products: '4041392', treats: '3757944' };
+    setHTML('studio-catalog-grid', items.map((it, idx) => {
+      const owned = this.state.unlocked.includes(it.id) || it.price === 0;
+      let isEq = false;
+      if (this.studioCat === 'products') isEq = (this.state.equipped.displayProducts || []).includes(it.id);
+      else if (this.studioCat === 'treats') isEq = owned;
+      else isEq = this.state.equipped[this.studioCat] === it.id;
+      const visual = this.studioCat === 'ambient'
+        ? `<div class="item-swatch" style="background:${it.grad};">${it.badge.split(' ')[0]}</div>`
+        : `<img class="item-thumb" src="${pexelsUrl(it.pid, 600)}" alt="${it.name}" loading="lazy" onerror="imgFallback(this, '${fbMap[this.studioCat]}')">`;
+      const pct = it.price > 0 ? Math.min(100, Math.round((this.state.coins / it.price) * 100)) : 100;
+      return `
+        <div class="item-card ${isEq ? 'equipped' : ''}" onclick="App.selectStudioItem('${this.studioCat}', '${it.id}')">
+          <span class="item-num">${idx + 1}</span>
+          ${visual}
+          <div class="item-info">
+            <div class="item-name">${it.name}</div>
+            ${owned
+              ? `<div class="item-price owned">${isEq ? '✓ מעוצב בספא' : 'בחרי עכשיו'}</div>`
+              : `<div class="item-price">🔒 ${it.price} 🪙 (${pct}%)</div><div class="item-prog"><div class="item-prog-fill" style="width:${pct}%"></div></div>`}
+          </div>
+        </div>`;
+    }).join(''));
+  },
+
+  selectStudioItem(cat, id) {
+    const it = (STUDIO_ITEMS[cat] || []).find(x => x.id === id); if (!it) return;
+    const owned = this.state.unlocked.includes(id) || it.price === 0;
+    if (!owned) {
+      if (this.state.coins < it.price) { SFX.play('err'); this.toast(`חסרים לך ${it.price - this.state.coins} מטבעות! 🪙`); return; }
+      this.state.coins -= it.price; this.state.unlocked.push(id);
+      SFX.play('unlock'); this.toast(`🎉 פתחת והוספת את "${it.name}" לספא!`);
+    } else SFX.play('squish');
+    if (cat === 'products') {
+      let arr = Array.isArray(this.state.equipped.displayProducts) ? [...this.state.equipped.displayProducts] : [];
+      if (arr.includes(id)) arr = arr.filter(x => x !== id);
+      else { arr.unshift(id); if (arr.length > 3) arr.pop(); }
+      this.state.equipped.displayProducts = arr;
+    } else if (cat !== 'treats') this.state.equipped[cat] = id;
+    this.saveState(); this.updateHeader(); this.renderStudioTab();
+  },
+
+  squishMe(btn, owned) {
+    if (!owned) { this.toast('פתחי את הפינוק הזה בבוטיק הספא! 🕯️'); return; }
+    SFX.play('squish'); btn.classList.remove('wobble'); void btn.offsetWidth; btn.classList.add('wobble');
+  },
+
+  renderLearn() {
+    setHTML('modules-grid', MODULES.map(m => {
+      const st = this.state.mastery[m.id] || { a: 0, c: 0 };
+      const pct = st.a ? Math.min(100, Math.round((st.c / Math.max(st.a, 6)) * 100)) : 0;
+      const paused = this.state.pausedSessions[m.id];
+      const pPct = paused ? Math.round((paused.idx / paused.queue.length) * 100) : 0;
+      return `
+        <div class="module-card ${paused ? 'paused' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:1.1rem; font-weight:900;">${m.icon} ${m.title}</span>
+            <span style="font-size:0.82rem; color:var(--cyan); font-weight:800;">שליטה: ${pct}%</span>
+          </div>
+          ${paused ? `<div class="pause-badge">⏸️ בהפסקה • שאלה ${paused.idx + 1} מתוך ${paused.queue.length}</div>` : ''}
+          <p style="margin:0; font-size:0.86rem; color:var(--muted);">${m.desc}</p>
+          ${paused
+            ? `<div class="bar-track"><div class="bar-fill amber" style="width:${pPct}%"></div></div>
+               <div style="display:flex; gap:8px; margin-top:4px;">
+                 <button class="btn btn-amber" style="flex:1;" onclick="App.resumeSession('${m.id}')">▶️ המשיכי מאיפה שעצרת</button>
+                 <button class="btn btn-ghost btn-sm" onclick="App.startStudy('${m.id}')">🔄 התחל מחדש</button>
+               </div>`
+            : `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+               <button class="btn btn-primary" style="margin-top:4px;" onclick="App.startStudy('${m.id}')">🚀 התחילי לתרגל (8 שאלות)</button>`}
+        </div>`;
+    }).join(''));
+  },
+
+  renderExamHub() {
+    const pe = this.state.pausedExam, hist = this.state.examHistory || [], rep = this.lastReport;
+    const reportHtml = rep ? `
+      <div class="card" style="border-color:var(--cyan);">
+        <div class="section-head">
+          <h2>📋 תעודת אלופת לוח הכפל — ציון: ${rep.score}% (${rep.correct}/${rep.total})</h2>
+          ${rep.missed.length ? `<button class="btn btn-primary btn-sm" onclick="App.practiceMistakes()">💪 תרגלי רק את הטעויות (${rep.missed.length})</button>` : '<span class="pill" style="color:var(--green);">🌟 מושלם! 0 טעויות</span>'}
+        </div>
+        ${MODULES.map(m => {
+          const b = rep.byMod[m.id] || { a: 0, c: 0 };
+          const p = b.a ? Math.round((b.c / b.a) * 100) : 100;
+          return `<div class="home-lesson-row"><span>${m.icon} ${m.title}</span><strong style="color:${p>=80?'var(--green)':'var(--gold)'};">${p}% (${b.c}/${b.a})</strong></div>`;
+        }).join('')}
+      </div>` : '';
+
+    setHTML('exam-panel', `
+      ${reportHtml}
+      <div class="card">
+        <div class="section-head">
+          <h2>🏆 מבחן לוח הכפל של רוני</h2>
+          <span class="pill" style="color:var(--cyan);">מאגר נפרד של 50 שאלות מבחן</span>
+        </div>
+        <p style="color:var(--muted); margin-top:0;">בחרי מבחן רגיל (20 שאלות) או מבחן ענק (50 שאלות) המכסים את כל לוח הכפל, החילוק ואתגרי הספא.</p>
+        ${pe ? `
+          <div class="paused-banner" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span>⏸️ יש לך מבחן בהפסקה • שאלה ${pe.idx + 1} מתוך ${pe.queue.length}</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-amber btn-sm" onclick="App.resumeExam()">▶️ המשיכי מבחן</button>
+              <button class="btn btn-ghost btn-sm" onclick="App.clearPausedExam()">🗑️ בטלי</button>
+            </div>
+          </div>` : ''}
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="App.startExam(20)">📝 מבחן רגיל (20 שאלות)</button>
+          <button class="btn btn-gold" onclick="App.startExam(50)">🔥 מבחן ענק (50 שאלות)</button>
+        </div>
+      </div>
+      ${hist.length ? `
+        <div class="card">
+          <h3 style="margin-top:0;">📊 היסטוריית מבחנים</h3>
+          ${hist.slice(0, 6).map(h => `
+            <div class="home-lesson-row">
+              <span>📅 ${h.date} • ${h.total} שאלות</span>
+              <strong style="color:${h.score >= 85 ? 'var(--green)' : 'var(--gold)'};">ציון: ${h.score}% (${h.correct}/${h.total})</strong>
+            </div>`).join('')}
+        </div>` : ''}`);
+  },
+
+  shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  },
+
+  startStudy(modId) {
+    const pool = STUDY_POOLS[modId] || [];
+    const subs = [...new Set(pool.map(q => q.sub))];
+    let queue = [];
+    subs.forEach(s => queue.push(...this.shuffle(pool.filter(q => q.sub === s)).slice(0, 2).map(q => ({ ...q, reinforced: false }))));
+    this.activeSession = {
+      isExam: false, modId, queue: this.shuffle(queue), idx: 0, targetCount: 8,
+      extraMode: false, baseAwarded: false, combo: 0,
+      correct: 0, extraPerSub: {}, missed: [], byMod: {}
+    };
+    this.saveActiveSession(); this.go('session'); this.showMemoFor(modId, false); this.renderQuestion();
+  },
+
+  resumeSession(modId) {
+    const saved = this.state.pausedSessions[modId];
+    if (!saved) { this.startStudy(modId); return; }
+    this.activeSession = saved; this.go('session'); this.showMemoFor(modId, false); this.renderQuestion();
+  },
+
+  startExam(count) {
+    let queue = [];
+    const perMod = Math.floor(count / 5);
+    MODULES.forEach(m => queue.push(...this.shuffle(EXAM_POOL.filter(q => q.mod === m.id)).slice(0, perMod)));
+    this.activeSession = { isExam: true, modId: 'exam', queue: this.shuffle(queue), idx: 0, correct: 0, extraPerSub: {}, missed: [], byMod: {} };
+    this.saveActiveSession(); this.go('session'); this.renderQuestion();
+  },
+
+  practiceMistakes() {
+    if (!this.lastReport || !this.lastReport.missed.length) return;
+    this.activeSession = { isExam: false, modId: 'review', queue: this.lastReport.missed.map(q => ({ ...q, reinforced: true })), idx: 0, correct: 0, extraPerSub: {}, missed: [], byMod: {} };
+    this.go('session'); this.renderQuestion();
+  },
+
+  resumeExam() { if (!this.state.pausedExam) return; this.activeSession = this.state.pausedExam; this.go('session'); this.renderQuestion(); },
+  clearPausedExam() { this.state.pausedExam = null; this.saveState(); this.renderExamHub(); },
+
+  saveActiveSession() {
+    if (!this.activeSession || this.activeSession.modId === 'review') return;
+    if (this.activeSession.isExam) this.state.pausedExam = this.activeSession;
+    else this.state.pausedSessions[this.activeSession.modId] = this.activeSession;
+    this.saveState();
+  },
+
+  pauseAndExit() {
+    this.saveActiveSession();
+    const target = this.activeSession && this.activeSession.isExam ? 'exam' : 'learn';
+    this.activeSession = null;
+    this.toast('⏸️ התרגול נשמר! תוכלי להמשיך מאיפה שעצרת.');
+    this.go(target);
+  },
+
+  showMemoFor(modId, open) {
+    const m = MODULES.find(x => x.id === modId), card = $('memo-card');
+    if (!card) return;
+    if (!m) { card.style.display = 'none'; return; }
+    setHTML('memo-body', m.memo); card.style.display = open ? 'block' : 'none';
+  },
+
+  toggleMemo(force) {
+    const card = $('memo-card');
+    if (!card || !this.activeSession || this.activeSession.isExam) return;
+    this.showMemoFor(this.activeSession.modId, typeof force === 'boolean' ? force : card.style.display === 'none');
+  },
+
+  renderQuestion() {
+    const s = this.activeSession; if (!s) return;
+    const q = s.queue[s.idx];
+    this.hintLevel = 0; this.answeredCurrent = false;
+    const m = MODULES.find(x => x.id === s.modId);
+    const totalPool = (!s.isExam && STUDY_POOLS[s.modId]) ? STUDY_POOLS[s.modId].length : s.queue.length;
+    const isExtra = Boolean(s.extraMode && !s.isExam && s.modId !== 'review');
+
+    setText('sess-title', s.isExam ? '🏆 מבחן לוח הכפל' : (m ? `${m.icon} ${m.title}` : '💪 תרגול טעויות'));
+    setText('sess-counter', isExtra ? `🔥 אקסטרה • שאלה ${s.idx + 1} מתוך ${totalPool}` : `שאלה ${s.idx + 1} מתוך ${s.queue.length}`);
+    const bar = $('sess-bar');
+    if (bar) bar.style.width = Math.round((s.idx / (isExtra ? totalPool : s.queue.length)) * 100) + '%';
+
+    const bFin = $('btn-finish-extra'); if (bFin) bFin.style.display = isExtra ? 'inline-flex' : 'none';
+    const bMemo = $('btn-memo'); if (bMemo) bMemo.style.display = (!s.isExam && m) ? 'inline-flex' : 'none';
+    const bHint = $('btn-hint'); if (bHint) bHint.style.display = s.isExam ? 'none' : 'inline-flex';
+    const bNext = $('btn-next'); if (bNext) bNext.style.display = 'none';
+    const hBox = $('q-hint-box'); if (hBox) hBox.style.display = 'none';
+    const fb = $('q-feedback'); if (fb) { fb.className = 'feedback-box'; fb.textContent = ''; }
+
+    const qCard = $('quiz-card'); if (qCard) qCard.classList.toggle('extra-overdrive', isExtra);
+    const comboIcon = s.combo >= 4 ? '💎' : (s.combo >= 3 ? '⚡' : '🔥');
+    setHTML('q-extra-banner', isExtra ? `
+      <div class="extra-banner">
+        <span>🔥 מצב אקסטרה • שאלה ${s.idx + 1} מתוך ${totalPool} בפרק • בונוס מטבעות + אפקטים!</span>
+        ${s.combo > 0 ? `<span class="combo-pill">${comboIcon} רצף x${s.combo}</span>` : ''}
+      </div>` : '');
+
+    setHTML('q-reinforce-tag', (!isExtra && q.reinforced) ? `<span class="reinforce-badge">💪 שאלת חיזוק</span>` : '');
+    setHTML('q-prompt', q.prompt);
+
+    SpaCanvas.load(q.canvas, q.mode, ev => this.onCanvasInteract(ev));
+
+    if (q.type === 'mc') {
+      const isCmp = q.options.length === 3 && q.options.includes('=');
+      const opts = isCmp ? ['>', '<', '='] : this.shuffle(q.options);
+      const gridCls = opts.length === 3 ? 'mc-grid three' : 'mc-grid';
+      setHTML('q-input-area', `<div class="${gridCls}">${opts.map((o, i) => {
+        const safeVal = o.replace(/'/g, "\\'");
+        const isMathOnly = /^[0-9×:\+\-\s><=]+$/.test(o);
+        const display = isMathOnly ? `<span class="ltr" style="font-size:1.25rem;">${o}</span>` : fmtMath(o);
+        return `<button class="mc-btn" id="mc-${i}" onclick="App.submitMC(this, '${safeVal}')">${display}</button>`;
+      }).join('')}</div>`);
+    } else if (q.type === 'num') {
+      setHTML('q-input-area', `
+        <div class="num-input-row">
+          <input type="number" class="num-input" id="num-ans" placeholder="?" onkeydown="if(event.key==='Enter')App.submitNum()">
+          <button class="btn btn-primary" onclick="App.submitNum()">בדיקה ✓</button>
+        </div>`);
+      const ni = $('num-ans'); if (ni) ni.focus();
+    } else if (q.type === 'canvas_check') {
+      setHTML('q-input-area', `
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <p style="color:var(--cyan); font-weight:800; margin:0;">לחצי על אריח בלוח הספא כדי ליצור את המלבן המבוקש, ואז לחצי "בדיקה"!</p>
+          <div><button class="btn btn-primary" onclick="App.checkCanvasArray()">בדיקה ✓</button></div>
+        </div>`);
+    }
+  },
+
+  checkCanvasArray() {
+    const s = this.activeSession; if (!s || this.answeredCurrent) return;
+    const q = s.queue[s.idx];
+    const r = SpaCanvas.selRows, c = SpaCanvas.selCols;
+    const ok = (r === q.target.rows && c === q.target.cols) || (r === q.target.cols && c === q.target.rows);
+    this.finishAnswer(ok);
+  },
+
+  onCanvasInteract() {},
+
+  submitMC(btn, val) {
+    if (this.answeredCurrent) return;
+    const ok = val === this.activeSession.queue[this.activeSession.idx].answer;
+    btn.classList.add(ok ? 'correct' : 'wrong');
+    this.finishAnswer(ok);
+  },
+
+  submitNum() {
+    if (this.answeredCurrent) return;
+    const inp = $('num-ans'); if (!inp || inp.value === '') return;
+    this.finishAnswer(Number(inp.value) === Number(this.activeSession.queue[this.activeSession.idx].answer));
+  },
+
+  showHint() {
+    const s = this.activeSession; if (!s || s.isExam) return;
+    const hints = s.queue[s.idx].hints || ['נסי להסתכל במזכירון של רוני!'];
+    const txt = hints[Math.min(this.hintLevel, hints.length - 1)];
+    this.hintLevel++;
+    const hBox = $('q-hint-box');
+    if (hBox) { hBox.style.display = 'block'; hBox.innerHTML = `💡 רמז ${this.hintLevel}: ${fmtMath(txt)}`; }
+  },
+
+  finishAnswer(ok) {
+    this.answeredCurrent = true;
+    const s = this.activeSession, q = s.queue[s.idx], fb = $('q-feedback');
+    const isExtra = Boolean(s.extraMode && !s.isExam && s.modId !== 'review');
+    if (!s.byMod) s.byMod = {};
+    if (!s.byMod[q.mod]) s.byMod[q.mod] = { a: 0, c: 0 };
+    s.byMod[q.mod].a++; if (ok) s.byMod[q.mod].c++;
+
+    if (!s.isExam && this.state.mastery[q.mod]) {
+      this.state.mastery[q.mod].a++; if (ok) this.state.mastery[q.mod].c++;
+    }
+
+    if (ok) {
+      s.correct++; this.state.streak++;
+      let reward = this.hintLevel > 0 ? 5 : 10;
+      if (isExtra) {
+        s.combo = (s.combo || 0) + 1;
+        reward = Math.min(25, 15 + Math.max(0, s.combo - 1) * 2);
+        this.state.coins += reward;
+        SFX.play('extra_ok', s.combo);
+        FX.burst(`+${reward} 🪙🔥 EXTRA!`, false);
+        if (fb) { fb.className = 'feedback-box ok'; fb.innerHTML = `🔥 אקסטרה מטורף רוני! (+${reward} 🪙 • רצף x${s.combo}) ${fmtMath(q.explain || '')}`; }
+      } else {
+        this.state.coins += reward;
+        SFX.play('ok');
+        if (fb) { fb.className = 'feedback-box ok'; fb.innerHTML = `🎉 מעולה רוני! (+${reward} 🪙) ${fmtMath(q.explain || '')}`; }
+      }
+    } else {
+      this.state.streak = 0; s.combo = 0; SFX.play('err');
+      if (!s.missed) s.missed = [];
+      s.missed.push(q);
+      let extraMsg = '';
+      if (!s.isExam && s.modId !== 'review' && !isExtra) {
+        const sub = q.sub, usedExtra = s.extraPerSub[sub] || 0;
+        if (usedExtra < 6) {
+          const usedIds = new Set(s.queue.map(x => x.id));
+          const cands = this.shuffle((STUDY_POOLS[s.modId] || []).filter(x => x.sub === sub && !usedIds.has(x.id))).slice(0, 2);
+          if (cands.length) {
+            cands.forEach(c => s.queue.push({ ...c, reinforced: true }));
+            s.targetCount = s.queue.length;
+            s.extraPerSub[sub] = usedExtra + cands.length;
+            setText('sess-counter', `שאלה ${s.idx + 1} מתוך ${s.queue.length}`);
+            const bar = $('sess-bar'); if (bar) bar.style.width = Math.round((s.idx / s.queue.length) * 100) + '%';
+            this.toast('+2 שאלות חיזוק נוספו!');
+            extraMsg = ` 💪 הוספנו ${cands.length} שאלות חיזוק בנושא הזה!`;
+          }
+        }
+      }
+      if (fb) { fb.className = 'feedback-box err'; fb.innerHTML = `לא נורא! התשובה הנכונה: <span class="ltr">${fmtMath(String(q.answer))}</span>. ${fmtMath(q.explain || '')}${extraMsg}`; }
+    }
+    this.updateHeader(); this.saveActiveSession();
+    const bNext = $('btn-next');
+    if (bNext) {
+      bNext.style.display = 'inline-flex';
+      if (isExtra) bNext.textContent = 'לשאלת האקסטרה הבאה 🔥 ←';
+      else bNext.textContent = s.idx + 1 >= s.queue.length ? 'לנקודת הציון 🎉' : 'לשאלה הבאה ←';
+    }
+  },
+
+  showCheckpoint() {
+    const s = this.activeSession; if (!s) return;
+    if (!s.baseAwarded) {
+      s.baseAwarded = true; this.state.coins += 40;
+      this.saveState(); this.updateHeader();
+    }
+    const pool = STUDY_POOLS[s.modId] || [];
+    const usedIds = new Set(s.queue.map(x => x.id));
+    const rem = pool.filter(x => !usedIds.has(x.id)).length;
+    const score = Math.round((s.correct / s.queue.length) * 100);
+    SFX.play('unlock'); FX.burst('+40 🪙 סיימת את היעד!', false);
+
+    const bHint = $('btn-hint'); if (bHint) bHint.style.display = 'none';
+    const bNext = $('btn-next'); if (bNext) bNext.style.display = 'none';
+    const hBox = $('q-hint-box'); if (hBox) hBox.style.display = 'none';
+    const fb = $('q-feedback'); if (fb) { fb.className = 'feedback-box'; fb.textContent = ''; }
+    setHTML('q-reinforce-tag', ''); setHTML('q-extra-banner', ''); setHTML('q-prompt', '');
+    setHTML('q-input-area', `
+      <div class="checkpoint-card">
+        <div style="font-size:2.4rem; margin-bottom:6px;">🎉🧖‍♀️</div>
+        <h3 style="margin:0 0 8px; color:var(--gold); font-size:1.25rem;">כל הכבוד רוני! סיימת את כל ${s.queue.length} השאלות!</h3>
+        <p style="margin:0 0 14px; color:var(--text); font-weight:800;">ציון עד כה: ${score}% • קיבלת +40 🪙 בונוס לעיצוב הספא!</p>
+        ${rem > 0 ? `<p style="margin:0 0 16px; color:var(--cyan); font-size:0.9rem; font-weight:800;">נשארו עוד ${rem} שאלות חדשות בפרק (מתוך ${pool.length}). במצב אקסטרה מקבלים עד +25 🪙 לכל שאלה + אפקטים מטורפים!</p>` : ''}
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          ${rem > 0 ? `<button class="btn btn-gold" onclick="App.enterExtraMode()">🔥 המשיכי לשאלות אקסטרה! (עוד ${rem} שאלות בפרק)</button>` : ''}
+          <button class="btn btn-primary" onclick="App.finishExtraSession()">🏁 סיום וחזרה לספא</button>
+        </div>
+      </div>`);
+  },
+
+  enterExtraMode() {
+    const s = this.activeSession; if (!s) return;
+    const pool = STUDY_POOLS[s.modId] || [];
+    const usedIds = new Set(s.queue.map(x => x.id));
+    const nextQ = this.shuffle(pool.filter(x => !usedIds.has(x.id)))[0];
+    if (!nextQ) { this.finishAll32(); return; }
+    s.extraMode = true; s.combo = 0;
+    s.queue.push({ ...nextQ, reinforced: false });
+    SFX.play('extra_start'); FX.burst('🔥 מצב אקסטרה הופעל!', true);
+    this.saveActiveSession(); this.renderQuestion();
+  },
+
+  finishAll32() {
+    const s = this.activeSession; if (!s) return;
+    delete this.state.pausedSessions[s.modId];
+    this.state.coins += 120;
+    SFX.play('grand_win'); FX.burst('👑 אלופת הפרק! +120 🪙', true);
+    this.toast('👑 אלופת הפרק! סיימת את כל 32 השאלות! (+120 🪙)');
+    this.activeSession = null; this.saveState(); this.updateHeader(); this.go('learn');
+  },
+
+  finishExtraSession() {
+    const s = this.activeSession; if (!s) return;
+    if (s.modId !== 'review') delete this.state.pausedSessions[s.modId];
+    this.activeSession = null; this.saveState(); this.updateHeader(); this.go('learn');
+  },
+
+  nextQuestion() {
+    const s = this.activeSession; if (!s) return;
+    s.idx++;
+    if (s.extraMode && !s.isExam && s.modId !== 'review') {
+      const pool = STUDY_POOLS[s.modId] || [];
+      const usedIds = new Set(s.queue.map(x => x.id));
+      const nextQ = this.shuffle(pool.filter(x => !usedIds.has(x.id)))[0];
+      if (!nextQ) { this.finishAll32(); return; }
+      s.queue.push({ ...nextQ, reinforced: false });
+      this.saveActiveSession(); this.renderQuestion();
+      return;
+    }
+    if (s.idx >= s.queue.length) {
+      const score = Math.round((s.correct / s.queue.length) * 100);
+      if (s.isExam) {
+        this.state.pausedExam = null;
+        const bonus = score >= 80 ? (s.queue.length >= 50 ? 300 : 150) : 40;
+        this.state.coins += bonus;
+        this.lastReport = { score, correct: s.correct, total: s.queue.length, byMod: s.byMod || {}, missed: s.missed || [] };
+        this.state.examHistory.unshift({ date: new Date().toLocaleDateString('he-IL'), score, correct: s.correct, total: s.queue.length });
+        SFX.play('grand_win'); FX.burst(`🏆 ציון ${score}% (+${bonus} 🪙)`, true);
+        this.toast(`🏆 סיימת את המבחן בציון ${score}%! (+${bonus} 🪙)`);
+        this.activeSession = null; this.saveState(); this.updateHeader(); this.go('exam');
+      } else if (s.modId === 'review') {
+        this.state.coins += 40; SFX.play('unlock'); this.toast(`🎉 סיימת תרגול טעויות בציון ${score}% (+40 🪙)`);
+        this.activeSession = null; this.saveState(); this.updateHeader(); this.go('exam');
+      } else {
+        this.showCheckpoint();
+      }
+    } else { this.saveActiveSession(); this.renderQuestion(); }
+  },
+
+  openResetModal() { const m = $('reset-modal'); if (m) m.classList.add('open'); },
+  closeResetModal() { const m = $('reset-modal'); if (m) m.classList.remove('open'); },
+  confirmReset() {
+    this.state = this.defaultState(); this.activeSession = null; this.lastReport = null;
+    this.saveState(); this.closeResetModal(); this.updateHeader(); this.go('home');
+    this.toast('ההתקדמות אופסה בהצלחה!');
+  },
+
+  init() {
+    this.state = this.loadState();
+    FX.init();
+    SpaCanvas.init();
+    Music.render();
+    this.updateHeader();
+    this.renderHome();
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  try { App.init(); } catch (e) { window.onerror(e.message, 'init', 0); }
+});
+</script>
+</body>
+</html>
