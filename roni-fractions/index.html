@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>סטודיו הסטייל של רוני - השבר כמנת חילוק</title>
+<style>
+  :root {
+    --bg: #120e24;
+    --bg2: #1b1436;
+    --card: rgba(28, 22, 54, 0.88);
+    --border: rgba(255, 255, 255, 0.14);
+    --text: #f8f7ff;
+    --muted: #b8b1d4;
+    --pink: #f472b6;
+    --hotpink: #ec4899;
+    --purple: #8b5cf6;
+    --cyan: #22d3ee;
+    --gold: #fbbf24;
+    --amber: #f59e0b;
+    --green: #10b981;
+    --red: #f43f5e;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 15% 10%, #2a1852 0%, var(--bg) 55%, #090616 100%);
+    color: var(--text);
+    font-family: 'Heebo', 'Rubik', 'Assistant', 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body { padding-bottom: 84px; }
+  .ltr { direction: ltr; unicode-bidi: embed; display: inline-block; }
+
+  /* Pretty Stacked Fraction Styling */
+  .math-wrap {
+    direction: ltr; unicode-bidi: embed;
+    display: inline-flex; align-items: center; gap: 4px; vertical-align: middle;
+    font-weight: 900;
+  }
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; line-height: 1.05; font-size: 0.92em; margin: 0 2px;
+  }
+  .frac .num { padding: 0 4px 2px; border-bottom: 2px solid currentColor; }
+  .frac .den { padding: 2px 4px 0; }
+  .mixed-whole { font-size: 1.08em; margin-right: 1px; }
+
+  /* Non-blocking Error Banner & Toast */
+  #error-bar {
+    display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+    background: #be123c; color: #fff; padding: 8px 14px; font-weight: 800; font-size: 0.85rem;
+    text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  #toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 600;
+    background: linear-gradient(135deg, var(--hotpink), var(--purple)); color: #fff;
+    padding: 9px 20px; border-radius: 999px; font-weight: 900; font-size: 0.88rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); display: none; white-space: nowrap;
+  }
+
+  /* Top Sticky Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(18, 14, 36, 0.92); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); padding: 10px 16px;
+  }
+  .topbar-inner {
+    max-width: 1520px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 900; font-size: 1.15rem; cursor: pointer; user-select: none;
+    background: linear-gradient(90deg, var(--pink), var(--gold), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .nav-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+  .nav-btn {
+    border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text);
+    padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
+    cursor: pointer; transition: 0.16s; font-family: inherit;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.14); transform: translateY(-1px); }
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--hotpink), var(--purple));
+    border-color: transparent; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4);
+  }
+  .stats-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+    padding: 5px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 800;
+  }
+
+  /* Views */
+  .view { display: none; padding: 18px 16px; }
+  .view.active { display: block; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .container { max-width: 1280px; margin: 0 auto; }
+  #view-studio .container { max-width: 1520px; }
+
+  /* Cards & Buttons */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .section-head h2 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; border-radius: 12px; padding: 9px 15px; font-weight: 800; font-size: 0.9rem;
+    cursor: pointer; transition: 0.15s; font-family: inherit; color: #fff; text-decoration: none;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn:active { transform: scale(0.97); }
+  .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 10px; }
+  .btn-primary { background: linear-gradient(135deg, var(--hotpink), var(--purple)); box-shadow: 0 4px 14px rgba(236,72,153,0.3); }
+  .btn-cyan { background: linear-gradient(135deg, #06b6d4, var(--cyan)); color: #06131a; }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, var(--gold)); color: #1b1102; }
+  .btn-amber { background: linear-gradient(135deg, #d97706, #fbbf24); color: #1b1102; }
+  .btn-red { background: linear-gradient(135deg, #be123c, var(--red)); }
+  .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text); }
+
+  /* Progress Bars & Badges */
+  .bar-track { width: 100%; height: 10px; background: rgba(255,255,255,0.09); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--cyan)); border-radius: 999px; transition: width 0.3s ease; }
+  .bar-fill.amber { background: linear-gradient(90deg, #f59e0b, #fde047); }
+  .pause-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fde047; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+  }
+  .reinforce-badge {
+    display: inline-flex; align-items: center; gap: 5px; margin-bottom: 10px;
+    background: rgba(244, 114, 182, 0.2); border: 1px solid var(--pink);
+    color: #fbcfe8; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 900;
+  }
+
+  /* TAB 1: HOME 50/50 SPLIT */
+  .home-split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .home-lesson-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 14px; padding: 11px 14px; margin-bottom: 9px;
+  }
+  .home-lesson-row.paused { border-color: rgba(251, 191, 36, 0.65); background: rgba(245, 158, 11, 0.08); }
+  .paused-banner {
+    background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fef08a; border-radius: 12px; padding: 9px 14px; margin-bottom: 12px;
+    font-size: 0.86rem; font-weight: 800;
+  }
+
+  /* TAB 2: WIDE CINEMATIC PHOTO STUDIO */
+  .studio-full-grid { display: grid; grid-template-columns: 1.85fr 0.95fr; gap: 20px; align-items: start; }
+  .studio-full-grid.cinema-mode { grid-template-columns: 1fr; }
+  .studio-full-grid.cinema-mode .studio-drawer-card { display: none; }
+
+  .studio-stage {
+    position: relative; border-radius: 22px; overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.18);
+    background-color: #181130; background-size: cover; background-position: center;
+    min-height: 450px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+  }
+  .studio-stage.wide { min-height: 580px; height: calc(100vh - 210px); max-height: 780px; }
+  .studio-ambient { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.25; mix-blend-mode: screen; }
+  .studio-top-bar {
+    position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .studio-badge {
+    background: rgba(18, 14, 36, 0.72); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.22); padding: 6px 13px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 800; color: #fff;
+  }
+  .studio-mid {
+    position: relative; z-index: 3; flex: 1;
+    display: flex; align-items: center; justify-content: flex-start; padding: 10px 4px;
+  }
+  .roni-portrait-frame {
+    position: relative; width: 190px; height: 265px; border-radius: 20px; overflow: hidden;
+    border: 3px solid rgba(255,255,255,0.9);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.6), 0 0 22px rgba(244, 114, 182, 0.35);
+    background: linear-gradient(135deg, #3b1d5e, #1a1033);
+  }
+  .studio-stage.wide .roni-portrait-frame { width: 230px; height: 330px; }
+  .roni-portrait-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .portrait-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(12,10,24,0.92));
+    padding: 18px 8px 8px; text-align: center; font-size: 0.8rem; font-weight: 900;
+  }
+  .studio-bottom-dock {
+    position: relative; z-index: 3;
+    background: rgba(18, 14, 36, 0.7); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 16px;
+    padding: 9px 14px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .dock-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dock-label { font-size: 0.78rem; font-weight: 900; color: var(--gold); }
+  .ootd-thumb {
+    width: 44px; height: 44px; border-radius: 10px; object-fit: cover;
+    border: 2px solid var(--gold); background: #221a3d;
+  }
+  .squishy-btn {
+    width: 46px; height: 46px; border-radius: 50%; padding: 0; overflow: hidden;
+    border: 2px solid var(--pink); background: #251a3d; cursor: pointer;
+    transition: transform 0.15s; box-shadow: 0 4px 12px rgba(244,114,182,0.35);
+  }
+  .squishy-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .squishy-btn.locked { filter: grayscale(1) brightness(0.45); border-color: rgba(255,255,255,0.2); cursor: default; }
+  .squishy-btn.wobble { animation: squishAnim 0.45s ease; }
+  @keyframes squishAnim {
+    0% { transform: scale(1, 1); }
+    30% { transform: scale(1.26, 0.74); }
+    60% { transform: scale(0.86, 1.16); }
+    100% { transform: scale(1, 1); }
+  }
+
+  /* Studio Drawer */
+  .studio-drawer-card { margin-bottom: 0; }
+  .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cat-tab {
+    border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text);
+    padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .cat-tab.active { background: var(--hotpink); border-color: transparent; }
+  .catalog-scroll { max-height: 500px; overflow-y: auto; padding-left: 4px; }
+  .catalog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .item-card {
+    position: relative; border-radius: 14px; overflow: hidden; cursor: pointer;
+    background: rgba(255,255,255,0.05); border: 2px solid var(--border); transition: 0.16s;
+  }
+  .item-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.35); }
+  .item-card.equipped { border-color: var(--cyan); box-shadow: 0 0 14px rgba(34,211,238,0.32); }
+  .item-num {
+    position: absolute; top: 6px; left: 6px; z-index: 2;
+    width: 22px; height: 22px; border-radius: 50%; background: rgba(18,14,36,0.85);
+    border: 1px solid var(--gold); color: var(--gold); font-size: 0.72rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .item-thumb { width: 100%; height: 98px; object-fit: cover; display: block; background: linear-gradient(135deg, #2b1d4d, #16102b); }
+  .item-swatch { width: 100%; height: 98px; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; }
+  .item-info { padding: 7px; text-align: center; }
+  .item-name { font-size: 0.78rem; font-weight: 900; margin-bottom: 2px; }
+  .item-price { font-size: 0.74rem; font-weight: 800; color: var(--gold); }
+  .item-price.owned { color: var(--cyan); }
+  .item-prog { width: 100%; height: 5px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .item-prog-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--pink)); border-radius: 999px; transition: width 0.3s; }
+
+  /* Full-Screen FX Canvas & Extra Overdrive Mode */
+  #fx-canvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 950;
+  }
+  .extra-overdrive {
+    border: 2px solid var(--gold) !important;
+    box-shadow: 0 0 28px rgba(251, 191, 36, 0.38), 0 0 54px rgba(236, 72, 153, 0.25) !important;
+    animation: overdriveGlow 2.2s ease-in-out infinite alternate;
+  }
+  @keyframes overdriveGlow {
+    0% { border-color: #fbbf24; box-shadow: 0 0 24px rgba(251,191,36,0.45), 0 0 46px rgba(236,72,153,0.22); }
+    50% { border-color: #f472b6; box-shadow: 0 0 30px rgba(244,114,182,0.5), 0 0 56px rgba(34,211,238,0.28); }
+    100% { border-color: #22d3ee; box-shadow: 0 0 28px rgba(34,211,238,0.5), 0 0 52px rgba(139,92,246,0.32); }
+  }
+  .extra-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(236,72,153,0.24), rgba(34,211,238,0.2));
+    border: 1px solid rgba(251,191,36,0.65); border-radius: 12px; padding: 8px 13px; margin-bottom: 12px;
+    font-size: 0.84rem; font-weight: 900; color: #fef08a;
+  }
+  .combo-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff;
+    padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 900;
+    box-shadow: 0 0 12px rgba(236,72,153,0.5);
+  }
+  .checkpoint-card {
+    background: linear-gradient(135deg, rgba(139,92,246,0.22), rgba(236,72,153,0.22));
+    border: 2px solid var(--gold); border-radius: 18px; padding: 22px; text-align: center;
+    box-shadow: 0 0 32px rgba(251,191,36,0.28);
+  }
+
+  /* TAB 3: LEARN MODULES GRID */
+  .modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 16px; }
+  .module-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .module-card.paused { border-color: rgba(251, 191, 36, 0.75); box-shadow: 0 0 22px rgba(245, 158, 11, 0.18); }
+
+  /* TAB 5: SESSION & INTERACTIVE FRACTION CANVAS */
+  .quiz-layout { display: grid; grid-template-columns: 1.08fr 1fr; gap: 18px; align-items: start; }
+  .canvas-box {
+    background: radial-gradient(circle at 50% 35%, #201940 0%, #0e0a1e 100%);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; text-align: center;
+  }
+  #frac-canvas {
+    width: 100%; max-width: 520px; height: 340px; display: block; margin: 0 auto;
+    border-radius: 12px; cursor: pointer; touch-action: manipulation;
+  }
+  .canvas-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+  .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mc-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .mc-btn {
+    background: rgba(255,255,255,0.06); border: 2px solid var(--border); color: var(--text);
+    padding: 12px 10px; border-radius: 12px; font-weight: 800; font-size: 0.96rem;
+    cursor: pointer; transition: 0.15s; font-family: inherit; text-align: center;
+    min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .mc-btn:hover { background: rgba(255,255,255,0.12); border-color: var(--purple); }
+  .mc-btn.correct { background: rgba(16,185,129,0.22); border-color: var(--green); }
+  .mc-btn.wrong { background: rgba(244,63,94,0.22); border-color: var(--red); }
+  .num-input-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .num-input {
+    width: 120px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--border);
+    background: rgba(0,0,0,0.35); color: #fff; font-size: 1.1rem; font-weight: 900;
+    text-align: center; font-family: inherit;
+  }
+  .hint-box {
+    display: none; margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+    background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.5);
+    color: #fef08a; font-size: 0.88rem; line-height: 1.5;
+  }
+  .feedback-box {
+    display: none; margin-top: 12px; padding: 11px 14px; border-radius: 12px;
+    font-weight: 800; font-size: 0.9rem; line-height: 1.55;
+  }
+  .feedback-box.ok { display: block; background: rgba(16,185,129,0.18); border: 1px solid var(--green); color: #a7f3d0; }
+  .feedback-box.err { display: block; background: rgba(244,63,94,0.18); border: 1px solid var(--red); color: #fecdd3; }
+
+  /* Persistent Bottom Music Player */
+  .music-dock {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+    background: rgba(14, 10, 28, 0.96); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border); padding: 8px 16px;
+  }
+  .music-inner {
+    max-width: 1520px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  #yt-player-dock {
+    display: none; position: fixed; bottom: 64px; left: 16px; z-index: 201;
+    background: #120e24; border: 2px solid var(--pink); border-radius: 14px;
+    padding: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.75); width: 320px; max-width: calc(100vw - 32px);
+  }
+  #yt-player-dock.active { display: block; }
+  #yt-player-dock.minimized {
+    width: 300px; height: 170px;
+    opacity: 0.01; pointer-events: none;
+    transform: translateY(400px);
+  }
+  .yt-select {
+    background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 10px; font-family: inherit; font-size: 0.82rem; font-weight: 800;
+    max-width: 260px; cursor: pointer; outline: none;
+  }
+  .yt-select option { background: #1b1436; color: #f8f7ff; }
+  .eq-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 15px; margin-inline: 3px; }
+  .eq-bar { width: 3px; height: 4px; border-radius: 2px; background: var(--cyan); }
+  .eq-bars.playing .eq-bar:nth-child(1) { animation: eqB 0.55s ease-in-out infinite alternate; }
+  .eq-bars.playing .eq-bar:nth-child(2) { animation: eqB 0.42s ease-in-out 0.12s infinite alternate; background: var(--pink); }
+  .eq-bars.playing .eq-bar:nth-child(3) { animation: eqB 0.62s ease-in-out 0.24s infinite alternate; background: var(--gold); }
+  .eq-bars.playing .eq-bar:nth-child(4) { animation: eqB 0.48s ease-in-out 0.08s infinite alternate; }
+  @keyframes eqB { from { height: 4px; } to { height: 15px; } }
+  .btn-offline-on {
+    background: linear-gradient(135deg, var(--cyan), var(--purple)) !important;
+    color: #06131a !important; border-color: transparent !important;
+  }
+
+  /* Custom Reset Confirmation Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #1b1436; border: 2px solid var(--pink); border-radius: 20px;
+    padding: 22px; max-width: 400px; width: 100%; text-align: center;
+  }
+
+  @media (max-width: 980px) {
+    .home-split, .studio-full-grid, .quiz-layout { grid-template-columns: 1fr; }
+    .studio-stage.wide { height: auto; min-height: 490px; }
+    .mc-grid, .mc-grid.three { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fx-canvas"></canvas>
+<div id="error-bar"></div>
+<div id="toast"></div>
+
+<!-- TOP STICKY HEADER -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="App.go('home')">✨ סטודיו הסטייל של רוני • השבר כמנת חילוק</div>
+    <nav class="nav-tabs">
+      <button class="nav-btn active" id="tab-home" onclick="App.go('home')">🏠 ראשי</button>
+      <button class="nav-btn" id="tab-studio" onclick="App.go('studio')">✨ הסטודיו שלי</button>
+      <button class="nav-btn" id="tab-learn" onclick="App.go('learn')">📚 שיעורים</button>
+      <button class="nav-btn" id="tab-exam" onclick="App.go('exam')">🏆 מבחן</button>
+    </nav>
+    <div class="stats-bar">
+      <span class="pill" style="color:var(--gold);">🪙 <span id="stat-coins">0</span></span>
+      <span class="pill" style="color:var(--pink);">🔥 <span id="stat-streak">0</span></span>
+      <button class="btn btn-ghost btn-sm" id="btn-sound" onclick="App.toggleSound()" title="צלילים">🔊</button>
+    </div>
+  </div>
+</header>
+
+<!-- TAB 1: HOME (50/50 SPLIT) -->
+<section id="view-home" class="view active">
+  <div class="container">
+    <div class="home-split">
+      <!-- Right half (RTL): Lessons -->
+      <div class="card">
+        <div class="section-head">
+          <h2>📚 השיעורים שלי • השבר כמנת חילוק</h2>
+          <button class="btn btn-primary btn-sm" onclick="App.go('learn')">📚 כל השיעורים</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:800; margin-bottom:6px;">
+          <span>מד מוכנות למבחן בשבר כמנת חילוק</span>
+          <span id="home-ready-pct" style="color:var(--cyan);">0%</span>
+        </div>
+        <div class="bar-track" style="margin-bottom:14px;"><div class="bar-fill" id="home-ready-bar" style="width:0%"></div></div>
+        <div id="home-paused-alert" class="paused-banner" style="display:none;"></div>
+        <div id="home-lesson-list"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap;">
+          <button class="btn btn-gold" style="flex:1;" onclick="App.go('exam')">🏆 למבחן ההכנה</button>
+          <button class="btn btn-ghost btn-sm" onclick="App.openResetModal()">🔄 איפוס התקדמות</button>
+        </div>
+      </div>
+
+      <!-- Left half (RTL): Live Photo Studio Preview -->
+      <div class="card" style="padding:14px;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <h2>✨ הסטודיו של רוני</h2>
+          <button class="btn btn-cyan btn-sm" onclick="App.go('studio')">✨ כניסה לסטודיו המלא</button>
+        </div>
+        <div id="home-studio-mount"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 2: WIDE CINEMATIC PHOTO STUDIO -->
+<section id="view-studio" class="view">
+  <div class="container">
+    <div class="studio-full-grid" id="studio-full-grid">
+      <div><div id="full-studio-mount"></div></div>
+      <div class="card studio-drawer-card">
+        <div class="section-head" style="margin-bottom:10px;">
+          <h2>👗 עיצוב הסטודיו והלוק</h2>
+          <span class="pill" style="color:var(--gold);">🪙 <span id="studio-coins">0</span></span>
+        </div>
+        <div class="cat-tabs" id="studio-cat-tabs"></div>
+        <div class="catalog-scroll">
+          <div class="catalog-grid" id="studio-catalog-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 3: LEARN (5 CORE MODULES) -->
+<section id="view-learn" class="view">
+  <div class="container">
+    <div class="section-head">
+      <h2>📚 מסלול הלימוד של רוני — השבר כמנת חילוק (5 נושאי ליבה)</h2>
+      <button class="btn btn-gold btn-sm" onclick="App.go('exam')">🏆 למבחן ההכנה</button>
+    </div>
+    <div id="modules-grid" class="modules-grid"></div>
+  </div>
+</section>
+
+<!-- TAB 4: EXAM HUB & REPORT CARD -->
+<section id="view-exam" class="view">
+  <div class="container">
+    <div id="exam-panel"></div>
+  </div>
+</section>
+
+<!-- VIEW 5: ACTIVE STUDY / EXAM SESSION -->
+<section id="view-session" class="view">
+  <div class="container">
+    <div class="card" style="padding:14px 18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="App.pauseAndExit()">⏸️ השהיה וחזרה</button>
+          <button class="btn btn-gold btn-sm" id="btn-finish-extra" style="display:none;" onclick="App.finishExtraSession()">🏁 סיום ושמירה</button>
+          <span id="sess-title" style="font-weight:900; font-size:1.02rem;"></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn btn-cyan btn-sm" id="btn-memo" onclick="App.toggleMemo()">📖 המזכירון של רוני</button>
+          <span class="pill" id="sess-counter" style="color:var(--gold);">שאלה 1 מתוך 8</span>
+        </div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="sess-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="card" id="memo-card" style="display:none; border-color:var(--cyan); background:rgba(34,211,238,0.08);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="color:var(--cyan);">📖 המזכירון של רוני</strong>
+        <button class="btn btn-ghost btn-sm" onclick="App.toggleMemo(false)">סגירה ✕</button>
+      </div>
+      <div id="memo-body" style="line-height:1.75; font-size:0.92rem;"></div>
+    </div>
+
+    <div class="quiz-layout">
+      <div class="canvas-box">
+        <canvas id="frac-canvas" width="500" height="340"></canvas>
+        <div id="canvas-instruction" style="font-size:0.83rem; color:var(--cyan); font-weight:700; margin-top:6px;"></div>
+        <div class="canvas-controls" id="canvas-controls"></div>
+      </div>
+      <div class="card" id="quiz-card" style="margin-bottom:0;">
+        <div id="q-extra-banner"></div>
+        <div id="q-reinforce-tag"></div>
+        <h3 id="q-prompt" style="margin:0 0 12px; font-size:1.08rem; line-height:1.6;"></h3>
+        <div id="q-input-area"></div>
+        <div class="hint-box" id="q-hint-box"></div>
+        <div class="feedback-box" id="q-feedback"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" id="btn-hint" onclick="App.showHint()">💡 רמז</button>
+          <button class="btn btn-primary" id="btn-next" style="display:none;" onclick="App.nextQuestion()">לשאלה הבאה ←</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESET CONFIRMATION MODAL -->
+<div class="modal-backdrop" id="reset-modal">
+  <div class="modal-box">
+    <h3 style="margin-top:0; color:var(--gold);">🔄 איפוס התקדמות</h3>
+    <p style="color:var(--muted); font-size:0.9rem;">האם את בטוחה שברצונך לאפס את כל המטבעות, ההתקדמות והפריטים שפתחת?</p>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
+      <button class="btn btn-red" onclick="App.confirmReset()">כן, אפסי הכל</button>
+      <button class="btn btn-ghost" onclick="App.closeResetModal()">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- PERSISTENT BOTTOM MUSIC PLAYER -->
+<div id="yt-player-dock">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+    <strong id="yt-dock-title" style="font-size:0.78rem; color:var(--cyan); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">📺 נגן יוטיוב</strong>
+    <button class="btn btn-ghost btn-sm" style="padding:3px 7px; font-size:0.72rem;" onclick="Music.toggleHost()" title="החלפת שרת יוטיוב">🔄 שרת חלופי</button>
+    <button class="btn btn-ghost btn-sm" style="padding:3px 8px;" onclick="Music.toggleMinimize()">🔽 מזערי</button>
+  </div>
+  <div id="yt-iframe-wrap"></div>
+</div>
+<footer class="music-dock">
+  <div class="music-inner">
+    <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+      <span style="font-size:0.85rem; font-weight:900; color:var(--pink);">🎧 נגן הסטודיו</span>
+      <div class="eq-bars" id="music-eq">
+        <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="Music.prev()" title="שיר קודם">⏮</button>
+      <select id="yt-song-select" class="yt-select" onchange="Music.selectTrack(this.value)" aria-label="בחירת שיר"></select>
+      <button class="btn btn-ghost btn-sm" onclick="Music.next()" title="שיר הבא">⏭</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" id="music-play-btn" onclick="Music.toggleYouTube()">▶️ נגני</button>
+      <button class="btn btn-ghost btn-sm" id="music-min-btn" style="display:none;" onclick="Music.toggleMinimize()">🔽 מזערי</button>
+      <button class="btn btn-ghost btn-sm" id="music-offline-btn" onclick="Music.toggleOfflineBeat()">🎹 ביט אופליין</button>
+      <input type="range" id="music-vol" min="0" max="100" value="55" title="עוצמת ביט אופליין" oninput="BeatSynth.setVol(this.value)" style="width:64px; accent-color:var(--cyan); cursor:pointer;">
+      <a id="music-yt-link" class="btn btn-cyan btn-sm" href="https://www.youtube.com/watch?v=X-yJhGcS7U4" target="_blank" rel="noopener">↗️ פתח ביוטיוב</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== 1. SAFE DOM HELPERS, FRACTION FORMATTER & ERROR GUARD ===== */
+const $ = id => document.getElementById(id);
+const setHTML = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+const setText = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+
+function fmtMath(str) {
+  if (typeof str !== 'string') return String(str);
+  // Format mixed numbers like "1 3/4" or plain fractions like "2/5" into crisp stacked HTML
+  return str.replace(/(\d+)\s+(\d+)\/(\d+)/g, (_, w, n, d) =>
+    `<span class="math-wrap"><span class="mixed-whole">${w}</span><span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span></span>`
+  ).replace(/(?<!\/)\b(\d+)\/(\d+)\b/g, (_, n, d) =>
+    `<span class="math-wrap"><span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span></span>`
+  );
+}
+
+window.onerror = function(msg, src, line) {
+  const b = $('error-bar');
+  if (b) { b.style.display = 'block'; b.textContent = 'שגיאה טכנית: ' + msg + ' (שורה ' + line + ')'; }
+  return false;
+};
+
+/* ===== 2. WEB AUDIO SFX & OFFLINE LOFI BEAT SYNTH ===== */
+const SFX = {
+  ctx: null,
+  play(type, combo = 1) {
+    if (!App.state || !App.state.soundEnabled) return;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const now = this.ctx.currentTime;
+      const tone = (freq, start, dur, wave, vol, endFreq) => {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = wave; o.frequency.setValueAtTime(freq, now + start);
+        if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + start + dur);
+        g.gain.setValueAtTime(0.0001, now + start);
+        g.gain.linearRampToValueAtTime(vol, now + start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + start + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now + start); o.stop(now + start + dur + 0.02);
+      };
+      if (type === 'ok') {
+        tone(523.25, 0, 0.14, 'triangle', 0.14);
+        tone(659.25, 0.08, 0.18, 'triangle', 0.14);
+      } else if (type === 'extra_ok') {
+        const mult = Math.pow(1.06, Math.min(combo - 1, 8));
+        tone(110, 0, 0.24, 'sine', 0.32, 46);
+        tone(523.25 * mult, 0.02, 0.14, 'sawtooth', 0.08);
+        tone(659.25 * mult, 0.09, 0.14, 'triangle', 0.13);
+        tone(783.99 * mult, 0.16, 0.16, 'triangle', 0.14);
+        tone(1046.5 * mult, 0.23, 0.28, 'sine', 0.16);
+      } else if (type === 'extra_start' || type === 'grand_win') {
+        tone(120, 0, 0.3, 'sine', 0.34, 48);
+        [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.07, 0.22, 'triangle', 0.13));
+      } else if (type === 'err') {
+        tone(210, 0, 0.2, 'sawtooth', 0.09, 135);
+      } else if (type === 'squish') {
+        tone(320, 0, 0.15, 'sine', 0.15, 640);
+      } else {
+        tone(587.33, 0, 0.14, 'triangle', 0.15);
+        tone(880, 0.1, 0.24, 'triangle', 0.15);
+      }
+    } catch (e) {}
+  }
+};
+
+/* ===== 2B. FULL-SCREEN NEON CELEBRATION FX ENGINE ===== */
+const FX = {
+  el: null, ctx: null, particles: [], rings: [], texts: [], raf: null,
+  init() {
+    this.el = $('fx-canvas');
+    if (!this.el) return;
+    this.ctx = this.el.getContext('2d');
+    const resize = () => { this.el.width = window.innerWidth; this.el.height = window.innerHeight; };
+    resize();
+    window.addEventListener('resize', resize);
+  },
+  burst(label, big = false) {
+    if (!this.el || !this.ctx) this.init();
+    if (!this.ctx) return;
+    const cx = this.el.width / 2, cy = this.el.height * 0.42;
+    const colors = ['#f472b6', '#22d3ee', '#fbbf24', '#a855f7', '#10b981', '#ffffff'];
+    const count = big ? 130 : 75;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = (big ? 5 : 3.5) + Math.random() * (big ? 9 : 6.5);
+      this.particles.push({
+        x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 2.5,
+        size: 4 + Math.random() * 6, color: colors[i % colors.length],
+        life: 1, decay: 0.012 + Math.random() * 0.014, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 0.25,
+        star: i % 3 === 0
+      });
+    }
+    this.rings.push({ x: cx, y: cy, r: 16, maxR: big ? 360 : 230, color: '#fbbf24', life: 1 });
+    this.rings.push({ x: cx, y: cy, r: 8, maxR: big ? 280 : 170, color: '#f472b6', life: 1 });
+    if (label) this.texts.push({ x: cx, y: cy - 10, vy: -1.8, text: label, life: 1, big });
+    if (!this.raf) this.loop();
+  },
+  loop() {
+    const ctx = this.ctx, w = this.el.width, h = this.el.height;
+    ctx.clearRect(0, 0, w, h);
+    this.rings = this.rings.filter(r => r.life > 0.02);
+    this.rings.forEach(r => {
+      r.r += (r.maxR - r.r) * 0.11; r.life -= 0.025;
+      ctx.save(); ctx.globalAlpha = Math.max(0, r.life);
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.strokeStyle = r.color; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
+    });
+    this.particles = this.particles.filter(p => p.life > 0.02);
+    this.particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.rot += p.vrot; p.life -= p.decay;
+      ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.star) { ctx.beginPath(); ctx.arc(0, 0, p.size * 0.6, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65); }
+      ctx.restore();
+    });
+    this.texts = this.texts.filter(t => t.life > 0.02);
+    this.texts.forEach(t => {
+      t.y += t.vy; t.life -= 0.015;
+      ctx.save(); ctx.globalAlpha = Math.max(0, t.life);
+      ctx.font = `900 ${t.big ? 34 : 26}px Heebo, Arial`; ctx.textAlign = 'center';
+      ctx.strokeStyle = '#120e24'; ctx.lineWidth = 5; ctx.strokeText(t.text, t.x, t.y);
+      ctx.fillStyle = '#fde047'; ctx.fillText(t.text, t.x, t.y); ctx.restore();
+    });
+    if (this.particles.length || this.rings.length || this.texts.length) this.raf = requestAnimationFrame(() => this.loop());
+    else { ctx.clearRect(0, 0, w, h); this.raf = null; }
+  }
+};
+
+const BeatSynth = {
+  ctx: null, master: null, timer: null, step: 0, vol: 0.28,
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.vol;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return true;
+  },
+  setVol(pct) {
+    this.vol = Math.max(0, Math.min(0.6, (Number(pct) / 100) * 0.5));
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.vol, this.ctx.currentTime, 0.04);
+  },
+  note(f, dur, wave, vol) {
+    if (!this.ctx || !this.master) return;
+    const now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = wave; o.frequency.setValueAtTime(f, now);
+    g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(vol, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    o.connect(g); g.connect(this.master); o.start(now); o.stop(now + dur + 0.02);
+  },
+  kick() {
+    if (!this.ctx || !this.master) return;
+    const now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(135, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+    g.gain.setValueAtTime(0.4, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    o.connect(g); g.connect(this.master); o.start(now); o.stop(now + 0.2);
+  },
+  tick() {
+    const s = this.step % 32, bar = Math.floor(s / 8), beat = s % 8;
+    const chords = [[174.6,207.7,261.6,311.1],[233.1,293.7,349.2,415.3],[155.6,196,233.1,293.7],[130.8,164.8,233.1,311.1]];
+    const bass = [87.3, 116.5, 77.8, 65.4];
+    if (beat === 0) {
+      chords[bar].forEach(f => this.note(f, 1.35, 'triangle', 0.07));
+      this.note(bass[bar], 0.9, 'sine', 0.2);
+    }
+    if (beat === 0 || beat === 5) this.kick();
+    if (beat === 4) this.note(392, 0.08, 'triangle', 0.05);
+    this.step++;
+  },
+  start() {
+    this.stop();
+    if (!this.init()) return;
+    this.step = 0; this.tick();
+    this.timer = setInterval(() => this.tick(), 365);
+  },
+  stop() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+};
+
+/* ===== 3. PERSISTENT MUSIC PLAYER (IN-APP YOUTUBE + OFFLINE BEAT) ===== */
+const Music = {
+  ytIdx: 0, ytPlaying: false, minimized: false, offlinePlaying: false, useNoCookie: false,
+  ytTracks: [
+    { id: 'X-yJhGcS7U4', title: 'פופ אינסטרומנטלי ללימודים (Mood Melodies)' },
+    { id: 'n61ULEU7CO0', title: 'לו-פיי היפ-הופ צ׳יל (Lofi Girl)' },
+    { id: 'WSCQwj6dK7U', title: 'ביט היפ-הופ קיצי שמח (LitKidBeats)' },
+    { id: 'RIu4vp_PuXU', title: 'מוזיקת ריכוז קצבית (StockSounds)' },
+    { id: 'P4r9LeM7DiQ', title: 'ביטים רגועים ללימודים (Settle)' }
+  ],
+  loadIframe(id) {
+    const wrap = $('yt-iframe-wrap');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const host = this.useNoCookie ? 'https://www.youtube-nocookie.com/embed/' : 'https://www.youtube.com/embed/';
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.style.width = '100%'; iframe.style.height = '170px';
+    iframe.style.border = '0'; iframe.style.borderRadius = '10px'; iframe.style.display = 'block';
+    iframe.src = `${host}${id}?autoplay=1&rel=0&playsinline=1`;
+    wrap.appendChild(iframe);
+  },
+  mountIframe() {
+    const tr = this.ytTracks[this.ytIdx];
+    setText('yt-dock-title', '📺 ' + tr.title);
+    this.loadIframe(tr.id);
+  },
+  unmountIframe() { setHTML('yt-iframe-wrap', ''); },
+  toggleHost() {
+    this.useNoCookie = !this.useNoCookie;
+    if (this.ytPlaying) this.mountIframe();
+    if (typeof App !== 'undefined' && App.toast) {
+      App.toast(this.useNoCookie ? '🔄 עברנו לשרת youtube-nocookie.com' : '🔄 עברנו לשרת youtube.com הרגיל');
+    }
+  },
+  render() {
+    const sel = $('yt-song-select');
+    if (sel) {
+      if (sel.options.length !== this.ytTracks.length) {
+        sel.innerHTML = this.ytTracks.map((tr, i) => `<option value="${i}">${tr.title}</option>`).join('');
+      }
+      sel.value = String(this.ytIdx);
+    }
+    const tr = this.ytTracks[this.ytIdx];
+    const link = $('music-yt-link'); if (link) link.href = 'https://www.youtube.com/watch?v=' + tr.id;
+    const eq = $('music-eq'); if (eq) eq.classList.toggle('playing', this.ytPlaying || this.offlinePlaying);
+    setText('music-play-btn', this.ytPlaying ? '⏹️ עצרי' : '▶️ נגני');
+    const minBtn = $('music-min-btn');
+    if (minBtn) {
+      minBtn.style.display = this.ytPlaying ? 'inline-flex' : 'none';
+      minBtn.textContent = this.minimized ? '📺 וידאו' : '🔽 מזערי';
+    }
+    const offBtn = $('music-offline-btn');
+    if (offBtn) {
+      offBtn.classList.toggle('btn-offline-on', this.offlinePlaying);
+      offBtn.textContent = this.offlinePlaying ? '⏹️ עצרי ביט' : '🎹 ביט אופליין';
+    }
+    const dock = $('yt-player-dock');
+    if (dock) {
+      dock.classList.toggle('active', this.ytPlaying);
+      dock.classList.toggle('minimized', this.ytPlaying && this.minimized);
+    }
+  },
+  selectTrack(idxStr) {
+    const idx = Number(idxStr);
+    if (isNaN(idx) || idx < 0 || idx >= this.ytTracks.length) return;
+    this.ytIdx = idx;
+    if (this.ytPlaying) this.mountIframe();
+    this.render();
+  },
+  toggleYouTube() {
+    if (this.ytPlaying) { this.ytPlaying = false; this.minimized = false; this.unmountIframe(); }
+    else {
+      if (this.offlinePlaying) { BeatSynth.stop(); this.offlinePlaying = false; }
+      this.ytPlaying = true; this.mountIframe();
+    }
+    this.render();
+  },
+  toggleMinimize() { if (!this.ytPlaying) return; this.minimized = !this.minimized; this.render(); },
+  toggleOfflineBeat() {
+    if (this.offlinePlaying) { BeatSynth.stop(); this.offlinePlaying = false; }
+    else {
+      if (this.ytPlaying) { this.ytPlaying = false; this.minimized = false; this.unmountIframe(); }
+      BeatSynth.start(); this.offlinePlaying = true;
+    }
+    this.render();
+  },
+  next() { this.ytIdx = (this.ytIdx + 1) % this.ytTracks.length; if (this.ytPlaying) this.mountIframe(); this.render(); },
+  prev() { this.ytIdx = (this.ytIdx - 1 + this.ytTracks.length) % this.ytTracks.length; if (this.ytPlaying) this.mountIframe(); this.render(); }
+};
+
+/* ===== 4. PHOTO STUDIO CATALOG (VERIFIED PEXELS PHOTOGRAPHY) ===== */
+const pexelsUrl = (pid, w = 600) => `https://images.pexels.com/photos/${pid}/pexels-photo-${pid}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+function imgFallback(img, fbPid) {
+  if (!img.dataset.fb) { img.dataset.fb = '1'; img.src = pexelsUrl(fbPid, 600); }
+  else { img.style.display = 'none'; }
+}
+
+const STUDIO_CATS = [
+  { id: 'look', label: '💃 לוק (סטייל)' },
+  { id: 'bg', label: '🏢 רקע סטודיו' },
+  { id: 'fashion', label: '👟 אופנה וסטריט' },
+  { id: 'squishy', label: '🧸 סקווישיז' },
+  { id: 'ambient', label: '💡 תאורה ואווירה' }
+];
+
+const STUDIO_ITEMS = {
+  look: [
+    { id: 'look1', name: 'סטייל היפ-הופ אורבני', pid: '3755706', price: 0 },
+    { id: 'look2', name: 'לוק סטריט קליל', pid: '1755385', price: 40 },
+    { id: 'look3', name: 'סטייל קפוצ׳ון שיק', pid: '1926769', price: 70 },
+    { id: 'look4', name: 'אופנת ניאון קולית', pid: '2887766', price: 105 },
+    { id: 'look5', name: 'לוק כוכבת פופ', pid: '3622614', price: 160 },
+    { id: 'look6', name: 'סטייל סטודיו וי-איי-פי', pid: '1536619', price: 225 }
+  ],
+  bg: [
+    { id: 'bg1', name: 'במת הופעות ניאון', pid: '1763075', price: 0 },
+    { id: 'bg2', name: 'אווירת מועדון אורות', pid: '2240771', price: 50 },
+    { id: 'bg3', name: 'סטודיו ריקוד נוצץ', pid: '2034851', price: 80 },
+    { id: 'bg4', name: 'חדר אסתטי חלומי', pid: '1571460', price: 115 },
+    { id: 'bg5', name: 'לופט מעוצב מודרני', pid: '1457842', price: 170 },
+    { id: 'bg6', name: 'במת פסטיבל ענקית', pid: '1105666', price: 225 }
+  ],
+  fashion: [
+    { id: 'fash1', name: 'סניקרס היי-טופ', pid: '2529148', price: 0 },
+    { id: 'fash2', name: 'נעלי סטריט לבנות', pid: '1598505', price: 40 },
+    { id: 'fash3', name: 'תיק מיני מעוצב', pid: '1152077', price: 65 },
+    { id: 'fash4', name: 'ז׳קט ג׳ינס סטריט', pid: '1040945', price: 95 },
+    { id: 'fash5', name: 'קולקציית שיק אורבני', pid: '934070', price: 145 },
+    { id: 'fash6', name: 'אקססוריז פרימיום', pid: '298863', price: 200 }
+  ],
+  squishy: [
+    { id: 'sq1', name: 'סקווישי דונאט ורוד', pid: '1191639', price: 0 },
+    { id: 'sq2', name: 'סקווישי מקרון מתוק', pid: '205961', price: 40 },
+    { id: 'sq3', name: 'סקווישי גלידה צבעונית', pid: '1028714', price: 70 },
+    { id: 'sq4', name: 'סקווישי שייק פסטל', pid: '1346347', price: 100 },
+    { id: 'sq5', name: 'סקווישי מאפה חמוד', pid: '1775043', price: 150 },
+    { id: 'sq6', name: 'סקווישי עוגת קשת', pid: '1854652', price: 205 }
+  ],
+  ambient: [
+    { id: 'amb1', name: 'ניאון ורוד', badge: '💖 ניאון ורוד', grad: 'radial-gradient(circle at 30% 20%, #f472b6, #8b5cf6)', price: 0 },
+    { id: 'amb2', name: 'סייבר טורקיז', badge: '⚡ סייבר טורקיז', grad: 'linear-gradient(135deg, #22d3ee, #3b82f6)', price: 40 },
+    { id: 'amb3', name: 'זהב שקיעה', badge: '🌅 זהב שקיעה', grad: 'linear-gradient(135deg, #fbbf24, #ec4899)', price: 65 },
+    { id: 'amb4', name: 'סגול חלומי', badge: '🌌 סגול חלומי', grad: 'radial-gradient(circle at 70% 30%, #a855f7, #312e81)', price: 95 },
+    { id: 'amb5', name: 'אור יום נקי', badge: '☀️ אור יום נקי', grad: 'linear-gradient(135deg, #ffffff, #bae6fd)', price: 135 },
+    { id: 'amb6', name: 'מסיבת דיסקו', badge: '🪩 מסיבת דיסקו', grad: 'linear-gradient(135deg, #f472b6, #22d3ee, #fbbf24)', price: 190 }
+  ]
+};
+
+function renderStudioShowcaseHTML(isWide) {
+  const eq = App.state.equipped;
+  const bgItem = STUDIO_ITEMS.bg.find(x => x.id === eq.bg) || STUDIO_ITEMS.bg[0];
+  const lookItem = STUDIO_ITEMS.look.find(x => x.id === eq.look) || STUDIO_ITEMS.look[0];
+  const ambItem = STUDIO_ITEMS.ambient.find(x => x.id === eq.ambient) || STUDIO_ITEMS.ambient[0];
+  const ootdIds = eq.ootd && eq.ootd.length ? eq.ootd : ['fash1'];
+  const ootdItems = ootdIds.map(id => STUDIO_ITEMS.fashion.find(x => x.id === id)).filter(Boolean);
+
+  return `
+    <div class="studio-stage ${isWide ? 'wide' : ''}" style="background-image:url('${pexelsUrl(bgItem.pid, 1200)}');">
+      <div class="studio-ambient" style="background:${ambItem.grad};"></div>
+      <div class="studio-top-bar">
+        <span class="studio-badge">★ הסטודיו של רוני • ${bgItem.name}</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="studio-badge">${ambItem.badge}</span>
+          ${isWide ? `<button class="btn btn-ghost btn-sm" onclick="App.toggleCinemaMode()">${App.cinemaMode ? '🎨 חזרה לעיצוב' : '🖼️ תצוגה מלאה'}</button>` : ''}
+        </div>
+      </div>
+      <div class="studio-mid">
+        <div class="roni-portrait-frame">
+          <img src="${pexelsUrl(lookItem.pid, 600)}" alt="${lookItem.name}" onerror="imgFallback(this, '3755706')">
+          <div class="portrait-caption">💃 ${lookItem.name}</div>
+        </div>
+      </div>
+      <div class="studio-bottom-dock">
+        <div class="dock-group">
+          <span class="dock-label">👟 OOTD:</span>
+          ${ootdItems.map(f => `<img class="ootd-thumb" src="${pexelsUrl(f.pid, 300)}" alt="${f.name}" title="${f.name}" onerror="imgFallback(this, '2529148')">`).join('')}
+        </div>
+        <div class="dock-group">
+          <span class="dock-label">🧸 סקווישיז:</span>
+          ${STUDIO_ITEMS.squishy.map(sq => {
+            const owned = App.state.unlocked.includes(sq.id) || sq.price === 0;
+            return `<button class="squishy-btn ${owned ? '' : 'locked'}" title="${sq.name}" onclick="App.squishMe(this, ${owned})">
+              <img src="${pexelsUrl(sq.pid, 300)}" alt="${sq.name}" onerror="imgFallback(this, '1191639')">
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ===== 5. INTERACTIVE FRACTION & DIVISION VISUAL LAB (CANVAS) ===== */
+const FracCanvas = {
+  el: null, ctx: null, cfg: null, mode: 'share', onInteract: null,
+  sliced: false, showOneShare: false, selectedSlices: {},
+  showBars: false, jumpStep: 0, splitFactor: 1,
+  hitBoxes: [],
+
+  init() {
+    this.el = $('frac-canvas');
+    if (!this.el) return;
+    this.ctx = this.el.getContext('2d');
+    const getPos = e => {
+      const r = this.el.getBoundingClientRect();
+      const t = e.changedTouches ? e.changedTouches[0] : e;
+      return { x: (t.clientX - r.left) * (this.el.width / r.width), y: (t.clientY - r.top) * (this.el.height / r.height) };
+    };
+    const click = e => {
+      const p = getPos(e);
+      this.handleClick(p.x, p.y);
+    };
+    this.el.addEventListener('click', click);
+  },
+
+  load(cfg, mode, cb) {
+    this.cfg = cfg || { kind: 'share', items: 2, people: 3, emoji: '🍰' };
+    this.mode = mode || 'view';
+    this.onInteract = cb;
+    this.sliced = Boolean(this.cfg.startSliced || mode === 'pick_slices');
+    this.showOneShare = false;
+    this.selectedSlices = {};
+    this.showBars = false;
+    this.jumpStep = this.cfg.jumps || 3;
+    this.splitFactor = 1;
+    this.hitBoxes = [];
+    this.renderControls();
+    this.draw();
+  },
+
+  roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  },
+
+  draw() {
+    if (!this.ctx || !this.cfg) return;
+    const ctx = this.ctx, w = this.el.width, h = this.el.height;
+    ctx.clearRect(0, 0, w, h);
+    this.hitBoxes = [];
+
+    const k = this.cfg.kind;
+    if (k === 'share') this.drawShare(ctx, w, h);
+    else if (k === 'numberline') this.drawNumberLine(ctx, w, h);
+    else if (k === 'equiv') this.drawEquiv(ctx, w, h);
+    else if (k === 'compare') this.drawCompare(ctx, w, h);
+    else if (k === 'context') this.drawContext(ctx, w, h);
+    else if (k === 'average') this.drawAverage(ctx, w, h);
+    else this.drawBoard(ctx, w, h);
+  },
+
+  drawShare(ctx, w, h) {
+    const { items = 2, people = 3, label = 'עוגות', personLabel = 'ילדים', emoji = '🍰' } = this.cfg;
+    const cols = Math.min(items, 4);
+    const rows = Math.ceil(items / cols);
+    const padX = 28, gapX = 14, gapY = 14;
+    const barW = Math.min(180, (w - padX * 2 - gapX * (cols - 1)) / cols);
+    const barH = rows > 1 ? 56 : 74;
+    const startY = rows > 1 ? 48 : 74;
+
+    // Header badge
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(`${emoji} ${items} ${label}  ÷  ${people} ${personLabel}`, w / 2, 26);
+
+    const sliceColors = ['#f472b6', '#22d3ee', '#fbbf24', '#a855f7', '#10b981', '#fb923c', '#38bdf8'];
+    let idx = 0;
+    for (let r = 0; r < rows; r++) {
+      const rowCount = Math.min(cols, items - r * cols);
+      const totalRowW = rowCount * barW + (rowCount - 1) * gapX;
+      const sx = (w - totalRowW) / 2;
+      const sy = startY + r * (barH + gapY);
+      for (let c = 0; c < rowCount; c++) {
+        const bx = sx + c * (barW + gapX);
+        // Base cake/bar
+        this.roundRect(ctx, bx, sy, barW, barH, 10);
+        const g = ctx.createLinearGradient(bx, sy, bx, sy + barH);
+        g.addColorStop(0, 'rgba(139, 92, 246, 0.45)'); g.addColorStop(1, 'rgba(236, 72, 153, 0.3)');
+        ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2; ctx.stroke();
+
+        if (this.sliced) {
+          const sw = barW / people;
+          for (let s = 0; s < people; s++) {
+            const key = `${idx}_${s}`;
+            const x0 = bx + s * sw;
+            const isSel = Boolean(this.selectedSlices[key]);
+            if (isSel) {
+              ctx.fillStyle = 'rgba(34, 211, 238, 0.72)';
+              ctx.fillRect(x0 + 1, sy + 1, sw - 2, barH - 2);
+            } else if (this.showOneShare && s === 0) {
+              ctx.fillStyle = 'rgba(251, 191, 36, 0.65)';
+              ctx.fillRect(x0 + 1, sy + 1, sw - 2, barH - 2);
+            } else if (this.showOneShare) {
+              ctx.fillStyle = sliceColors[s % sliceColors.length] + '26';
+              ctx.fillRect(x0 + 1, sy + 1, sw - 2, barH - 2);
+            }
+            if (s > 0) {
+              ctx.save(); ctx.setLineDash([4, 3]);
+              ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.moveTo(x0, sy + 2); ctx.lineTo(x0, sy + barH - 2); ctx.stroke();
+              ctx.restore();
+            }
+            if (this.mode === 'pick_slices') {
+              this.hitBoxes.push({ x: x0, y: sy, w: sw, h: barH, key });
+            }
+          }
+        }
+        idx++;
+      }
+    }
+
+    // Draw kids/wizards row at bottom
+    const pCount = Math.min(people, 10);
+    const pGap = Math.min(46, (w - 60) / pCount);
+    const pxStart = w / 2 - ((pCount - 1) * pGap) / 2;
+    const py = h - 66;
+    for (let i = 0; i < pCount; i++) {
+      const px = pxStart + i * pGap;
+      ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2);
+      ctx.fillStyle = (this.showOneShare && i === 0) ? '#fbbf24' : 'rgba(255,255,255,0.12)';
+      ctx.fill();
+      ctx.strokeStyle = sliceColors[i % sliceColors.length]; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.font = '18px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(this.cfg.personEmoji || '👧', px, py + 1);
+    }
+    ctx.textBaseline = 'alphabetic';
+
+    if (this.mode === 'pick_slices') {
+      const selCount = Object.values(this.selectedSlices).filter(Boolean).length;
+      ctx.fillStyle = '#22d3ee'; ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
+      ctx.fillText(`חתיכות שצבעת לילד אחד: ${selCount} (כל חתיכה היא 1/${people})`, w / 2, h - 18);
+    } else if (this.showOneShare) {
+      ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
+      ctx.fillText(`כל אחד מקבל חלק אחד מכל ${label.slice(0, -1) || 'יחידה'} → בסך הכול ${items}/${people}`, w / 2, h - 18);
+    } else {
+      ctx.fillStyle = '#b8b1d4'; ctx.font = 'bold 13px Heebo, Arial'; ctx.textAlign = 'center';
+      ctx.fillText(this.sliced ? `כל יחידה חולקה ל-${people} חלקים שווים!` : `לחצי על "✂️ חתכי" כדי לראות איך מחלקים שווה בשווה`, w / 2, h - 18);
+    }
+  },
+
+  drawNumberLine(ctx, w, h) {
+    const { endVal = 2, jumps = 3 } = this.cfg;
+    const x1 = 48, x2 = w - 48, y = h / 2 + 28;
+    const span = x2 - x1;
+
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(`📏 ישר המספרים: מ-0 עד ${endVal} ב-${jumps} קפיצות שוות`, w / 2, 34);
+
+    // Axis line
+    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x1 - 12, y); ctx.lineTo(x2 + 18, y); ctx.stroke();
+    // Arrowhead
+    ctx.beginPath(); ctx.moveTo(x2 + 18, y); ctx.lineTo(x2 + 8, y - 6); ctx.lineTo(x2 + 8, y + 6); ctx.closePath();
+    ctx.fillStyle = '#22d3ee'; ctx.fill();
+
+    // Ticks & arcs
+    const stepW = span / jumps;
+    for (let i = 0; i <= jumps; i++) {
+      const tx = x1 + i * stepW;
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(tx, y - 10); ctx.lineTo(tx, y + 10); ctx.stroke();
+      ctx.beginPath(); ctx.arc(tx, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = i === 1 ? '#f472b6' : '#fbbf24'; ctx.fill();
+
+      if (i === 0 || i === jumps) {
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 18px Heebo, Arial'; ctx.textAlign = 'center';
+        ctx.fillText(i === 0 ? '0' : String(endVal), tx, y + 34);
+      } else if (i === 1) {
+        ctx.fillStyle = '#f472b6'; ctx.font = 'bold 16px Heebo, Arial'; ctx.textAlign = 'center';
+        ctx.fillText('?', tx, y + 34);
+      }
+    }
+
+    // Draw arches up to jumpStep
+    const drawJ = Math.min(this.jumpStep, jumps);
+    for (let i = 0; i < drawJ; i++) {
+      const ax1 = x1 + i * stepW, ax2 = x1 + (i + 1) * stepW, mid = (ax1 + ax2) / 2;
+      ctx.strokeStyle = i === 0 ? '#f472b6' : '#fbbf24'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(ax1, y - 6); ctx.quadraticCurveTo(mid, y - 74, ax2, y - 6); ctx.stroke();
+    }
+
+    ctx.fillStyle = '#b8b1d4'; ctx.font = 'bold 13px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(`גודל כל קפיצה = המרחק (${endVal}) מחולק במספר הקפיצות (${jumps})`, w / 2, h - 24);
+  },
+
+  drawEquiv(ctx, w, h) {
+    const { n1 = 2, d1 = 3, mult = 2, title = '' } = this.cfg;
+    const f = this.splitFactor;
+    const bx = 48, bw = w - 96, bh = 54;
+
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(title || `🔍 הרחבה וצמצום שברים`, w / 2, 32);
+
+    const drawBar = (y, num, den, col, lbl) => {
+      const maxD = Math.min(den, 24);
+      const ratio = Math.min(1, num / den);
+      this.roundRect(ctx, bx, y, bw, bh, 10);
+      ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.save();
+      this.roundRect(ctx, bx, y, bw, bh, 10); ctx.clip();
+      ctx.fillStyle = col;
+      ctx.fillRect(bx, y, bw * ratio, bh);
+      if (den <= 24) {
+        const sw = bw / den;
+        ctx.strokeStyle = 'rgba(18,14,36,0.75)'; ctx.lineWidth = 1.6;
+        for (let i = 1; i < den; i++) {
+          ctx.beginPath(); ctx.moveTo(bx + i * sw, y); ctx.lineTo(bx + i * sw, y + bh); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+      ctx.fillText(lbl, w / 2, y - 10);
+    };
+
+    const showN1 = Math.min(n1, d1);
+    drawBar(92, showN1, d1, 'rgba(244, 114, 182, 0.72)', `שבר מקורי: ${n1} : ${d1} = ${n1}/${d1}`);
+    const effM = f > 1 ? f : mult;
+    drawBar(206, showN1 * effM, d1 * effM, 'rgba(34, 211, 238, 0.72)', `שבר שווה (×${effM}): ${n1 * effM} : ${d1 * effM}`);
+
+    ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 13px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText('שימי לב: האורך הצבוע זהה בדיוק — רק גודל החלקים השתנה!', w / 2, h - 18);
+  },
+
+  drawCompare(ctx, w, h) {
+    const { a1 = 4, b1 = 6, a2 = 4, b2 = 7, emoji = '🍰', label1 = 'השולחן הירוק', label2 = 'השולחן הכחול' } = this.cfg;
+    const cards = [
+      { id: 'left', x: 22, y: 46, cw: 218, ch: 215, a: a1, b: b1, title: label1, col: '#10b981', bg: 'rgba(16,185,129,0.16)' },
+      { id: 'right', x: 260, y: 46, cw: 218, ch: 215, a: a2, b: b2, title: label2, col: '#38bdf8', bg: 'rgba(56,189,248,0.16)' }
+    ];
+
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText('⚖️ באיזה שולחן כל ילד מקבל יותר?', w / 2, 26);
+
+    cards.forEach(c => {
+      this.roundRect(ctx, c.x, c.y, c.cw, c.ch, 16);
+      ctx.fillStyle = c.bg; ctx.fill();
+      ctx.strokeStyle = c.col; ctx.lineWidth = 2.5; ctx.stroke();
+
+      ctx.fillStyle = c.col; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+      ctx.fillText(c.title, c.x + c.cw / 2, c.y + 26);
+
+      // Show emojis grid
+      const showItems = Math.min(c.a, 10);
+      ctx.font = '20px Arial'; ctx.textAlign = 'center';
+      let rowStr = '';
+      for (let i = 0; i < showItems; i++) rowStr += emoji;
+      if (c.a > 10) rowStr += '+';
+      ctx.fillText(rowStr, c.x + c.cw / 2, c.y + 68);
+
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Heebo, Arial';
+      ctx.fillText(`${c.a} פריטים  ÷  ${c.b} ילדים`, c.x + c.cw / 2, c.y + 106);
+
+      // Kids icons
+      const showKids = Math.min(c.b, 8);
+      let kStr = '';
+      for (let i = 0; i < showKids; i++) kStr += '👧';
+      if (c.b > 8) kStr += ` (${c.b})`;
+      ctx.font = '16px Arial';
+      ctx.fillText(kStr, c.x + c.cw / 2, c.y + 138);
+
+      if (this.showBars) {
+        const ratio = Math.min(1, (c.a / c.b) / Math.max(1, c.a / c.b, a1 / b1, a2 / b2));
+        const bx = c.x + 18, by = c.y + 166, bw = c.cw - 36, bh = 22;
+        this.roundRect(ctx, bx, by, bw, bh, 8);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+        this.roundRect(ctx, bx, by, Math.max(8, bw * ratio), bh, 8);
+        ctx.fillStyle = c.col; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Heebo, Arial';
+        ctx.fillText(`${c.a}/${c.b}`, c.x + c.cw / 2, by + 15);
+      }
+
+      if (this.mode === 'pick_table') {
+        this.hitBoxes.push({ x: c.x, y: c.y, w: c.cw, h: c.ch, key: c.id });
+      }
+    });
+
+    ctx.fillStyle = '#b8b1d4'; ctx.font = 'bold 13px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(this.mode === 'pick_table' ? '👆 לחצי ישירות על השולחן שבו כל ילד מקבל יותר!' : 'היעזרי בכפתור "📊 פסי השוואה" אם צריך!', w / 2, h - 22);
+  },
+
+  drawContext(ctx, w, h) {
+    const { total = 10, groups = 3, emoji = '🔮', splittable = false, label = 'כדורי בדולח' } = this.cfg;
+    const whole = Math.floor(total / groups), rem = total % groups;
+
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(`${emoji} ${total} ${label}  ÷  ${groups} קבוצות`, w / 2, 28);
+
+    // Draw group boxes
+    const showG = Math.min(groups, 5);
+    const gw = Math.min(115, (w - 40 - (showG - 1) * 12) / showG);
+    const startX = (w - (showG * gw + (showG - 1) * 12)) / 2;
+    for (let i = 0; i < showG; i++) {
+      const gx = startX + i * (gw + 12), gy = 54, gh = 112;
+      this.roundRect(ctx, gx, gy, gw, gh, 14);
+      ctx.fillStyle = 'rgba(139, 92, 246, 0.22)'; ctx.fill();
+      ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#c4b5fd'; ctx.font = 'bold 12px Heebo, Arial'; ctx.textAlign = 'center';
+      ctx.fillText(`חלק ${i + 1}`, gx + gw / 2, gy + 20);
+      ctx.font = 'bold 24px Heebo, Arial'; ctx.fillStyle = '#fff';
+      ctx.fillText(`${whole}`, gx + gw / 2, gy + 58);
+      ctx.font = '18px Arial';
+      ctx.fillText(emoji.repeat(Math.min(whole, 3)), gx + gw / 2, gy + 90);
+    }
+
+    // Draw remainder box
+    this.roundRect(ctx, 70, 188, w - 140, 88, 16);
+    ctx.fillStyle = splittable ? 'rgba(16, 185, 129, 0.16)' : 'rgba(244, 63, 94, 0.16)'; ctx.fill();
+    ctx.strokeStyle = splittable ? '#10b981' : '#f43f5e'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.fillStyle = splittable ? '#a7f3d0' : '#fecdd3';
+    ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(`השארית שנותרה לחלוקה: ${rem} ${emoji}`, w / 2, 218);
+    ctx.font = 'bold 13px Heebo, Arial'; ctx.fillStyle = '#fde047';
+    ctx.fillText(splittable ? '✂️ האם אפשר לחלק גם את השארית לשבר?' : '🤔 האם אפשר לחתוך את הפריט הזה לחתיכות?', w / 2, 250);
+  },
+
+  drawAverage(ctx, w, h) {
+    const { vals = [1, 5, 3, 2, 3, 6], labels = ['דירה 1','דירה 2','דירה 3','דירה 4','דירה 5','דירה 6'], title = 'ממוצע דיירים בבניין' } = this.cfg;
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(`📊 ${title}`, w / 2, 28);
+
+    const maxV = Math.max(...vals, 1);
+    const padX = 36, baseY = h - 54, maxH = 190;
+    const gap = 12, bw = (w - padX * 2 - gap * (vals.length - 1)) / vals.length;
+    const colors = ['#f472b6', '#22d3ee', '#fbbf24', '#a855f7', '#10b981', '#fb923c'];
+
+    vals.forEach((v, i) => {
+      const x = padX + i * (bw + gap);
+      const bh = (v / maxV) * maxH;
+      const y = baseY - bh;
+      this.roundRect(ctx, x, y, bw, bh, 8);
+      ctx.fillStyle = colors[i % colors.length] + 'bb'; ctx.fill();
+      ctx.strokeStyle = colors[i % colors.length]; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
+      ctx.fillText(String(v), x + bw / 2, y - 8);
+      ctx.fillStyle = '#b8b1d4'; ctx.font = 'bold 11px Heebo, Arial';
+      ctx.fillText(labels[i] || `#${i + 1}`, x + bw / 2, baseY + 18);
+    });
+
+    if (this.showBars) {
+      const avg = vals.reduce((s, x) => s + x, 0) / vals.length;
+      const ay = baseY - (avg / maxV) * maxH;
+      ctx.save(); ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(padX - 10, ay); ctx.lineTo(w - padX + 10, ay); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#b8b1d4'; ctx.font = 'bold 13px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(`ממוצע = (סכום כל הערכים) ÷ (מספר הערכים: ${vals.length})`, w / 2, h - 14);
+  },
+
+  drawBoard(ctx, w, h) {
+    const { headline = '⚡ תרגיל חכם', expr = '', sub = '' } = this.cfg;
+    this.roundRect(ctx, 28, 34, w - 56, h - 68, 22);
+    const g = ctx.createLinearGradient(28, 34, w - 28, h - 34);
+    g.addColorStop(0, 'rgba(139,92,246,0.22)'); g.addColorStop(1, 'rgba(34,211,238,0.16)');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 17px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(headline, w / 2, 82);
+
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 32px Heebo, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(expr, w / 2, h / 2 + 6);
+
+    if (sub) {
+      ctx.fillStyle = '#22d3ee'; ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
+      ctx.fillText(sub, w / 2, h - 64);
+    }
+  },
+
+  handleClick(x, y) {
+    for (const box of this.hitBoxes) {
+      if (x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) {
+        if (this.mode === 'pick_slices') {
+          this.selectedSlices[box.key] = !this.selectedSlices[box.key];
+          SFX.play('squish');
+          this.draw();
+          const count = Object.values(this.selectedSlices).filter(Boolean).length;
+          if (this.onInteract) this.onInteract({ type: 'slices', count });
+        } else if (this.mode === 'pick_table') {
+          SFX.play('squish');
+          if (this.onInteract) this.onInteract({ type: 'table', side: box.key });
+        }
+        return;
+      }
+    }
+  },
+
+  renderControls() {
+    const c = $('canvas-controls'), ins = $('canvas-instruction');
+    if (!c || !ins || !this.cfg) return;
+    let html = '';
+    const k = this.cfg.kind;
+    if (k === 'share') {
+      if (this.mode === 'pick_slices') {
+        ins.textContent = '👆 לחצי על החתיכות כדי לצבוע בדיוק את המנה של ילד אחד!';
+        html = `<button class="btn btn-ghost btn-sm" onclick="FracCanvas.clearSlices()">🧹 נקי בחירה</button>`;
+      } else {
+        ins.textContent = '✂️ נסי לחתוך את היחידות ולצבוע מנה של ילד אחד!';
+        html = `
+          <button class="btn btn-gold btn-sm" onclick="FracCanvas.toggleSlice()">${this.sliced ? '🔄 חזרה לשלמים' : '✂️ חתכי לחלקים שווים'}</button>
+          <button class="btn btn-cyan btn-sm" onclick="FracCanvas.toggleOneShare()">🎨 הדגישי מנה לילד אחד</button>`;
+      }
+    } else if (k === 'numberline') {
+      ins.textContent = '📏 עקבי אחרי הקפיצות השוות על ישר המספרים!';
+      html = `<button class="btn btn-cyan btn-sm" onclick="FracCanvas.animateJumps()">▶️ הפעילי קפיצות</button>`;
+    } else if (k === 'equiv') {
+      ins.textContent = '🔍 השווי בין פסי השברים כדי לראות שהם שווים!';
+      html = `<button class="btn btn-cyan btn-sm" onclick="FracCanvas.cycleSplit()">🔍 שני חלוקה (הרחבה)</button>`;
+    } else if (k === 'compare') {
+      if (this.mode === 'pick_table') {
+        ins.textContent = '👆 לחצי על השולחן שבו כל ילד יקבל כמות גדולה יותר!';
+        html = `<button class="btn btn-cyan btn-sm" onclick="FracCanvas.toggleBars()">📊 הצג/הסתר פסי שברים</button>`;
+      } else {
+        ins.textContent = '⚖️ השווי בין כמות הפריטים למספר הילדים בכל שולחן!';
+        html = `<button class="btn btn-cyan btn-sm" onclick="FracCanvas.toggleBars()">📊 הצג/הסתר פסי שברים</button>`;
+      }
+    } else if (k === 'average') {
+      ins.textContent = '📊 חברי את כל העמודות וחלקי במספר העמודות!';
+      html = `<button class="btn btn-cyan btn-sm" onclick="FracCanvas.toggleBars()">➖ קו ממוצע</button>`;
+    } else if (k === 'context') {
+      ins.textContent = '🔮 בדקי את השארית — האם ההקשר מאפשר לחלק אותה לשבר?';
+    } else {
+      ins.textContent = '⚡ חשבי בצורה חכמה בעזרת קו השבר כסימן חילוק!';
+    }
+    c.innerHTML = html;
+  },
+
+  toggleSlice() { this.sliced = !this.sliced; if (!this.sliced) this.showOneShare = false; this.renderControls(); this.draw(); },
+  toggleOneShare() { this.sliced = true; this.showOneShare = !this.showOneShare; this.renderControls(); this.draw(); },
+  clearSlices() { this.selectedSlices = {}; this.draw(); },
+  toggleBars() { this.showBars = !this.showBars; this.draw(); },
+  cycleSplit() { this.splitFactor = this.splitFactor >= 4 ? 1 : this.splitFactor + 1; this.draw(); },
+  animateJumps() {
+    const maxJ = this.cfg.jumps || 3;
+    this.jumpStep = 0; this.draw();
+    let cur = 0;
+    const iv = setInterval(() => {
+      cur++; this.jumpStep = cur; this.draw();
+      if (cur >= maxJ) clearInterval(iv);
+    }, 320);
+  }
+};
+
+/* ===== 6. 5 CORE MODULES & QUESTION POOLS (160 STUDY + 50 EXAM) ===== */
+const MODULES = [
+  {
+    id: 'meaning', icon: '🍰', title: 'השבר כמנת חילוק',
+    desc: 'קו השבר כסימן חילוק, חלוקת שלמים שווה בשווה, חיבור חוזר וישר המספרים',
+    memo: '• <b>קו השבר משמש גם כסימן חילוק!</b> התוצאה של <span class="ltr">a : b</span> היא השבר <span class="ltr">a/b</span>.<br>• לדוגמה: 2 עוגות בין 3 קוסמים → <span class="ltr">2 : 3 = 2/3</span> עוגה לכל קוסם.<br>• <b>חשוב!</b> המספר שמחלקים (העוגות/המים/הכסף) תמיד <b>במונה</b> (ראשון משמאל), ומספר הילדים/הקבוצות תמיד <b>במכנה</b>.<br>• בישר המספרים: גודל כל קפיצה = המספר בסוף ÷ מספר הקפיצות.'
+  },
+  {
+    id: 'equiv', icon: '🎯', title: 'אומדן, צמצום והרחבה',
+    desc: 'מתי המנה קטנה מ-1 או מספר שלם, צמצום שברים, השלמת משוואות ואי-שוויונות',
+    memo: '• <span class="ltr">a : b &lt; 1</span> כאשר המונה <b>קטן</b> מהמכנה (<span class="ltr">a &lt; b</span>).<br>• <span class="ltr">a : b &gt; 1</span> כאשר המונה <b>גדול</b> מהמכנה (<span class="ltr">a &gt; b</span>).<br>• המנה היא <b>מספר שלם</b> כשהמחולק מתחלק במחלק ללא שארית (או שווה 0).<br>• <b>הרחבה וצמצום</b>: מותר לכפול או לחלק גם את המחולק וגם את המחלק באותו מספר! לדוגמה: <span class="ltr">3 : 4 = 6 : 8 = 9 : 12</span>.'
+  },
+  {
+    id: 'compare', icon: '⚖️', title: 'השוואת מנות ובעיות מילוליות',
+    desc: 'השוואת תרגילי חילוק (<, >, =), מחיר ליחידה והשוואת שולחנות',
+    memo: '• <b>אותו מחלק</b> (אותו מכנה): ככל שהמחולק גדול יותר — המנה גדולה יותר (<span class="ltr">10 : 4 &gt; 9 : 4</span>).<br>• <b>אותו מחולק</b> (אותו מונה): ככל שמחלקים ליותר ילדים — כל אחד מקבל <b>פחות</b>! (<span class="ltr">4 : 6 &gt; 4 : 7</span>).<br>• <b>השוואה ל-1</b>: מנה שגדולה מ-1 תמיד גדולה ממנה שקטנה מ-1 (<span class="ltr">8 : 3 &gt; 3 : 8</span>).<br>• <b>מחיר ליחידה</b> = מחיר כולל ÷ מספר היחידות.'
+  },
+  {
+    id: 'context', icon: '🔮', title: 'שארית או שבר לפי ההקשר',
+    desc: 'כתיבת מנה כמספר מעורב או כשלם עם שארית, ובחירה נכונה בבעיות מהחיים',
+    memo: '• לתרגיל <span class="ltr">10 : 3</span> יש שתי דרכי כתיבה נכונות: <b>3 (שארית 1)</b> או <b>3 1/3</b>.<br>• כאשר אפשר לחתוך/למזוג (משקה, עוגה, חבל, סכום כסף) → כותבים <b>שבר או מספר מעורב</b>.<br>• כאשר <b>אי אפשר</b> לחתוך (ילדים, כדורי בדולח, מטבעות שלמים) → כותבים <b>מספר שלם עם שארית</b>.<br>• בתרגיל חילוק רגיל בלי סיפור, כותבים את התוצאה כשבר / מספר מעורב!'
+  },
+  {
+    id: 'calc', icon: '⚡', title: 'חישובים חכמים, סדר פעולות וממוצע',
+    desc: 'חילוק מספרים גדולים בעזרת צמצום, סדר פעולות עם שברים, ממוצע וכתב סתרים',
+    memo: '• <b>חילוק חכם בצמצום</b>: הופכים את החילוק לשבר ומצמצמים אפסים או גורמים משותפים! לדוגמה: <span class="ltr">2,500 : 20 = 250/2 = 125</span>.<br>• <b>סדר פעולות</b>: סוגריים קודם, אחר כך כפל וחילוק משמאל לימין, ובסוף חיבור וחיסור.<br>• <b>ממוצע</b> = סכום כל המספרים ÷ מספר המספרים (לעיתים מתקבל שבר או מספר מעורב!).'
+  }
+];
+
+function buildStudyPools() {
+  const pools = { meaning: [], equiv: [], compare: [], context: [], calc: [] };
+  const add = (mod, sub, q) => pools[mod].push({ id: `${mod}_${sub}_${pools[mod].length}`, mod, sub, ...q });
+
+  // ===== 1. MEANING (4 x 8 = 32) =====
+  // 1a. div_to_frac
+  [
+    [2, 3, '2/3', ['3/2', '1/3', '2/5'], 'עוגות שזיפים', 'קוסמים', '🍰', '🧙'],
+    [1, 5, '1/5', ['5', '1/4', '2/5'], 'עוגה', 'קוסמים', '🍰', '🧙'],
+    [3, 5, '3/5', ['5/3', '1 2/3', '3/8'], 'עוגות', 'קוסמים', '🍰', '🧙'],
+    [4, 5, '4/5', ['1 1/4', '4/9', '1/5'], 'מגשי פיצה', 'חברות', '🍕', '👧'],
+    [4, 3, '1 1/3', ['3/4', '1 1/4', '4/7'], 'חבילות פלסטלינה', 'ילדים', '🎨', '👧'],
+    [7, 4, '1 3/4', ['4/7', '1 1/4', '2 1/4'], 'חבילות פלסטלינה', 'ילדים', '🎨', '👧'],
+    [5, 2, '2 1/2', ['2/5', '2 1/5', '1 1/2'], 'חפיסות שוקולד', 'חברות', '🍫', '👧'],
+    [5, 4, '1 1/4', ['4/5', '1 1/5', '1 3/4'], 'חבילות מדבקות', 'ילדים', '⭐', '👧']
+  ].forEach(([a, b, ans, wrongs, lbl, plbl, em, pem]) => add('meaning', 'div_to_frac', {
+    type: 'mc',
+    prompt: `מחלקים ${a} ${lbl} שווה בשווה בין ${b} ${plbl}. מה התוצאה של <span class="ltr">${a} : ${b}</span>?`,
+    options: [ans, ...wrongs], answer: ans,
+    explain: `${a} : ${b} = ${a}/${b}${a > b ? ' = ' + ans : ''}.`,
+    hints: ['קו השבר משמש כסימן חילוק!', `כתבי ${a} במונה ו-${b} במכנה.`, a > b ? `הפכי את ${a}/${b} למספר מעורב.` : `התוצאה היא ${ans}.`],
+    canvas: { kind: 'share', items: a, people: b, label: lbl, personLabel: plbl, emoji: em, personEmoji: pem }, mode: 'view'
+  }));
+
+  // 1b. choose_expr (a:b vs b:a)
+  [
+    [3, 4, 'חבילות פלסטלינה', 'ילדים', '🎨'],
+    [4, 3, 'חבילות פלסטלינה', 'ילדים', '🎨'],
+    [2, 5, 'עוגות שוקולד', 'חברות', '🍰'],
+    [5, 3, 'מגשי סושי', 'רקדניות', '🍣'],
+    [7, 4, 'כוסות שייק', 'ילדים', '🥤'],
+    [2, 7, 'ליטר מים', 'כוסות', '💧'],
+    [3, 8, 'פיצות משפחתיות', 'חברים', '🍕'],
+    [6, 5, 'חבילות טושים', 'ציירים', '🖍️']
+  ].forEach(([items, people, lbl, plbl, em]) => add('meaning', 'choose_expr', {
+    type: 'mc',
+    prompt: `${people} ${plbl} רוצים לחלק ${items} ${lbl} שווה בשווה ביניהם. איזה תרגיל מתאים למציאת המנה של כל אחד?`,
+    options: [`${items} : ${people}`, `${people} : ${items}`, `${items} × ${people}`, `${items} + ${people}`],
+    answer: `${items} : ${people}`,
+    explain: `מחלקים את ${items} ה${lbl} בין ${people} ה${plbl}, לכן התרגיל הוא ${items} : ${people}.`,
+    hints: ['שאלי את עצמך: מה הדבר שמחלקים אותו?', 'הכמות שמחלקים תמיד מופיעה ראשונה משמאל!', `מחלקים ${items} בין ${people} → ${items} : ${people}.`],
+    canvas: { kind: 'share', items, people, label: lbl, personLabel: plbl, emoji: em }, mode: 'view'
+  }));
+
+  // 1c. interactive_share (canvas_check!)
+  [
+    [2, 3, 'עוגות', 'קוסמים', '🍰'],
+    [2, 5, 'עוגות', 'קוסמים', '🍰'],
+    [3, 4, 'חבילות פלסטלינה', 'ילדים', '🎨'],
+    [3, 5, 'מגשי עוגה', 'חברות', '🍰'],
+    [1, 4, 'פיצה', 'חברות', '🍕'],
+    [4, 5, 'חפיסות שוקולד', 'ילדים', '🍫'],
+    [3, 6, 'עוגות', 'ילדים', '🍰'],
+    [4, 3, 'חבילות פלסטלינה', 'ילדים', '🎨']
+  ].forEach(([items, people, lbl, plbl, em]) => add('meaning', 'interactive_share', {
+    type: 'canvas_check',
+    prompt: `מחלקים ${items} ${lbl} שווה בשווה בין ${people} ${plbl}. לחצי על החתיכות בקנבס כדי לצבוע בדיוק את המנה של ילד אחד (${items} חתיכות של <span class="ltr">1/${people}</span>)!`,
+    target: { kind: 'slices', exact: items },
+    answer: `${items}/${people}`,
+    explain: `כל יחידה חולקה ל-${people} חלקים, וכל ילד מקבל ${items} חלקים — כלומר ${items}/${people}!`,
+    hints: [`כל יחידה מחולקת ל-${people} חלקים שווים.`, `ילד אחד מקבל חלק אחד מכל יחידה.`, `צבעי בדיוק ${items} חתיכות בקנבס!`],
+    canvas: { kind: 'share', items, people, label: lbl, personLabel: plbl, emoji: em, startSliced: true }, mode: 'pick_slices'
+  }));
+
+  // 1d. repeated_add_line
+  [
+    { p: 'על ישר המספרים יש 3 קפיצות שוות מ-0 עד 1. מהו גודל כל קפיצה?', ans: '1/3', w: ['1/2', '3', '2/3'], end: 1, j: 3, exp: '1 : 3 = 1/3.' },
+    { p: 'על ישר המספרים יש 3 קפיצות שוות מ-0 עד 2. מהו גודל כל קפיצה?', ans: '2/3', w: ['1/3', '1 1/2', '3/2'], end: 2, j: 3, exp: '2 : 3 = 2/3.' },
+    { p: 'על ישר המספרים יש 3 קפיצות שוות מ-0 עד 4. מהו גודל כל קפיצה?', ans: '1 1/3', w: ['3/4', '1 1/4', '4/5'], end: 4, j: 3, exp: '4 : 3 = 4/3 = 1 1/3.' },
+    { p: 'על ישר המספרים יש 4 קפיצות שוות מ-0 עד 3. מהו גודל כל קפיצה?', ans: '3/4', w: ['4/3', '1/4', '1 1/3'], end: 3, j: 4, exp: '3 : 4 = 3/4.' },
+    { p: 'על ישר המספרים יש 5 קפיצות שוות מ-0 עד 4. מהו גודל כל קפיצה?', ans: '4/5', w: ['1 1/4', '1/5', '4/9'], end: 4, j: 5, exp: '4 : 5 = 4/5.' },
+    { p: 'השלימי את אותו המספר על כל הקווים: <span class="ltr">___ + ___ + ___ + ___ = 3</span>', ans: '3/4', w: ['4/3', '1/3', '3/5'], end: 3, j: 4, exp: '4 מחוברים שווים שסכומם 3 → כל אחד הוא 3 : 4 = 3/4.' },
+    { p: 'השלימי את אותו המספר: <span class="ltr">___ + ___ + ___ = 4</span>', ans: '1 1/3', w: ['3/4', '1 1/4', '4/5'], end: 4, j: 3, exp: '3 מחוברים שווים שסכומם 4 → 4 : 3 = 1 1/3.' },
+    { p: 'פתרי את המשוואה: <span class="ltr">5 × ___ = 3</span>', ans: '3/5', w: ['5/3', '1 2/3', '2/5'], end: 3, j: 5, exp: 'כדי למצוא גורם חסר מחלקים: 3 : 5 = 3/5.' }
+  ].forEach(it => add('meaning', 'repeated_add_line', {
+    type: 'mc', prompt: it.p, options: [it.ans, ...it.w], answer: it.ans, explain: it.exp,
+    hints: ['חלקי את המספר הסופי במספר הקפיצות / המחוברים.', `התרגיל המתאים הוא ${it.end} : ${it.j}.`, it.exp],
+    canvas: { kind: 'numberline', endVal: it.end, jumps: it.j }, mode: 'view'
+  }));
+
+  // ===== 2. EQUIV (4 x 8 = 32) =====
+  // 2a. estimate_range
+  [
+    ['5 : 8', 'בין 0 ל-1 (קטנה מ-1)', '5 קטן מ-8, לכן המנה קטנה מ-1.'],
+    ['30 : 6', 'מספר שלם', '30 מתחלק ב-6 בדיוק: 30 : 6 = 5.'],
+    ['20 : 12', 'בין 1 ל-2', '12 נכנס ב-20 פעם אחת עם שארית (1 2/3).'],
+    ['20 : 7', 'בין 2 ל-3', '7×2=14 ו-7×3=21, לכן 20 : 7 = 2 6/7 (בין 2 ל-3).'],
+    ['7 : 20', 'בין 0 ל-1 (קטנה מ-1)', '7 קטן מ-20, לכן המנה קטנה מ-1.'],
+    ['100 : 80', 'בין 1 ל-2', '100 גדול מ-80 אבל קטן מ-160 (1 1/4).'],
+    ['11 : 4', 'בין 2 ל-3', '11 : 4 = 2 3/4 — בין 2 ל-3.'],
+    ['0 : 13', 'מספר שלם', '0 לחלק לכל מספר (שונה מ-0) שווה 0 — מספר שלם!']
+  ].forEach(([ex, ans, exp]) => add('equiv', 'estimate_range', {
+    type: 'mc',
+    prompt: `ללא חישוב מדויק — לאן שייכת התוצאה של <span class="ltr">${ex}</span>?`,
+    options: ['בין 0 ל-1 (קטנה מ-1)', 'בין 1 ל-2', 'בין 2 ל-3', 'מספר שלם'],
+    answer: ans, explain: exp,
+    hints: ['בדקי אם המחולק קטן מהמחלק (אז קטן מ-1).', 'בדקי כמה פעמים שלמות המחלק נכנס במחולק.', exp],
+    canvas: { kind: 'board', headline: '🎯 אומדן מנת חילוק', expr: ex + ' = ?', sub: 'האם המנה < 1, בין 1 ל-2, בין 2 ל-3 או שלם?' }, mode: 'view'
+  }));
+
+  // 2b. simplify_quotient
+  [
+    [6, 9, '2/3', ['3/2', '1/3', '3/4'], 2, 3, 3],
+    [4, 10, '2/5', ['1/5', '2/3', '4/5'], 2, 5, 2],
+    [10, 8, '1 1/4', ['1 1/2', '4/5', '1 2/5'], 5, 4, 2],
+    [3, 21, '1/7', ['1/6', '3/7', '7'], 1, 7, 3],
+    [10, 4, '2 1/2', ['2 1/4', '1 1/2', '2/5'], 5, 2, 2],
+    [8, 12, '2/3', ['3/4', '1/3', '4/5'], 2, 3, 4],
+    [16, 20, '4/5', ['3/5', '4/6', '5/4'], 4, 5, 4],
+    [6, 21, '2/7', ['3/7', '1/7', '2/5'], 2, 7, 3]
+  ].forEach(([a, b, ans, w, sn, sd, m]) => add('equiv', 'simplify_quotient', {
+    type: 'mc',
+    prompt: `פתרי וצמצמי עד הסוף: <span class="ltr">${a} : ${b} = ?</span>`,
+    options: [ans, ...w], answer: ans,
+    explain: `${a} : ${b} = ${a}/${b}. מצמצמים ב-${m} ומקבלים ${ans}.`,
+    hints: [`כתבי כשבר ${a}/${b}.`, `חפשי מספר שמחלק גם את ${a} וגם את ${b} (נסו ${m}).`, `התשובה המצומצמת היא ${ans}.`],
+    canvas: { kind: 'equiv', n1: Math.min(sn, sd), d1: sd, mult: m, title: `צמצום המנה ${a} : ${b}` }, mode: 'view'
+  }));
+
+  // 2c. complete_eq (numeric missing value)
+  [
+    { p: 'השלימי את המספר החסר: <span class="ltr">3/4 = 6 : ___</span>', ans: 8, n1: 3, d1: 4, m: 2, exp: 'הרחבנו ב-2: 3×2=6 ולכן 4×2=8.' },
+    { p: 'השלימי את המספר החסר: <span class="ltr">4/5 = 8 : ___</span>', ans: 10, n1: 4, d1: 5, m: 2, exp: 'הרחבנו ב-2: 4×2=8 ולכן 5×2=10.' },
+    { p: 'השלימי את המספר החסר: <span class="ltr">2/7 = 8 : ___</span>', ans: 28, n1: 2, d1: 7, m: 4, exp: 'הרחבנו ב-4: 2×4=8 ולכן 7×4=28.' },
+    { p: 'השלימי את המספר החסר: <span class="ltr">18/24 = ___ : 4</span>', ans: 3, n1: 3, d1: 4, m: 6, exp: 'צמצמנו ב-6: 24:6=4 ולכן 18:6=3.' },
+    { p: 'השלימי את המספר החסר: <span class="ltr">3 : 7 = ___ : 35</span>', ans: 15, n1: 3, d1: 7, m: 5, exp: 'הרחבנו ב-5: 7×5=35 ולכן 3×5=15.' },
+    { p: 'השלימי את המספר החסר: <span class="ltr">4 : 6 = 2 : ___</span>', ans: 3, n1: 2, d1: 3, m: 2, exp: 'צמצמנו ב-2: 4:2=2 ולכן 6:2=3.' },
+    { p: 'השלימי את המספר החסר: <span class="ltr">60 : 25 = ___ : 5</span>', ans: 12, n1: 12, d1: 5, m: 5, exp: 'צמצמנו ב-5: 25:5=5 ולכן 60:5=12.' },
+    { p: 'השלימי את המספר החסר: <span class="ltr">6 : 9 = 4 : ___</span>', ans: 6, n1: 2, d1: 3, m: 3, exp: '6/9 = 2/3 = 4/6, לכן המספר החסר הוא 6.' }
+  ].forEach(it => add('equiv', 'complete_eq', {
+    type: 'num', prompt: it.p, answer: it.ans, explain: it.exp,
+    hints: ['כתבי כל תרגיל חילוק כשבר!', 'בדקי פי כמה הרחיבו או צמצמו את השבר.', it.exp],
+    canvas: { kind: 'equiv', n1: Math.min(it.n1, it.d1), d1: it.d1, mult: it.m, title: 'השלמת משוואת חילוק ושברים' }, mode: 'view'
+  }));
+
+  // 2d. inequality_bounds (page 11!)
+  [
+    { p: 'איזה מספר שלם מתאים כדי שיתקיים: <span class="ltr">1 &lt; ___ : 8 &lt; 2</span> ?', ans: '11', w: ['7', '8', '16'], exp: 'כדי ש-___ : 8 יהיה בין 1 ל-2, המחולק חייב להיות בין 9 ל-15. רק 11 מתאים!' },
+    { p: 'איזה מספר שלם מתאים כדי שיתקיים: <span class="ltr">1 &lt; 9 : ___ &lt; 2</span> ?', ans: '6', w: ['4', '9', '10'], exp: '9 : 6 = 1 1/2 (בין 1 ל-2). 9:4=2 1/4, 9:9=1, 9:10<1.' },
+    { p: 'איזה מספר שלם מתאים כדי שיתקיים: <span class="ltr">1/2 &lt; 4 : ___ &lt; 1</span> ?', ans: '5', w: ['4', '8', '9'], exp: '4 : 5 = 4/5, שהוא גדול מחצי (4/8) וקטן מ-1!' },
+    { p: 'כמה מספרים שלמים מתאימים ל-<span class="ltr">1 &lt; ___ : 8 &lt; 2</span> ?', ans: '7', w: ['6', '8', '5'], exp: 'המספרים הם 9, 10, 11, 12, 13, 14, 15 — בסך הכול 7 אפשרויות!' },
+    { p: 'איזה מספר שלם מתאים ל-<span class="ltr">2 &lt; ___ : 5 &lt; 3</span> ?', ans: '13', w: ['10', '15', '9'], exp: '5×2=10 ו-5×3=15, לכן בין 11 ל-14. 13 : 5 = 2 3/5.' },
+    { p: 'איזה מספר שלם מתאים ל-<span class="ltr">1/2 &lt; 6 : ___ &lt; 1</span> ?', ans: '10', w: ['6', '12', '15'], exp: '6 : 10 = 3/5, גדול מחצי (6/12) וקטן מ-1.' },
+    { p: 'איזה מספר שלם נותן תוצאה קטנה מ-1 בתרגיל <span class="ltr">6 : ___</span> ?', ans: '7', w: ['6', '5', '3'], exp: 'כשהמחלק גדול מהמחולק (7 > 6), המנה קטנה מ-1!' },
+    { p: 'איזה מספר שלם נותן תוצאה שלמה בתרגיל <span class="ltr">___ : 6</span> ?', ans: '18', w: ['15', '10', '8'], exp: '18 מתחלק ב-6 ללא שארית (18 : 6 = 3).' }
+  ].forEach(it => add('equiv', 'inequality_bounds', {
+    type: 'mc', prompt: it.p, options: [it.ans, ...it.w], answer: it.ans, explain: it.exp,
+    hints: ['הציבי כל אפשרות במקום הקו ובדקי!', 'זכרי: 1 שווה למספר חלקי עצמו, ו-2 שווה לפי 2 מהמכנה.', it.exp],
+    canvas: { kind: 'board', headline: '🧩 חידת אי-שוויון', expr: 'הציבי ובדקי!', sub: 'מתי השבר נמצא בדיוק בטווח המבוקש?' }, mode: 'view'
+  }));
+
+  // ===== 3. COMPARE (4 x 8 = 32) =====
+  // 3a. compare_signs (<, >, =)
+  [
+    [4, 6, 4, 7, '>', 'אותו מחולק (4): כשמחלקים ל-6 מקבלים יותר מאשר ל-7!'],
+    [10, 4, 9, 4, '>', 'אותו מחלק (4): 10 גדול מ-9, לכן 10/4 > 9/4.'],
+    [3, 8, 8, 3, '<', '3/8 קטן מ-1 ואילו 8/3 גדול מ-2!'],
+    [7, 5, 14, 10, '=', 'הרחבנו ב-2: 7/5 = 14/10.'],
+    [13, 6, 11, 5, '<', '13:6 = 2 1/6 ואילו 11:5 = 2 1/5. חמישית גדולה משישית!'],
+    [9, 5, 7, 3, '<', '9:5 = 1 4/5 (קטן מ-2) ואילו 7:3 = 2 1/3 (גדול מ-2).'],
+    [3, 5, 9, 15, '=', 'הרחבנו ב-3: 3/5 = 9/15.'],
+    [3, 4, 9, 10, '<', '3/4 חסר לו רבע ל-1, ול-9/10 חסרה רק עשירית ל-1 — לכן 9/10 גדול יותר!']
+  ].forEach(([a1, b1, a2, b2, ans, exp]) => add('compare', 'compare_signs', {
+    type: 'mc',
+    prompt: `בחרי את הסימן המתאים (<span class="ltr">&gt;</span> , <span class="ltr">&lt;</span> או <span class="ltr">=</span>): &nbsp; <span class="ltr" style="font-size:1.15em; color:var(--gold);">${a1} : ${b1} &nbsp; ___ &nbsp; ${a2} : ${b2}</span>`,
+    options: ['>', '<', '='], answer: ans, explain: exp,
+    hints: ['הפכי כל תרגיל לשבר או מספר מעורב.', 'השווי ל-1, ל-2, או בדקי אם מדובר בהרחבה/צמצום.', exp],
+    canvas: { kind: 'compare', a1, b1, a2, b2, emoji: '🍰', label1: `צד שמאל (${a1} : ${b1})`, label2: `צד ימין (${a2} : ${b2})` }, mode: 'view'
+  }));
+
+  // 3b. unit_rate_gt1 (page 16 word problems!)
+  [
+    { p: 'זיו קנה 8 מעטפות זהות ושילם 10 שקלים. מה מחירה של מעטפה אחת?', ans: '1 1/4', w: ['4/5', '1 1/2', '8/10'], a: 10, b: 8, em: '✉️', exp: '10 : 8 = 10/8 = 1 2/8 = 1 1/4 שקלים (גדול מ-1 ₪).' },
+    { p: 'נועה שוחה 10 בריכות ב-4 דקות בקצב קבוע. בכמה זמן היא שוחה בריכה אחת?', ans: '2/5', w: ['2 1/2', '1/4', '4/14'], a: 4, b: 10, em: '🏊', exp: '4 : 10 = 4/10 = 2/5 דקה (פחות מדקה).' },
+    { p: 'שרון קנתה 10 מסטיקים זהים ושילמה 8 שקלים. מה מחירו של מסטיק אחד?', ans: '4/5', w: ['1 1/4', '2/5', '1/8'], a: 8, b: 10, em: '🍬', exp: '8 : 10 = 8/10 = 4/5 שקל (פחות משקל).' },
+    { p: 'לירון הכין חביתה מ-4 ביצים וחתך אותה ל-3 חתיכות שוות. כמה ביצים יש בכל חתיכה?', ans: '1 1/3', w: ['3/4', '1 1/4', '1/3'], a: 4, b: 3, em: '🍳', exp: '4 : 3 = 4/3 = 1 1/3 ביצים.' },
+    { p: 'מקנקן שבו 3 ליטר מים מילאו 12 כוסות זהות. כמה ליטרים של מים יש בכל כוס?', ans: '1/4', w: ['4', '1/3', '3/10'], a: 3, b: 12, em: '💧', exp: '3 : 12 = 3/12 = 1/4 ליטר.' },
+    { p: 'בר קנה 2 עפרונות ב-4 שקלים ו-4 מחברות ב-2 שקלים. מה עולה יותר — עיפרון או מחברת?', ans: 'עיפרון (2 ₪ לעומת 1/2 ₪)', w: ['מחברת (2 ₪ לעומת 1/2 ₪)', 'שניהם עולים אותו הדבר', 'אי אפשר לדעת'], a: 4, b: 2, em: '✏️', exp: 'עיפרון: 4 : 2 = 2 ₪. מחברת: 2 : 4 = 1/2 ₪. העיפרון יקר ב-1 1/2 ₪!' },
+    { p: 'בקנקן יש 2 ליטר מיץ. רוצים לחלק את כל המיץ שווה בשווה בין 7 כוסות. כמה בכל כוס?', ans: '2/7', w: ['3 1/2', '7/2', '1/7'], a: 2, b: 7, em: '🧃', exp: '2 : 7 = 2/7 ליטר בכל כוס.' },
+    { p: '4 ילדים רוצים לחלק 5 חבילות פלסטלינה שווה בשווה. כמה חבילות יקבל כל ילד?', ans: '1 1/4', w: ['4/5', '1 1/5', '1 3/4'], a: 5, b: 4, em: '🎨', exp: '5 : 4 = 5/4 = 1 1/4 חבילות (יותר מחבילה אחת).' }
+  ].forEach(it => add('compare', 'unit_rate_gt1', {
+    type: 'mc', prompt: it.p, options: [it.ans, ...it.w], answer: it.ans, explain: it.exp,
+    hints: ['זכרי: הכמות הכוללת (כסף / זמן / ליטרים) במונה, ומספר היחידות במכנה!', `התרגיל הוא ${it.a} : ${it.b}.`, it.exp],
+    canvas: { kind: 'share', items: Math.min(it.a, 8), people: Math.min(it.b, 10), label: 'יחידות', personLabel: 'חלקים', emoji: it.em }, mode: 'view'
+  }));
+
+  // 3c. table_choice (pages 14, 18, 19, 21!)
+  [
+    { p: 'בשולחן הירוק 8 בקבוקי שוקו ל-10 ילדים, ובשולחן הכחול 4 בקבוקי שוקו ל-5 ילדים. איפה כל ילד יקבל יותר?', ans: 'אותה כמות בדיוק!', w: ['בשולחן הירוק', 'בשולחן הכחול'], a1: 8, b1: 10, a2: 4, b2: 5, em: '🍫', exp: '8/10 = 4/5! בשני השולחנות כל ילד מקבל 4/5 בקבוק.' },
+    { p: 'בשולחן הירוק 3 עוגות ל-6 ילדים, ובשולחן הכחול עוגה אחת ל-2 ילדים. איפה כל ילד יקבל יותר?', ans: 'אותה כמות בדיוק!', w: ['בשולחן הירוק', 'בשולחן הכחול'], a1: 3, b1: 6, a2: 1, b2: 2, em: '🍰', exp: '3/6 = 1/2! בשני השולחנות כל ילד מקבל חצי עוגה.' },
+    { p: 'בשולחן הירוק 2 עוגות ל-5 ילדים, ובשולחן הכחול עוגה אחת ל-3 ילדים. איפה כל ילד יקבל יותר?', ans: 'בשולחן הירוק', w: ['בשולחן הכחול', 'אותה כמות בדיוק!'], a1: 2, b1: 5, a2: 1, b2: 3, em: '🍰', exp: '2/5 = 6/15 לעומת 1/3 = 5/15 → בשולחן הירוק מקבלים יותר!' },
+    { p: 'בשולחן הירוק 4 עוגות ל-4 ילדים, ובשולחן הכחול 5 עוגות ל-5 ילדים. איפה כל ילד יקבל יותר?', ans: 'אותה כמות בדיוק!', w: ['בשולחן הירוק', 'בשולחן הכחול'], a1: 4, b1: 4, a2: 5, b2: 5, em: '🍰', exp: '4 : 4 = 1 ו-5 : 5 = 1 — בכל שולחן עוגה שלמה לכל ילד!' },
+    { p: 'על שולחן א׳ יש 3 קנקני מיץ (1 ליטר כל אחד) ל-8 ילדים. האם כל ילד יקבל יותר מ-1/4 ליטר?', ans: 'כן — 3/8 גדול מ-1/4', w: ['לא — 3/8 קטן מ-1/4', 'בדיוק 1/4 ליטר'], a1: 3, b1: 8, a2: 1, b2: 4, em: '🍊', exp: '1/4 = 2/8, ו-3/8 > 2/8!' },
+    { p: 'על שולחן ב׳ יש 2 קנקני מיץ ל-9 ילדים. האם כל ילד יקבל יותר מ-1/4 ליטר?', ans: 'לא — 2/9 קטן מ-1/4', w: ['כן — 2/9 גדול מ-1/4', 'בדיוק 1/4 ליטר'], a1: 2, b1: 9, a2: 1, b2: 4, em: '🍊', exp: '1/4 = 2/8, ו-2/9 < 2/8 (מחלקים ליותר ילדים!).' },
+    { p: 'על שולחן ג׳ יש 2 קנקני מיץ ל-7 ילדים. האם כל ילד יקבל יותר מ-1/4 ליטר?', ans: 'כן — 2/7 גדול מ-1/4', w: ['לא — 2/7 קטן מ-1/4', 'בדיוק 1/4 ליטר'], a1: 2, b1: 7, a2: 1, b2: 4, em: '🍊', exp: '1/4 = 2/8, ו-2/7 > 2/8 (אותו מונה, מכנה קטן יותר!).' },
+    { p: 'אמיר נכנס למתנ״ס: בשולחן הירוק 2 עוגות ו-2 ילדים, ובכחול עוגה אחת וילד אחד. אם אמיר יצטרף, איפה יקבל יותר?', ans: 'בשולחן הירוק (2/3 עוגה)', w: ['בשולחן הכחול (1/2 עוגה)', 'אותה כמות בדיוק!'], a1: 2, b1: 3, a2: 1, b2: 2, em: '🎂', exp: 'עם אמיר: בירוק יהיו 3 ילדים על 2 עוגות (2/3), ובכחול 2 ילדים על עוגה (1/2). 2/3 > 1/2!' }
+  ].forEach(it => add('compare', 'table_choice', {
+    type: 'mc', prompt: it.p, options: [it.ans, ...it.w], answer: it.ans, explain: it.exp,
+    hints: ['כתבי את מנת החילוק של כל שולחן כשבר.', 'נסי לצמצם או להרחיב למכנה/מונה משותף.', it.exp],
+    canvas: { kind: 'compare', a1: it.a1, b1: it.b1, a2: it.a2, b2: it.b2, emoji: it.em }, mode: 'view'
+  }));
+
+  // 3d. interactive_compare (canvas_check: click the table with MORE!)
+  [
+    [3, 4, 3, 5, 'left', '🍰', '3/4 > 3/5 (אותו מונה, פחות ילדים!)'],
+    [2, 5, 3, 5, 'right', '🍕', '3/5 > 2/5 (אותו מכנה, יותר פיצות!)'],
+    [4, 3, 3, 4, 'left', '🍫', '4/3 > 1 ואילו 3/4 < 1!'],
+    [2, 6, 2, 4, 'right', '🧁', '2/4 = 1/2 > 2/6 = 1/3!'],
+    [5, 6, 4, 6, 'left', '🍩', '5/6 > 4/6!'],
+    [3, 8, 3, 5, 'right', '🥤', '3/5 > 3/8 (פחות ילדים בשולחן הכחול!)'],
+    [5, 4, 4, 5, 'left', '🍰', '5/4 > 1 ואילו 4/5 < 1!'],
+    [2, 7, 3, 7, 'right', '🍊', '3/7 > 2/7!']
+  ].forEach(([a1, b1, a2, b2, win, em, exp]) => add('compare', 'interactive_compare', {
+    type: 'canvas_check',
+    prompt: `לחצי ישירות על השולחן בקנבס שבו כל ילד יקבל <b>כמות גדולה יותר</b>!`,
+    target: { kind: 'table', side: win },
+    answer: win === 'left' ? 'השולחן הירוק' : 'השולחן הכחול',
+    explain: exp,
+    hints: ['השווי בין השברים של שני השולחנות.', 'אפשר ללחוץ על "📊 פסי שברים" לעזרה!', exp],
+    canvas: { kind: 'compare', a1, b1, a2, b2, emoji: em }, mode: 'pick_table'
+  }));
+
+  // ===== 4. CONTEXT (4 x 8 = 32) =====
+  // 4a. remainder_vs_frac
+  [
+    ['10 ליטר של משקה קסמים בין 3 שוליות קוסמים', 'שבר / מספר מעורב (3 1/3)', 10, 3, '🧪', true, 'משקה אפשר למזוג ולחלק לשברים — כל אחד יקבל 3 1/3 ליטר!'],
+    ['10 כדורי בדולח בין 3 שוליות קוסמים', 'מספר שלם עם שארית (3, שארית 1)', 10, 3, '🔮', false, 'אי אפשר לשבור כדור בדולח! כל אחד יקבל 3 ויישאר 1 במחסן.'],
+    ['410 ילדים ב-4 קבוצות שוות בתנועת הנוער', 'מספר שלם עם שארית (102, שארית 2)', 14, 4, '🧒', false, 'אי אפשר לחתוך ילדים! בכל קבוצה 102 ילדים ויישארו 2.'],
+    ['חבל שאורכו 12 מטרים ל-5 חלקים שווים', 'שבר / מספר מעורב (2 2/5)', 12, 5, '🪢', true, 'חבל אפשר לחתוך בדיוק! אורך כל חלק 2 2/5 מטר.'],
+    ['13 מטבעות של 5 שקלים (בלי לפרוט) בין 4 ילדים', 'מספר שלם עם שארית (3 מטבעות, שארית 1)', 13, 4, '🪙', false, 'אי אפשר לחתוך מטבע פיזי לשברים — כל ילד יקבל 3 מטבעות ויישאר מטבע אחד.'],
+    ['סכום של 65 שקלים (אפשר לפרוט) בין 4 ילדים', 'שבר / מספר מעורב (16 1/4 ₪)', 13, 4, '💵', true, 'סכום כסף אפשר לפרוט ולחלק שווה בשווה: 65 : 4 = 16 1/4 ₪ (16.25 ₪).'],
+    ['7 עוגות שוקולד בין 4 שולחנות', 'שבר / מספר מעורב (1 3/4)', 7, 4, '🍰', true, 'עוגה אפשר לפרוס — כל שולחן יקבל 1 3/4 עוגה.'],
+    ['19 סקווישיז בין 4 חברות', 'מספר שלם עם שארית (4, שארית 3)', 19, 4, '🧸', false, 'אי אפשר לגזור סקווישי! כל חברה תקבל 4 ויישארו 3.']
+  ].forEach(([story, ans, tot, grp, em, split, exp]) => add('context', 'remainder_vs_frac', {
+    type: 'mc',
+    prompt: `מחלקים ${story}. איזו דרך מתאימה להצגת התשובה?`,
+    options: [ans, split ? 'מספר שלם עם שארית' : 'שבר / מספר מעורב'],
+    answer: ans, explain: exp,
+    hints: ['חשבי: האם במציאות אפשר לחתוך את הפריט הזה לחלקים?', 'נוזלים, עוגות וחבלים — כן; ילדים, כדורים ומטבעות שלמים — לא!', exp],
+    canvas: { kind: 'context', total: tot, groups: grp, emoji: em, splittable: split, label: 'פריטים' }, mode: 'view'
+  }));
+
+  // 4b. dual_form_rem (numeric remainder or whole)
+  [
+    ['בתרגיל <span class="ltr">43 : 4</span>, מהי השארית?', 3, 43, 4, '4 × 10 = 40, לכן 43 : 4 = 10 (שארית 3).'],
+    ['בתרגיל <span class="ltr">53 : 10</span>, מהי השארית?', 3, 53, 10, '10 × 5 = 50, לכן 53 : 10 = 5 (שארית 3).'],
+    ['בתרגיל <span class="ltr">26 : 6</span>, מהי השארית?', 2, 26, 6, '6 × 4 = 24, לכן 26 : 6 = 4 (שארית 2).'],
+    ['בתרגיל <span class="ltr">68 : 8</span>, מהי השארית?', 4, 68, 8, '8 × 8 = 64, לכן 68 : 8 = 8 (שארית 4).'],
+    ['בתרגיל <span class="ltr">100 : 30</span>, מהי השארית?', 10, 100, 30, '30 × 3 = 90, לכן 100 : 30 = 3 (שארית 10).'],
+    ['בתרגיל <span class="ltr">7 : 10</span>, מהי השארית?', 7, 7, 10, '10 נכנס ב-7 אפס פעמים, והשארית היא 7!'],
+    ['בתרגיל <span class="ltr">29 : 5</span>, מהי השארית?', 4, 29, 5, '5 × 5 = 25, לכן 29 : 5 = 5 (שארית 4).'],
+    ['בתרגיל <span class="ltr">35 : 4</span>, מהו המספר השלם במנה?', 8, 35, 4, '4 × 8 = 32, לכן 35 : 4 = 8 (שארית 3).']
+  ].forEach(([p, ans, tot, grp, exp]) => add('context', 'dual_form_rem', {
+    type: 'num', prompt: p, answer: ans, explain: exp,
+    hints: ['מצאי את הכפולה הקרובה ביותר של המחלק שקטנה מהמחולק.', 'השארית היא ההפרש שנותר.', exp],
+    canvas: { kind: 'board', headline: '🔮 חילוק עם שארית', expr: `${tot} : ${grp} = ?`, sub: 'כמה שלמים וכמה שארית?' }, mode: 'view'
+  }));
+
+  // 4c. dual_form_mixed (page 24!)
+  [
+    ['53 : 10', '5 3/10', ['5 1/3', '5 3/5', '3 5/10'], '53 : 10 = 53/10 = 5 3/10.'],
+    ['26 : 6', '4 1/3', ['4 2/3', '4 1/6', '4 1/2'], '26 : 6 = 4 2/6 = 4 1/3 (אחרי צמצום!).'],
+    ['68 : 8', '8 1/2', ['8 1/4', '8 3/4', '8 4/6'], '68 : 8 = 8 4/8 = 8 1/2!'],
+    ['100 : 30', '3 1/3', ['3 1/10', '3 1/30', '3 2/3'], '100 : 30 = 3 10/30 = 3 1/3!'],
+    ['43 : 4', '10 3/4', ['10 1/4', '10 3/10', '11 1/4'], '43 : 4 = 10 3/4.'],
+    ['7 : 10', '7/10', ['1 3/7', '10/7', '7/1'], '7 קטן מ-10, לכן התוצאה היא פשוט השבר 7/10!'],
+    ['19 : 4', '4 3/4', ['4 1/4', '4 1/2', '3 3/4'], '19 : 4 = 4 3/4.'],
+    ['30 : 8', '3 3/4', ['3 1/4', '3 1/2', '3 5/8'], '30 : 8 = 3 6/8 = 3 3/4.']
+  ].forEach(([ex, ans, w, exp]) => add('context', 'dual_form_mixed', {
+    type: 'mc',
+    prompt: `כתבי את התוצאה של <span class="ltr">${ex}</span> כשבר או כמספר מעורב מצומצם:`,
+    options: [ans, ...w], answer: ans, explain: exp,
+    hints: ['מצאי קודם את השלם והשארית.', 'השארית הופכת למונה והמחלק למכנה — ואל תשכחי לצמצם!', exp],
+    canvas: { kind: 'board', headline: '✨ מספר מעורב מצומצם', expr: ex + ' = ?', sub: 'הפכי את השארית לשבר וצמצמי!' }, mode: 'view'
+  }));
+
+  // 4d. context_solve
+  [
+    { p: 'שרון חותכת חבל באורך 12 מטר ל-5 חלקים שווים. מה אורך כל חלק?', ans: '2 2/5 מטר', w: ['2 מטר (שארית 2)', '2 1/5 מטר', '5/12 מטר'], exp: 'חבל ניתן לחתוך בדיוק: 12 : 5 = 2 2/5 מטר.' },
+    { p: 'במסיבה 410 ילדים ורוצים לחלק ל-4 קבוצות שוות. מה יקרה?', ans: '102 ילדים בקבוצה, ויישארו 2 ללא קבוצה', w: ['102 1/2 ילדים בכל קבוצה', '103 ילדים בכל קבוצה', '100 ילדים ויישארו 10'], exp: '410 : 4 = 102 (שארית 2). אי אפשר לחתוך ילדים!' },
+    { p: '3 חברות קנו סרט באורך 10 מטר וחילקו שווה בשווה. כמה מטר קיבלה כל חברה?', ans: '3 1/3 מטר', w: ['3 מטר (שארית 1)', '3 1/2 מטר', '3/10 מטר'], exp: '10 : 3 = 3 1/3 מטר לכל חברה.' },
+    { p: 'יש 25 כרטיסי קולנוע ל-4 משפחות (כל משפחה מקבלת מספר שווה של כרטיסים שלמים). כמה כרטיסים לכל משפחה?', ans: '6 כרטיסים (שארית 1)', w: ['6 1/4 כרטיסים', '6 1/2 כרטיסים', '5 כרטיסים (שארית 5)'], exp: 'אי אפשר לגזור כרטיס קולנוע! 25 : 4 = 6 (שארית 1).' },
+    { p: 'בקופה 13 מטבעות של 5 שקלים (סה״כ 65 ₪). כמה כסף יקבל כל ילד אם מחלקים את הסכום בין 4 ילדים?', ans: '16 1/4 שקלים', w: ['3 מטבעות בלבד', '16 שקלים בדיוק', '15 3/4 שקלים'], exp: '65 : 4 = 16 1/4 ₪ (כלומר 16 שקלים ו-25 אגורות).' },
+    { p: 'בתרגיל חילוק רגיל (ללא סיפור) <span class="ltr">17 : 5 = ?</span> איך נכון לכתוב את התוצאה?', ans: '3 2/5', w: ['רק 3', '2 3/5', '5/17'], exp: 'כשאין הקשר שמגביל לשלמים, תמיד כותבים את התוצאה כשבר / מספר מעורב: 3 2/5.' },
+    { p: '8 ליטר לימונדה נמזגים שווה בשווה ל-6 קנקנים. כמה ליטר בכל קנקן?', ans: '1 1/3 ליטר', w: ['1 ליטר (שארית 2)', '1 1/2 ליטר', '3/4 ליטר'], exp: '8 : 6 = 1 2/6 = 1 1/3 ליטר.' },
+    { p: '14 חברות נוסעות לטיול במוניות של 4 נוסעות. כמה מוניות מלאות וכמה חברות נשארות למונית האחרונה?', ans: '3 מוניות מלאות ונשארות 2 חברות', w: ['3 1/2 מוניות', '4 מוניות מלאות', '3 מוניות ושארית 1'], exp: '14 : 4 = 3 (שארית 2), לכן צריך 3 מוניות מלאות + מונית נוספת ל-2 חברות.' }
+  ].forEach(it => add('context', 'context_solve', {
+    type: 'mc', prompt: it.p, options: [it.ans, ...it.w], answer: it.ans, explain: it.exp,
+    hints: ['חשבי מהו תרגיל החילוק.', 'בדקי אם התשובה צריכה להיות עם שארית או עם שבר!', it.exp],
+    canvas: { kind: 'board', headline: '🔮 שאלה מילולית בהקשר', expr: 'שבר או שארית?', sub: 'קראי היטב מה מחלקים!' }, mode: 'view'
+  }));
+
+  // ===== 5. CALC (4 x 8 = 32) =====
+  // 5a. smart_div (page 25!)
+  [
+    ['2,500 : 20', 125, '2,500/20 = 250/2 = 125!'],
+    ['1,200 : 30', 40, '1,200/30 = 120/3 = 40!'],
+    ['100,000 : 2,000', 50, 'מצמצמים 3 אפסים: 100/2 = 50!'],
+    ['28,000 : 700', 40, 'מצמצמים 2 אפסים: 280/7 = 40!'],
+    ['4,000 : 80', 50, 'מצמצמים אפס: 400/8 = 50!'],
+    ['84 : 12', 7, 'מצמצמים ב-2: 42/6 = 7!'],
+    ['112 : 14', 8, 'מצמצמים ב-2: 56/7 = 8!'],
+    ['105 : 15', 7, 'מצמצמים ב-5: 21/3 = 7!']
+  ].forEach(([ex, ans, exp]) => add('calc', 'smart_div', {
+    type: 'num',
+    prompt: `פתרי בדרך חכמה (בעזרת כתיבה כשבר וצמצום): <span class="ltr">${ex} = ?</span>`,
+    answer: ans, explain: exp,
+    hints: ['כתבי את התרגיל כשבר.', 'צמצמי אפסים משותפים או חלקי מונה ומכנה ב-2 או ב-5!', exp],
+    canvas: { kind: 'board', headline: '⚡ חילוק חכם בצמצום', expr: ex + ' = ?', sub: 'צמצמי אפסים או גורמים משותפים!' }, mode: 'view'
+  }));
+
+  // 5b. order_ops (page 26!)
+  [
+    ['24 : 3 + 3 : 6', '8 1/2', ['4 1/2', '9', '8 1/3'], '24:3 = 8, ו-3:6 = 1/2 → 8 + 1/2 = 8 1/2!'],
+    ['12 : 5 − 4/5', '1 3/5', ['2 1/5', '1 1/5', '2'], '12:5 = 2 2/5. מחסרים 4/5 ומקבלים 1 3/5!'],
+    ['5 × (2 : 10)', '1', ['1/2', '2', '5/10'], 'בסוגריים: 2:10 = 2/10 = 1/5. ואז 5 × 1/5 = 1!'],
+    ['4 : 9 × 9', '4', ['9', '4/81', '1'], '4:9 = 4/9. ואז 4/9 × 9 = 4!'],
+    ['11 : 3 − 3', '2/3', ['1 2/3', '1/3', '3 2/3'], '11:3 = 3 2/3. פחות 3 נשאר 2/3!'],
+    ['32 : 2 : 5', '3 1/5', ['3 2/5', '8', '16/50'], 'משמאל לימין: 32:2 = 16, ואז 16:5 = 3 1/5!'],
+    ['32 : 4 + 32 : 6', '13 1/3', ['13 2/3', '12 1/3', '14'], '32:4 = 8, ו-32:6 = 5 2/6 = 5 1/3 → יחד 13 1/3!'],
+    ['5/6 + 7 : 3', '3 1/6', ['3 1/3', '2 5/6', '4'], '7:3 = 2 1/3 = 2 2/6. מחברים: 5/6 + 2 2/6 = 2 7/6 = 3 1/6!']
+  ].forEach(([ex, ans, w, exp]) => add('calc', 'order_ops', {
+    type: 'mc',
+    prompt: `פתרי תוך שמירה על סדר פעולות החשבון: <span class="ltr">${ex} = ?</span>`,
+    options: [ans, ...w], answer: ans, explain: exp,
+    hints: ['קודם סוגריים, אחר כך כפל וחילוק משמאל לימין!', 'הפכי כל חילוק שאינו שלם לשבר או מספר מעורב.', exp],
+    canvas: { kind: 'board', headline: '🧮 סדר פעולות עם שברים', expr: ex, sub: 'סוגריים → כפל וחילוק → חיבור וחיסור' }, mode: 'view'
+  }));
+
+  // 5c. average_frac (page 27!)
+  [
+    { p: 'בבניין 6 דירות ובהן 1, 5, 3, 2, 3 ו-6 דיירים. מהו מספר הדיירים הממוצע בדירה?', ans: '3 1/3', w: ['3 1/2', '3', '3 2/3'], vals: [1,5,3,2,3,6], lbls: ['ד1','ד2','ד3','ד4','ד5','ד6'], exp: 'סכום: 1+5+3+2+3+6 = 20. ממוצע: 20 : 6 = 3 2/6 = 3 1/3!' },
+    { p: 'רוני קראה ב-4 ימים: 2, 3, 4 ו-2 פרקים. מה הממוצע ליום?', ans: '2 3/4', w: ['2 1/2', '3', '2 1/4'], vals: [2,3,4,2], lbls: ['א׳','ב׳','ג׳','ד׳'], exp: 'סכום: 11. ממוצע: 11 : 4 = 2 3/4 פרקים ליום.' },
+    { p: 'ב-3 קופסאות יש 4, 5 ו-1 סקווישיז. מה הממוצע בקופסה?', ans: '3 1/3', w: ['3 2/3', '3', '3 1/2'], vals: [4,5,1], lbls: ['ק1','ק2','ק3'], exp: 'סכום: 10. ממוצע: 10 : 3 = 3 1/3.' },
+    { p: 'ב-5 אימוני ריקוד רוני רקדה: 1, 2, 3, 2 ו-1 שעות. מה הממוצע לאימון?', ans: '1 4/5', w: ['2', '1 3/5', '1 1/2'], vals: [1,2,3,2,1], lbls: ['1','2','3','4','5'], exp: 'סכום: 9. ממוצע: 9 : 5 = 1 4/5 שעות.' },
+    { p: 'ב-4 כיתות התנדבו 3, 4, 3 ו-4 תלמידים. מה הממוצע לכיתה?', ans: '3 1/2', w: ['3 1/4', '3 3/4', '4'], vals: [3,4,3,4], lbls: ['כ1','כ2','כ3','כ4'], exp: 'סכום: 14. ממוצע: 14 : 4 = 3 2/4 = 3 1/2.' },
+    { p: 'בשבוע של 5 ימי לימודים ירדו 2, 0, 1, 3 ו-1 מ״מ גשם. מה הממוצע ליום?', ans: '1 2/5', w: ['1 1/5', '1 3/5', '2'], vals: [2,0,1,3,1], lbls: ['א','ב','ג','ד','ה'], exp: 'סכום: 7. ממוצע: 7 : 5 = 1 2/5 מ״מ.' },
+    { p: 'ב-3 מגשים יש 2, 2 ו-1 עוגות. מה הממוצע למגש?', ans: '1 2/3', w: ['1 1/3', '2', '1 1/2'], vals: [2,2,1], lbls: ['מ1','מ2','מ3'], exp: 'סכום: 5. ממוצע: 5 : 3 = 1 2/3.' },
+    { p: 'ב-6 משחקים קלעה הקבוצה: 2, 4, 3, 5, 1 ו-3 שערים. מה הממוצע למשחק?', ans: '3', w: ['2 1/2', '3 1/3', '3 1/2'], vals: [2,4,3,5,1,3], lbls: ['1','2','3','4','5','6'], exp: 'סכום: 18. ממוצע: 18 : 6 = 3 בדיוק!' }
+  ].forEach(it => add('calc', 'average_frac', {
+    type: 'mc', prompt: it.p, options: [it.ans, ...it.w], answer: it.ans, explain: it.exp,
+    hints: ['חברי את כל המספרים יחד.', `חלקי את הסכום במספר הנתונים (${it.vals.length}).`, it.exp],
+    canvas: { kind: 'average', vals: it.vals, labels: it.lbls, title: 'גרף עמודות לחישוב ממוצע' }, mode: 'view'
+  }));
+
+  // 5d. symbol_cipher (page 27 כתב סתרים!)
+  [
+    ['■ : ▲', '5/7', ['7/5', '1 2/5', '5/12'], 'מציבים ■ = 5 ו-▲ = 7 → 5 : 7 = 5/7.'],
+    ['▲ : ■', '1 2/5', ['5/7', '1 2/7', '2 1/5'], 'מציבים: 7 : 5 = 7/5 = 1 2/5.'],
+    ['■ : ■', '1', ['5', '0', '1/5'], 'כל מספר (שונה מ-0) לחלק לעצמו שווה 1! (5 : 5 = 1).'],
+    ['1 : ■', '1/5', ['5', '1/7', '5/1'], 'מציבים ■ = 5 → 1 : 5 = 1/5.'],
+    ['▲ : (■ + ▲)', '7/12', ['5/12', '7/5', '12/7'], '■ + ▲ = 5 + 7 = 12, לכן 7 : 12 = 7/12!'],
+    ['■ : (■ + ▲)', '5/12', ['7/12', '5/7', '1/2'], '5 : (5 + 7) = 5 : 12 = 5/12!'],
+    ['(▲ − ■) : ■', '2/5', ['2/7', '5/2', '1/5'], '▲ − ■ = 7 − 5 = 2, לכן 2 : 5 = 2/5!'],
+    ['(■ + ▲) : 4', '3', ['2 1/2', '3 1/4', '1/3'], '5 + 7 = 12, ואז 12 : 4 = 3!']
+  ].forEach(([ex, ans, w, exp]) => add('calc', 'symbol_cipher', {
+    type: 'mc',
+    prompt: `🔐 כתב סתרים! נתון: <span class="ltr">■ = 5</span> , <span class="ltr">▲ = 7</span>. הציבי ופתרי: <span class="ltr">${ex} = ?</span>`,
+    options: [ans, ...w], answer: ans, explain: exp,
+    hints: ['החליפי כל ■ ב-5 וכל ▲ ב-7.', 'אם יש סוגריים — חשבי אותם קודם!', exp],
+    canvas: { kind: 'board', headline: '🔐 כתב סתרים: ■ = 5  |  ▲ = 7', expr: ex + ' = ?', sub: 'הציבי את המספרים במקום הצורות!' }, mode: 'view'
+  }));
+
+  return pools;
+}
+
+function buildExamPool() {
+  const pool = [];
+  const add = (mod, q) => pool.push({ id: `exam_${mod}_${pool.length}`, mod, sub: 'exam', ...q });
+
+  // 10 MEANING
+  [
+    ['3 : 8 = ?', '3/8', ['8/3', '1 2/3', '3/11'], '3 : 8 = 3/8.'],
+    ['9 : 4 = ?', '2 1/4', ['4/9', '2 1/2', '1 3/4'], '9 : 4 = 2 1/4.'],
+    ['5 ילדים מחלקים 3 פיצות שווה בשווה. כמה פיצה יקבל כל ילד?', '3/5', ['1 2/3', '3/8', '1/5'], '3 : 5 = 3/5 פיצה.'],
+    ['4 חברות מחלקות 9 עוגיות שווה בשווה. כמה עוגיות תקבל כל חברה?', '2 1/4', ['4/9', '2 1/2', '2 3/4'], '9 : 4 = 2 1/4 עוגיות.'],
+    ['על ישר המספרים 5 קפיצות שוות מ-0 עד 3. מה גודל כל קפיצה?', '3/5', ['1 2/3', '1/5', '3/4'], '3 : 5 = 3/5.'],
+    ['על ישר המספרים 4 קפיצות שוות מ-0 עד 7. מה גודל כל קפיצה?', '1 3/4', ['4/7', '1 1/4', '2 1/4'], '7 : 4 = 1 3/4.'],
+    ['השלימי: <span class="ltr">___ + ___ + ___ + ___ + ___ = 2</span>', '2/5', ['2 1/2', '1/5', '5/2'], '2 : 5 = 2/5.'],
+    ['פתרי: <span class="ltr">4 × ___ = 7</span>', '1 3/4', ['4/7', '1 1/4', '3/4'], '7 : 4 = 1 3/4.'],
+    ['איזה תרגיל מתאים לחלוקת 6 ליטר מים ל-5 בקבוקים?', '6 : 5', ['5 : 6', '6 × 5', '6 − 5'], 'מחלקים 6 ליטר בין 5 בקבוקים: 6 : 5.'],
+    ['איזו מהתוצאות שווה ל-<span class="ltr">11 : 3</span>?', '3 2/3', ['3 1/3', '3/11', '4 1/3'], '11 : 3 = 3 2/3.']
+  ].forEach(([p, ans, w, exp]) => add('meaning', {
+    type: 'mc', prompt: p, options: [ans, ...w], answer: ans, explain: exp,
+    canvas: { kind: 'board', headline: '🏆 שאלת מבחן • השבר כמנת חילוק', expr: 'a : b = a/b', sub: 'חשבי בריכוז!' }, mode: 'view'
+  }));
+
+  // 10 EQUIV
+  [
+    ['איזו מנה קטנה מ-1?', '7 : 12', ['12 : 7', '8 : 8', '15 : 3'], '7 < 12 לכן 7/12 < 1.'],
+    ['איזו מנה היא מספר שלם?', '42 : 7', ['7 : 42', '42 : 8', '15 : 4'], '42 : 7 = 6.'],
+    ['לאיזה תחום שייכת המנה <span class="ltr">17 : 6</span>?', 'בין 2 ל-3', ['בין 0 ל-1', 'בין 1 ל-2', 'בין 3 ל-4'], '17 : 6 = 2 5/6 (בין 2 ל-3).'],
+    ['צמצמי עד הסוף: <span class="ltr">12 : 18 = ?</span>', '2/3', ['3/4', '4/6', '1/3'], '12/18 = 2/3 (צמצום ב-6).'],
+    ['צמצמי עד הסוף: <span class="ltr">15 : 6 = ?</span>', '2 1/2', ['2 1/3', '2 1/6', '5/3'], '15/6 = 5/2 = 2 1/2.'],
+    ['איזה תרגיל שווה ל-<span class="ltr">3 : 4</span>?', '15 : 20', ['12 : 20', '9 : 16', '6 : 12'], 'הרחבנו ב-5: 3×5=15, 4×5=20.'],
+    ['השלימי: <span class="ltr">5/8 = 15 : ___</span>', '24', ['20', '16', '32'], 'הרחבנו ב-3: 8×3 = 24.'],
+    ['השלימי: <span class="ltr">24 : 30 = ___ : 5</span>', '4', ['3', '6', '5'], 'צמצמנו ב-6: 24:6 = 4.'],
+    ['איזה מספר מתאים ל-<span class="ltr">1 &lt; ___ : 6 &lt; 2</span>?', '10', ['6', '12', '5'], '10 : 6 = 1 2/3 (בין 1 ל-2).'],
+    ['איזה תרגיל שווה ל-<span class="ltr">80 : 100</span>?', '4 : 5', ['2 : 5', '8 : 100', '3 : 4'], 'צמצמנו ב-20: 80/100 = 4/5.']
+  ].forEach(([p, ans, w, exp]) => add('equiv', {
+    type: 'mc', prompt: p, options: [ans, ...w], answer: ans, explain: exp,
+    canvas: { kind: 'board', headline: '🏆 שאלת מבחן • אומדן והרחבה', expr: 'הרחבה וצמצום', sub: 'בדקי יחסים שווים!' }, mode: 'view'
+  }));
+
+  // 10 COMPARE
+  [
+    ['מה הסימן המתאים: <span class="ltr">5 : 7 ___ 5 : 9</span> ?', '>', ['<', '='], 'אותו מונה (5): מכנה קטן יותר → מנה גדולה יותר!'],
+    ['מה הסימן המתאים: <span class="ltr">11 : 5 ___ 5 : 11</span> ?', '>', ['<', '='], '11/5 > 2 ואילו 5/11 < 1.'],
+    ['מה הסימן המתאים: <span class="ltr">6 : 10 ___ 9 : 15</span> ?', '=', ['>', '<'], 'שניהם מצטמצמים ל-3/5!'],
+    ['מה הסימן המתאים: <span class="ltr">14 : 6 ___ 12 : 5</span> ?', '<', ['>', '='], '14:6 = 2 1/3 ואילו 12:5 = 2 2/5. 1/3 = 5/15 < 2/5 = 6/15!'],
+    ['6 מחברות עולות 10 שקלים. מה מחיר מחברת אחת?', '1 2/3', ['3/5', '1 1/3', '1 1/2'], '10 : 6 = 1 4/6 = 1 2/3 ₪.'],
+    ['8 טושים עולים 6 שקלים. מה מחיר טוש אחד?', '3/4', ['1 1/3', '2/3', '1/4'], '6 : 8 = 3/4 ₪.'],
+    ['בשולחן א׳ 3 עוגות ל-5 ילדים, ובשולחן ב׳ 6 עוגות ל-10 ילדים. איפה מקבלים יותר?', 'אותה כמות בדיוק!', ['שולחן א׳', 'שולחן ב׳'], '3/5 = 6/10!'],
+    ['בשולחן א׳ 2 פיצות ל-3 ילדים, ובשולחן ב׳ 3 פיצות ל-5 ילדים. איפה מקבלים יותר?', 'שולחן א׳ (2/3)', ['שולחן ב׳ (3/5)', 'אותה כמות בדיוק!'], '2/3 = 10/15 > 3/5 = 9/15!'],
+    ['3 ליטר מיץ ל-10 ילדים — האם כל ילד מקבל יותר מ-1/4 ליטר?', 'כן (3/10 > 1/4)', ['לא (3/10 < 1/4)', 'בדיוק 1/4'], '3/10 = 6/20 > 1/4 = 5/20.'],
+    ['מי רצה מהר יותר: יעל רצה 3 ק״מ ב-12 דקות או תמר רצה 2 ק״מ ב-10 דקות?', 'יעל (1/4 ק״מ לדקה)', ['תמר (1/5 ק״מ לדקה)', 'אותו קצב'], 'יעל: 3/12 = 1/4 ק״מ לדקה. תמר: 2/10 = 1/5 ק״מ לדקה.']
+  ].forEach(([p, ans, w, exp]) => add('compare', {
+    type: 'mc', prompt: p, options: [ans, ...w], answer: ans, explain: exp,
+    canvas: { kind: 'board', headline: '🏆 שאלת מבחן • השוואה ובעיות', expr: '<   =   >', sub: 'השווי בזהירות!' }, mode: 'view'
+  }));
+
+  // 10 CONTEXT
+  [
+    ['מחלקים 15 כדורי טניס בין 4 ילדים. מה התשובה המתאימה?', '3 כדורים לכל ילד (שארית 3)', ['3 3/4 כדורים', '4 כדורים', '3 1/4 כדורים'], 'כדורי טניס לא חותכים! 15 : 4 = 3 (שארית 3).'],
+    ['מחלקים 15 מטר סרט בין 4 חברות. מה התשובה המתאימה?', '3 3/4 מטר לכל חברה', ['3 מטר (שארית 3)', '3 1/4 מטר', '4 מטר'], 'סרט אפשר לחתוך! 15 : 4 = 3 3/4 מטר.'],
+    ['כתבי את <span class="ltr">38 : 6</span> כמספר מעורב מצומצם:', '6 1/3', ['6 2/3', '6 1/6', '6 1/2'], '38 : 6 = 6 2/6 = 6 1/3.'],
+    ['כתבי את <span class="ltr">75 : 10</span> כמספר מעורב מצומצם:', '7 1/2', ['7 1/5', '7 5/8', '7 1/10'], '75 : 10 = 7 5/10 = 7 1/2.'],
+    ['בתרגיל <span class="ltr">50 : 8</span>, מהי השארית?', '2', ['4', '6', '1'], '8 × 6 = 48, שארית 2.'],
+    ['22 ילדים מתחלקים לקבוצות של 5. כמה ילדים יישארו ללא קבוצה?', '2', ['4', '3', '1'], '22 : 5 = 4 (שארית 2).'],
+    ['9 ליטר שוקו מחולקים ל-4 קנקנים שווים. כמה ליטר בכל קנקן?', '2 1/4 ליטר', ['2 ליטר (שארית 1)', '2 1/2 ליטר', '2 3/4 ליטר'], '9 : 4 = 2 1/4 ליטר.'],
+    ['יש 11 מטבעות של 2 שקלים (22 ₪). האם אפשר לחלק את סכום הכסף שווה בשווה בין 4 ילדים?', 'כן — 5 1/2 שקלים לכל ילד', ['לא — אי אפשר לחלק', 'כן — 5 שקלים בדיוק'], '22 : 4 = 5 2/4 = 5 1/2 ₪ לכל ילד!'],
+    ['כתבי את <span class="ltr">45 : 12</span> כמספר מעורב מצומצם:', '3 3/4', ['3 1/4', '3 1/2', '3 9/10'], '45 : 12 = 3 9/12 = 3 3/4.'],
+    ['בתרגיל רגיל ללא סיפור <span class="ltr">13 : 4 = ?</span> מה התוצאה?', '3 1/4', ['3 בלבד', '4/13', '3 3/4'], '13 : 4 = 3 1/4.']
+  ].forEach(([p, ans, w, exp]) => add('context', {
+    type: 'mc', prompt: p, options: [ans, ...w], answer: ans, explain: exp,
+    canvas: { kind: 'board', headline: '🏆 שאלת מבחן • שארית או שבר', expr: 'הקשר מתמטי', sub: 'בדקי אם ניתן לחלק את השארית!' }, mode: 'view'
+  }));
+
+  // 10 CALC
+  [
+    ['חשבי בצמצום: <span class="ltr">3,600 : 40 = ?</span>', '90', ['900', '9', '80'], '3,600/40 = 360/4 = 90.'],
+    ['חשבי בצמצום: <span class="ltr">15,000 : 500 = ?</span>', '30', ['300', '3', '50'], '15,000/500 = 150/5 = 30.'],
+    ['חשבי בצמצום: <span class="ltr">96 : 16 = ?</span>', '6', ['8', '7', '5'], '96/16 = 48/8 = 6.'],
+    ['פתרי: <span class="ltr">18 : 3 + 4 : 8 = ?</span>', '6 1/2', ['6 1/4', '7', '5 1/2'], '18:3=6, 4:8=1/2 → 6 1/2.'],
+    ['פתרי: <span class="ltr">7 × (3 : 21) = ?</span>', '1', ['3', '1/3', '7'], '3:21 = 1/7, ו-7 × 1/7 = 1!'],
+    ['פתרי: <span class="ltr">5 : 12 × 12 = ?</span>', '5', ['12', '1', '5/144'], '5/12 × 12 = 5!'],
+    ['פתרי: <span class="ltr">14 : 4 − 2 = ?</span>', '1 1/2', ['2 1/2', '1 1/4', '3/4'], '14:4 = 3 1/2. פחות 2 = 1 1/2.'],
+    ['מהו הממוצע של המספרים: 4, 5, 2, 3 ?', '3 1/2', ['3 1/4', '3', '4'], '(4+5+2+3) : 4 = 14 : 4 = 3 1/2.'],
+    ['מהו הממוצע של המספרים: 1, 2, 6 ?', '3', ['2 1/3', '3 1/3', '4 1/2'], '(1+2+6) : 3 = 9 : 3 = 3.'],
+    ['נתון <span class="ltr">■ = 4</span> ו-<span class="ltr">▲ = 6</span>. מה ערך <span class="ltr">■ : (■ + ▲)</span> ?', '2/5', ['3/5', '2/3', '4/6'], '4 : (4 + 6) = 4 : 10 = 2/5!']
+  ].forEach(([p, ans, w, exp]) => add('calc', {
+    type: 'mc', prompt: p, options: [ans, ...w], answer: ans, explain: exp,
+    canvas: { kind: 'board', headline: '🏆 שאלת מבחן • חישובים וממוצע', expr: 'חשבי חכם!', sub: 'שימי לב לסדר הפעולות ולצמצום' }, mode: 'view'
+  }));
+
+  return pool;
+}
+
+const STUDY_POOLS = buildStudyPools();
+const EXAM_POOL = buildExamPool();
+
+/* ===== 7. MAIN APPLICATION CONTROLLER ===== */
+const STORAGE_KEY = 'roni_fractions_studio_v1';
+
+const App = {
+  state: null, currentView: 'home', studioCat: 'look', cinemaMode: false,
+  activeSession: null, hintLevel: 0, answeredCurrent: false, lastReport: null,
+
+  defaultState() {
+    return {
+      version: 1, coins: 0, streak: 0, soundEnabled: true,
+      mastery: { meaning:{a:0,c:0}, equiv:{a:0,c:0}, compare:{a:0,c:0}, context:{a:0,c:0}, calc:{a:0,c:0} },
+      unlocked: ['look1','bg1','fash1','sq1','amb1'],
+      equipped: { look:'look1', bg:'bg1', ambient:'amb1', ootd:['fash1'] },
+      pausedSessions: {}, pausedExam: null, examHistory: []
+    };
+  },
+
+  loadState() {
+    const def = this.defaultState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return def;
+      const p = JSON.parse(raw);
+      return {
+        ...def, ...p,
+        mastery: { ...def.mastery, ...(p.mastery || {}) },
+        equipped: { ...def.equipped, ...(p.equipped || {}) },
+        unlocked: Array.isArray(p.unlocked) ? p.unlocked : def.unlocked,
+        pausedSessions: p.pausedSessions && typeof p.pausedSessions === 'object' ? p.pausedSessions : {},
+        pausedExam: p.pausedExam || null,
+        examHistory: Array.isArray(p.examHistory) ? p.examHistory : []
+      };
+    } catch (e) { return def; }
+  },
+
+  saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {} },
+
+  toast(msg) {
+    const t = $('toast'); if (!t) return;
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+  },
+
+  calcReadiness() {
+    let sum = 0;
+    MODULES.forEach(m => {
+      const st = this.state.mastery[m.id] || { a: 0, c: 0 };
+      sum += st.a ? Math.min(100, Math.round((st.c / Math.max(st.a, 6)) * 100)) : 0;
+    });
+    return Math.round(sum / MODULES.length);
+  },
+
+  updateHeader() {
+    setText('stat-coins', this.state.coins);
+    setText('stat-streak', this.state.streak);
+    setText('btn-sound', this.state.soundEnabled ? '🔊' : '🔇');
+    setText('studio-coins', this.state.coins);
+  },
+
+  toggleSound() { this.state.soundEnabled = !this.state.soundEnabled; this.saveState(); this.updateHeader(); },
+
+  go(view) {
+    if (this.currentView === 'session' && this.activeSession && view !== 'session') this.saveActiveSession();
+    const target = $('view-' + view); if (!target) return;
+    this.currentView = view;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    target.classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const tb = $('tab-' + view); if (tb) tb.classList.add('active');
+    if (view === 'home') this.renderHome();
+    if (view === 'studio') this.renderStudioTab();
+    if (view === 'learn') this.renderLearn();
+    if (view === 'exam') this.renderExamHub();
+  },
+
+  renderHome() {
+    const ready = this.calcReadiness();
+    setText('home-ready-pct', ready + '%');
+    const bar = $('home-ready-bar'); if (bar) bar.style.width = ready + '%';
+    const pCount = Object.keys(this.state.pausedSessions).length + (this.state.pausedExam ? 1 : 0);
+    const alertEl = $('home-paused-alert');
+    if (alertEl) {
+      alertEl.style.display = pCount ? 'block' : 'none';
+      if (pCount) alertEl.textContent = `⏸️ יש לך ${pCount} תרגולים בהפסקה — לחצי על "המשיכי" כדי לחזור בדיוק לאותה שאלה!`;
+    }
+    setHTML('home-lesson-list', MODULES.map(m => {
+      const st = this.state.mastery[m.id] || { a: 0, c: 0 };
+      const pct = st.a ? Math.min(100, Math.round((st.c / Math.max(st.a, 6)) * 100)) : 0;
+      const paused = this.state.pausedSessions[m.id];
+      return `
+        <div class="home-lesson-row ${paused ? 'paused' : ''}">
+          <div style="flex:1; min-width:170px;">
+            <div style="font-weight:900; font-size:0.94rem;">${m.icon} ${m.title}</div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+              <span style="font-size:0.78rem; color:var(--cyan); font-weight:800;">שליטה: ${pct}%</span>
+              ${paused ? `<span class="pause-badge">⏸️ בהפסקה • שאלה ${paused.idx + 1} מתוך ${paused.queue.length}</span>` : ''}
+            </div>
+          </div>
+          <div>${paused
+            ? `<button class="btn btn-amber btn-sm" onclick="App.resumeSession('${m.id}')">▶️ המשיכי</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="App.startStudy('${m.id}')">🚀 התחילי</button>`}</div>
+        </div>`;
+    }).join(''));
+    setHTML('home-studio-mount', renderStudioShowcaseHTML(false));
+  },
+
+  toggleCinemaMode() { this.cinemaMode = !this.cinemaMode; this.renderStudioTab(); },
+  selectStudioCat(cat) { this.studioCat = cat; this.renderStudioTab(); },
+
+  renderStudioTab() {
+    const grid = $('studio-full-grid'); if (grid) grid.classList.toggle('cinema-mode', this.cinemaMode);
+    setHTML('full-studio-mount', renderStudioShowcaseHTML(true));
+    this.updateHeader();
+    setHTML('studio-cat-tabs', STUDIO_CATS.map(c =>
+      `<button class="cat-tab ${this.studioCat === c.id ? 'active' : ''}" onclick="App.selectStudioCat('${c.id}')">${c.label}</button>`
+    ).join(''));
+    const items = STUDIO_ITEMS[this.studioCat] || [];
+    const fbMap = { bg: '1763075', look: '3755706', fashion: '2529148', squishy: '1191639' };
+    setHTML('studio-catalog-grid', items.map((it, idx) => {
+      const owned = this.state.unlocked.includes(it.id) || it.price === 0;
+      let isEq = false;
+      if (this.studioCat === 'fashion') isEq = (this.state.equipped.ootd || []).includes(it.id);
+      else if (this.studioCat === 'squishy') isEq = owned;
+      else isEq = this.state.equipped[this.studioCat] === it.id;
+      const visual = this.studioCat === 'ambient'
+        ? `<div class="item-swatch" style="background:${it.grad};">${it.badge.split(' ')[0]}</div>`
+        : `<img class="item-thumb" src="${pexelsUrl(it.pid, 600)}" alt="${it.name}" loading="lazy" onerror="imgFallback(this, '${fbMap[this.studioCat]}')">`;
+      const pct = it.price > 0 ? Math.min(100, Math.round((this.state.coins / it.price) * 100)) : 100;
+      return `
+        <div class="item-card ${isEq ? 'equipped' : ''}" onclick="App.selectStudioItem('${this.studioCat}', '${it.id}')">
+          <span class="item-num">${idx + 1}</span>
+          ${visual}
+          <div class="item-info">
+            <div class="item-name">${it.name}</div>
+            ${owned
+              ? `<div class="item-price owned">${isEq ? '✓ פעיל בסטודיו' : 'בחרי עכשיו'}</div>`
+              : `<div class="item-price">🔒 ${it.price} 🪙 (${pct}%)</div><div class="item-prog"><div class="item-prog-fill" style="width:${pct}%"></div></div>`}
+          </div>
+        </div>`;
+    }).join(''));
+  },
+
+  selectStudioItem(cat, id) {
+    const it = (STUDIO_ITEMS[cat] || []).find(x => x.id === id); if (!it) return;
+    const owned = this.state.unlocked.includes(id) || it.price === 0;
+    if (!owned) {
+      if (this.state.coins < it.price) { SFX.play('err'); this.toast(`חסרים לך ${it.price - this.state.coins} מטבעות! 🪙`); return; }
+      this.state.coins -= it.price; this.state.unlocked.push(id);
+      SFX.play('unlock'); this.toast(`🎉 פתחת את "${it.name}"!`);
+    } else SFX.play('squish');
+    if (cat === 'fashion') {
+      let arr = Array.isArray(this.state.equipped.ootd) ? [...this.state.equipped.ootd] : [];
+      if (arr.includes(id)) arr = arr.filter(x => x !== id);
+      else { arr.unshift(id); if (arr.length > 3) arr.pop(); }
+      this.state.equipped.ootd = arr;
+    } else if (cat !== 'squishy') this.state.equipped[cat] = id;
+    this.saveState(); this.updateHeader(); this.renderStudioTab();
+  },
+
+  squishMe(btn, owned) {
+    if (!owned) { this.toast('פתחי את הסקווישי הזה בחנות הסטודיו! 🧸'); return; }
+    SFX.play('squish'); btn.classList.remove('wobble'); void btn.offsetWidth; btn.classList.add('wobble');
+  },
+
+  renderLearn() {
+    setHTML('modules-grid', MODULES.map(m => {
+      const st = this.state.mastery[m.id] || { a: 0, c: 0 };
+      const pct = st.a ? Math.min(100, Math.round((st.c / Math.max(st.a, 6)) * 100)) : 0;
+      const paused = this.state.pausedSessions[m.id];
+      const pPct = paused ? Math.round((paused.idx / paused.queue.length) * 100) : 0;
+      return `
+        <div class="module-card ${paused ? 'paused' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:1.1rem; font-weight:900;">${m.icon} ${m.title}</span>
+            <span style="font-size:0.82rem; color:var(--cyan); font-weight:800;">שליטה: ${pct}%</span>
+          </div>
+          ${paused ? `<div class="pause-badge">⏸️ בהפסקה • שאלה ${paused.idx + 1} מתוך ${paused.queue.length}</div>` : ''}
+          <p style="margin:0; font-size:0.86rem; color:var(--muted);">${m.desc}</p>
+          ${paused
+            ? `<div class="bar-track"><div class="bar-fill amber" style="width:${pPct}%"></div></div>
+               <div style="display:flex; gap:8px; margin-top:4px;">
+                 <button class="btn btn-amber" style="flex:1;" onclick="App.resumeSession('${m.id}')">▶️ המשיכי מאיפה שעצרת</button>
+                 <button class="btn btn-ghost btn-sm" onclick="App.startStudy('${m.id}')">🔄 התחל מחדש</button>
+               </div>`
+            : `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+               <button class="btn btn-primary" style="margin-top:4px;" onclick="App.startStudy('${m.id}')">🚀 התחילי לתרגל (8 שאלות)</button>`}
+        </div>`;
+    }).join(''));
+  },
+
+  renderExamHub() {
+    const pe = this.state.pausedExam, hist = this.state.examHistory || [], rep = this.lastReport;
+    const reportHtml = rep ? `
+      <div class="card" style="border-color:var(--cyan);">
+        <div class="section-head">
+          <h2>📋 תעודת מוכנות — ציון: ${rep.score}% (${rep.correct}/${rep.total})</h2>
+          ${rep.missed.length ? `<button class="btn btn-primary btn-sm" onclick="App.practiceMistakes()">💪 תרגלי רק את הטעויות (${rep.missed.length})</button>` : '<span class="pill" style="color:var(--green);">🌟 מושלם! 0 טעויות</span>'}
+        </div>
+        ${MODULES.map(m => {
+          const b = rep.byMod[m.id] || { a: 0, c: 0 };
+          const p = b.a ? Math.round((b.c / b.a) * 100) : 100;
+          return `<div class="home-lesson-row"><span>${m.icon} ${m.title}</span><strong style="color:${p>=80?'var(--green)':'var(--gold)'};">${p}% (${b.c}/${b.a})</strong></div>`;
+        }).join('')}
+      </div>` : '';
+
+    setHTML('exam-panel', `
+      ${reportHtml}
+      <div class="card">
+        <div class="section-head">
+          <h2>🏆 מבחן ההכנה של רוני — השבר כמנת חילוק</h2>
+          <span class="pill" style="color:var(--cyan);">מאגר נפרד של 50 שאלות מבחן</span>
+        </div>
+        <p style="color:var(--muted); margin-top:0;">בחרי מבחן רגיל (20 שאלות) או מבחן ענק (50 שאלות) המכסים את כל 5 נושאי הליבה.</p>
+        ${pe ? `
+          <div class="paused-banner" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span>⏸️ יש לך מבחן בהפסקה • שאלה ${pe.idx + 1} מתוך ${pe.queue.length}</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-amber btn-sm" onclick="App.resumeExam()">▶️ המשיכי מבחן</button>
+              <button class="btn btn-ghost btn-sm" onclick="App.clearPausedExam()">🗑️ בטלי</button>
+            </div>
+          </div>` : ''}
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="App.startExam(20)">📝 מבחן רגיל (20 שאלות)</button>
+          <button class="btn btn-gold" onclick="App.startExam(50)">🔥 מבחן ענק (50 שאלות)</button>
+        </div>
+      </div>
+      ${hist.length ? `
+        <div class="card">
+          <h3 style="margin-top:0;">📊 היסטוריית מבחנים</h3>
+          ${hist.slice(0, 6).map(h => `
+            <div class="home-lesson-row">
+              <span>📅 ${h.date} • ${h.total} שאלות</span>
+              <strong style="color:${h.score >= 85 ? 'var(--green)' : 'var(--gold)'};">ציון: ${h.score}% (${h.correct}/${h.total})</strong>
+            </div>`).join('')}
+        </div>` : ''}`);
+  },
+
+  shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  },
+
+  startStudy(modId) {
+    const pool = STUDY_POOLS[modId] || [];
+    const subs = [...new Set(pool.map(q => q.sub))];
+    let queue = [];
+    subs.forEach(s => queue.push(...this.shuffle(pool.filter(q => q.sub === s)).slice(0, 2).map(q => ({ ...q, reinforced: false }))));
+    this.activeSession = {
+      isExam: false, modId, queue: this.shuffle(queue), idx: 0, targetCount: 8,
+      extraMode: false, baseAwarded: false, combo: 0,
+      correct: 0, extraPerSub: {}, missed: [], byMod: {}
+    };
+    this.saveActiveSession(); this.go('session'); this.showMemoFor(modId, false); this.renderQuestion();
+  },
+
+  resumeSession(modId) {
+    const saved = this.state.pausedSessions[modId];
+    if (!saved) { this.startStudy(modId); return; }
+    this.activeSession = saved; this.go('session'); this.showMemoFor(modId, false); this.renderQuestion();
+  },
+
+  startExam(count) {
+    let queue = [];
+    const perMod = Math.floor(count / 5);
+    MODULES.forEach(m => queue.push(...this.shuffle(EXAM_POOL.filter(q => q.mod === m.id)).slice(0, perMod)));
+    this.activeSession = { isExam: true, modId: 'exam', queue: this.shuffle(queue), idx: 0, correct: 0, extraPerSub: {}, missed: [], byMod: {} };
+    this.saveActiveSession(); this.go('session'); this.renderQuestion();
+  },
+
+  practiceMistakes() {
+    if (!this.lastReport || !this.lastReport.missed.length) return;
+    this.activeSession = { isExam: false, modId: 'review', queue: this.lastReport.missed.map(q => ({ ...q, reinforced: true })), idx: 0, correct: 0, extraPerSub: {}, missed: [], byMod: {} };
+    this.go('session'); this.renderQuestion();
+  },
+
+  resumeExam() { if (!this.state.pausedExam) return; this.activeSession = this.state.pausedExam; this.go('session'); this.renderQuestion(); },
+  clearPausedExam() { this.state.pausedExam = null; this.saveState(); this.renderExamHub(); },
+
+  saveActiveSession() {
+    if (!this.activeSession || this.activeSession.modId === 'review') return;
+    if (this.activeSession.isExam) this.state.pausedExam = this.activeSession;
+    else this.state.pausedSessions[this.activeSession.modId] = this.activeSession;
+    this.saveState();
+  },
+
+  pauseAndExit() {
+    this.saveActiveSession();
+    const target = this.activeSession && this.activeSession.isExam ? 'exam' : 'learn';
+    this.activeSession = null;
+    this.toast('⏸️ התרגול נשמר! תוכלי להמשיך מאיפה שעצרת.');
+    this.go(target);
+  },
+
+  showMemoFor(modId, open) {
+    const m = MODULES.find(x => x.id === modId), card = $('memo-card');
+    if (!card) return;
+    if (!m) { card.style.display = 'none'; return; }
+    setHTML('memo-body', m.memo); card.style.display = open ? 'block' : 'none';
+  },
+
+  toggleMemo(force) {
+    const card = $('memo-card');
+    if (!card || !this.activeSession || this.activeSession.isExam) return;
+    this.showMemoFor(this.activeSession.modId, typeof force === 'boolean' ? force : card.style.display === 'none');
+  },
+
+  renderQuestion() {
+    const s = this.activeSession; if (!s) return;
+    const q = s.queue[s.idx];
+    this.hintLevel = 0; this.answeredCurrent = false;
+    const m = MODULES.find(x => x.id === s.modId);
+    const totalPool = (!s.isExam && STUDY_POOLS[s.modId]) ? STUDY_POOLS[s.modId].length : s.queue.length;
+    const isExtra = Boolean(s.extraMode && !s.isExam && s.modId !== 'review');
+
+    setText('sess-title', s.isExam ? '🏆 מבחן הכנה' : (m ? `${m.icon} ${m.title}` : '💪 תרגול טעויות'));
+    setText('sess-counter', isExtra ? `🔥 אקסטרה • שאלה ${s.idx + 1} מתוך ${totalPool}` : `שאלה ${s.idx + 1} מתוך ${s.queue.length}`);
+    const bar = $('sess-bar');
+    if (bar) bar.style.width = Math.round((s.idx / (isExtra ? totalPool : s.queue.length)) * 100) + '%';
+
+    const bFin = $('btn-finish-extra'); if (bFin) bFin.style.display = isExtra ? 'inline-flex' : 'none';
+    const bMemo = $('btn-memo'); if (bMemo) bMemo.style.display = (!s.isExam && m) ? 'inline-flex' : 'none';
+    const bHint = $('btn-hint'); if (bHint) bHint.style.display = s.isExam ? 'none' : 'inline-flex';
+    const bNext = $('btn-next'); if (bNext) bNext.style.display = 'none';
+    const hBox = $('q-hint-box'); if (hBox) hBox.style.display = 'none';
+    const fb = $('q-feedback'); if (fb) { fb.className = 'feedback-box'; fb.textContent = ''; }
+
+    const qCard = $('quiz-card'); if (qCard) qCard.classList.toggle('extra-overdrive', isExtra);
+    const comboIcon = s.combo >= 4 ? '💎' : (s.combo >= 3 ? '⚡' : '🔥');
+    setHTML('q-extra-banner', isExtra ? `
+      <div class="extra-banner">
+        <span>🔥 מצב אקסטרה • שאלה ${s.idx + 1} מתוך ${totalPool} בפרק • בונוס מטבעות + אפקטים!</span>
+        ${s.combo > 0 ? `<span class="combo-pill">${comboIcon} רצף x${s.combo}</span>` : ''}
+      </div>` : '');
+
+    setHTML('q-reinforce-tag', (!isExtra && q.reinforced) ? `<span class="reinforce-badge">💪 שאלת חיזוק</span>` : '');
+    setHTML('q-prompt', q.prompt);
+
+    FracCanvas.load(q.canvas, q.mode, ev => this.onCanvasInteract(ev));
+
+    if (q.type === 'mc') {
+      const opts = (q.options.length === 3 && q.options.includes('=')) ? ['>', '<', '='] : this.shuffle(q.options);
+      const gridCls = opts.length === 3 ? 'mc-grid three' : 'mc-grid';
+      setHTML('q-input-area', `<div class="${gridCls}">${opts.map((o, i) => {
+        const safeVal = o.replace(/'/g, "\\'");
+        const display = (o === '>' || o === '<' || o === '=')
+          ? `<span class="ltr" style="font-size:1.35rem;">${o}</span>`
+          : fmtMath(o);
+        return `<button class="mc-btn" id="mc-${i}" onclick="App.submitMC(this, '${safeVal}')">${display}</button>`;
+      }).join('')}</div>`);
+    } else if (q.type === 'num') {
+      setHTML('q-input-area', `
+        <div class="num-input-row">
+          <input type="number" class="num-input" id="num-ans" placeholder="?" onkeydown="if(event.key==='Enter')App.submitNum()">
+          <button class="btn btn-primary" onclick="App.submitNum()">בדיקה ✓</button>
+        </div>`);
+      const ni = $('num-ans'); if (ni) ni.focus();
+    } else if (q.type === 'canvas_check') {
+      if (q.target.kind === 'slices') {
+        setHTML('q-input-area', `
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <p style="color:var(--cyan); font-weight:800; margin:0;">לחצי על החתיכות בקנבס כדי לצבוע את המנה של ילד אחד, ואז לחצי "בדיקה"!</p>
+            <div><button class="btn btn-primary" onclick="App.checkCanvasSlices()">בדיקה ✓</button></div>
+          </div>`);
+      } else {
+        setHTML('q-input-area', `<p style="color:var(--cyan); font-weight:800; margin:0;">👆 לחצי ישירות על השולחן הנכון בקנבס!</p>`);
+      }
+    }
+  },
+
+  checkCanvasSlices() {
+    const s = this.activeSession; if (!s || this.answeredCurrent) return;
+    const q = s.queue[s.idx];
+    const count = Object.values(FracCanvas.selectedSlices).filter(Boolean).length;
+    this.finishAnswer(count === q.target.exact);
+  },
+
+  onCanvasInteract(ev) {
+    const s = this.activeSession; if (!s || this.answeredCurrent) return;
+    const q = s.queue[s.idx]; if (q.type !== 'canvas_check') return;
+    if (q.target.kind === 'table' && ev.type === 'table') {
+      this.finishAnswer(ev.side === q.target.side);
+    }
+  },
+
+  submitMC(btn, val) {
+    if (this.answeredCurrent) return;
+    const ok = val === this.activeSession.queue[this.activeSession.idx].answer;
+    btn.classList.add(ok ? 'correct' : 'wrong');
+    this.finishAnswer(ok);
+  },
+
+  submitNum() {
+    if (this.answeredCurrent) return;
+    const inp = $('num-ans'); if (!inp || inp.value === '') return;
+    this.finishAnswer(Number(inp.value) === Number(this.activeSession.queue[this.activeSession.idx].answer));
+  },
+
+  showHint() {
+    const s = this.activeSession; if (!s || s.isExam) return;
+    const hints = s.queue[s.idx].hints || ['נסי להסתכל במזכירון של רוני!'];
+    const txt = hints[Math.min(this.hintLevel, hints.length - 1)];
+    this.hintLevel++;
+    const hBox = $('q-hint-box');
+    if (hBox) { hBox.style.display = 'block'; hBox.innerHTML = `💡 רמז ${this.hintLevel}: ${fmtMath(txt)}`; }
+  },
+
+  finishAnswer(ok) {
+    this.answeredCurrent = true;
+    const s = this.activeSession, q = s.queue[s.idx], fb = $('q-feedback');
+    const isExtra = Boolean(s.extraMode && !s.isExam && s.modId !== 'review');
+    if (!s.byMod) s.byMod = {};
+    if (!s.byMod[q.mod]) s.byMod[q.mod] = { a: 0, c: 0 };
+    s.byMod[q.mod].a++; if (ok) s.byMod[q.mod].c++;
+
+    if (!s.isExam && this.state.mastery[q.mod]) {
+      this.state.mastery[q.mod].a++; if (ok) this.state.mastery[q.mod].c++;
+    }
+
+    if (ok) {
+      s.correct++; this.state.streak++;
+      let reward = this.hintLevel > 0 ? 5 : 10;
+      if (isExtra) {
+        s.combo = (s.combo || 0) + 1;
+        reward = Math.min(25, 15 + Math.max(0, s.combo - 1) * 2);
+        this.state.coins += reward;
+        SFX.play('extra_ok', s.combo);
+        FX.burst(`+${reward} 🪙🔥 EXTRA!`, false);
+        if (fb) { fb.className = 'feedback-box ok'; fb.innerHTML = `🔥 אקסטרה מטורף רוני! (+${reward} 🪙 • רצף x${s.combo}) ${fmtMath(q.explain || '')}`; }
+      } else {
+        this.state.coins += reward;
+        SFX.play('ok');
+        if (fb) { fb.className = 'feedback-box ok'; fb.innerHTML = `🎉 מעולה רוני! (+${reward} 🪙) ${fmtMath(q.explain || '')}`; }
+      }
+    } else {
+      this.state.streak = 0; s.combo = 0; SFX.play('err');
+      if (!s.missed) s.missed = [];
+      s.missed.push(q);
+      let extraMsg = '';
+      if (!s.isExam && s.modId !== 'review' && !isExtra) {
+        const sub = q.sub, usedExtra = s.extraPerSub[sub] || 0;
+        if (usedExtra < 6) {
+          const usedIds = new Set(s.queue.map(x => x.id));
+          const cands = this.shuffle((STUDY_POOLS[s.modId] || []).filter(x => x.sub === sub && !usedIds.has(x.id))).slice(0, 2);
+          if (cands.length) {
+            cands.forEach(c => s.queue.push({ ...c, reinforced: true }));
+            s.targetCount = s.queue.length;
+            s.extraPerSub[sub] = usedExtra + cands.length;
+            setText('sess-counter', `שאלה ${s.idx + 1} מתוך ${s.queue.length}`);
+            const bar = $('sess-bar'); if (bar) bar.style.width = Math.round((s.idx / s.queue.length) * 100) + '%';
+            this.toast('+2 שאלות חיזוק נוספו!');
+            extraMsg = ` 💪 הוספנו ${cands.length} שאלות חיזוק בנושא הזה!`;
+          }
+        }
+      }
+      if (fb) { fb.className = 'feedback-box err'; fb.innerHTML = `לא נורא! התשובה הנכונה: ${fmtMath(String(q.answer))}. ${fmtMath(q.explain || '')}${extraMsg}`; }
+    }
+    this.updateHeader(); this.saveActiveSession();
+    const bNext = $('btn-next');
+    if (bNext) {
+      bNext.style.display = 'inline-flex';
+      if (isExtra) bNext.textContent = 'לשאלת האקסטרה הבאה 🔥 ←';
+      else bNext.textContent = s.idx + 1 >= s.queue.length ? 'לנקודת הציון 🎉' : 'לשאלה הבאה ←';
+    }
+  },
+
+  showCheckpoint() {
+    const s = this.activeSession; if (!s) return;
+    if (!s.baseAwarded) {
+      s.baseAwarded = true; this.state.coins += 40;
+      this.saveState(); this.updateHeader();
+    }
+    const pool = STUDY_POOLS[s.modId] || [];
+    const usedIds = new Set(s.queue.map(x => x.id));
+    const rem = pool.filter(x => !usedIds.has(x.id)).length;
+    const score = Math.round((s.correct / s.queue.length) * 100);
+    SFX.play('unlock'); FX.burst('+40 🪙 סיימת את היעד!', false);
+
+    const bHint = $('btn-hint'); if (bHint) bHint.style.display = 'none';
+    const bNext = $('btn-next'); if (bNext) bNext.style.display = 'none';
+    const hBox = $('q-hint-box'); if (hBox) hBox.style.display = 'none';
+    const fb = $('q-feedback'); if (fb) { fb.className = 'feedback-box'; fb.textContent = ''; }
+    setHTML('q-reinforce-tag', ''); setHTML('q-extra-banner', ''); setHTML('q-prompt', '');
+    setHTML('q-input-area', `
+      <div class="checkpoint-card">
+        <div style="font-size:2.4rem; margin-bottom:6px;">🎉🔥</div>
+        <h3 style="margin:0 0 8px; color:var(--gold); font-size:1.25rem;">כל הכבוד רוני! סיימת את כל ${s.queue.length} השאלות!</h3>
+        <p style="margin:0 0 14px; color:var(--text); font-weight:800;">ציון עד כה: ${score}% • קיבלת +40 🪙 בונוס!</p>
+        ${rem > 0 ? `<p style="margin:0 0 16px; color:var(--cyan); font-size:0.9rem; font-weight:800;">נשארו עוד ${rem} שאלות חדשות בפרק (מתוך ${pool.length}). במצב אקסטרה מקבלים עד +25 🪙 לכל שאלה + אפקטים מטורפים!</p>` : ''}
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          ${rem > 0 ? `<button class="btn btn-gold" onclick="App.enterExtraMode()">🔥 המשיכי לשאלות אקסטרה! (עוד ${rem} שאלות בפרק)</button>` : ''}
+          <button class="btn btn-primary" onclick="App.finishExtraSession()">🏁 סיום וחזרה לסטודיו</button>
+        </div>
+      </div>`);
+  },
+
+  enterExtraMode() {
+    const s = this.activeSession; if (!s) return;
+    const pool = STUDY_POOLS[s.modId] || [];
+    const usedIds = new Set(s.queue.map(x => x.id));
+    const nextQ = this.shuffle(pool.filter(x => !usedIds.has(x.id)))[0];
+    if (!nextQ) { this.finishAll32(); return; }
+    s.extraMode = true; s.combo = 0;
+    s.queue.push({ ...nextQ, reinforced: false });
+    SFX.play('extra_start'); FX.burst('🔥 מצב אקסטרה הופעל!', true);
+    this.saveActiveSession(); this.renderQuestion();
+  },
+
+  finishAll32() {
+    const s = this.activeSession; if (!s) return;
+    delete this.state.pausedSessions[s.modId];
+    this.state.coins += 120;
+    SFX.play('grand_win'); FX.burst('👑 אלופת הפרק! +120 🪙', true);
+    this.toast('👑 אלופת הפרק! סיימת את כל 32 השאלות! (+120 🪙)');
+    this.activeSession = null; this.saveState(); this.updateHeader(); this.go('learn');
+  },
+
+  finishExtraSession() {
+    const s = this.activeSession; if (!s) return;
+    if (s.modId !== 'review') delete this.state.pausedSessions[s.modId];
+    this.activeSession = null; this.saveState(); this.updateHeader(); this.go('learn');
+  },
+
+  nextQuestion() {
+    const s = this.activeSession; if (!s) return;
+    s.idx++;
+    if (s.extraMode && !s.isExam && s.modId !== 'review') {
+      const pool = STUDY_POOLS[s.modId] || [];
+      const usedIds = new Set(s.queue.map(x => x.id));
+      const nextQ = this.shuffle(pool.filter(x => !usedIds.has(x.id)))[0];
+      if (!nextQ) { this.finishAll32(); return; }
+      s.queue.push({ ...nextQ, reinforced: false });
+      this.saveActiveSession(); this.renderQuestion();
+      return;
+    }
+    if (s.idx >= s.queue.length) {
+      const score = Math.round((s.correct / s.queue.length) * 100);
+      if (s.isExam) {
+        this.state.pausedExam = null;
+        const bonus = score >= 80 ? (s.queue.length >= 50 ? 300 : 150) : 40;
+        this.state.coins += bonus;
+        this.lastReport = { score, correct: s.correct, total: s.queue.length, byMod: s.byMod || {}, missed: s.missed || [] };
+        this.state.examHistory.unshift({ date: new Date().toLocaleDateString('he-IL'), score, correct: s.correct, total: s.queue.length });
+        SFX.play('grand_win'); FX.burst(`🏆 ציון ${score}% (+${bonus} 🪙)`, true);
+        this.toast(`🏆 סיימת את המבחן בציון ${score}%! (+${bonus} 🪙)`);
+        this.activeSession = null; this.saveState(); this.updateHeader(); this.go('exam');
+      } else if (s.modId === 'review') {
+        this.state.coins += 40; SFX.play('unlock'); this.toast(`🎉 סיימת תרגול טעויות בציון ${score}% (+40 🪙)`);
+        this.activeSession = null; this.saveState(); this.updateHeader(); this.go('exam');
+      } else {
+        this.showCheckpoint();
+      }
+    } else { this.saveActiveSession(); this.renderQuestion(); }
+  },
+
+  openResetModal() { const m = $('reset-modal'); if (m) m.classList.add('open'); },
+  closeResetModal() { const m = $('reset-modal'); if (m) m.classList.remove('open'); },
+  confirmReset() {
+    this.state = this.defaultState(); this.activeSession = null; this.lastReport = null;
+    this.saveState(); this.closeResetModal(); this.updateHeader(); this.go('home');
+    this.toast('ההתקדמות אופסה בהצלחה!');
+  },
+
+  init() {
+    this.state = this.loadState();
+    FX.init();
+    FracCanvas.init();
+    Music.render();
+    this.updateHeader();
+    this.renderHome();
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  try { App.init(); } catch (e) { window.onerror(e.message, 'init', 0); }
+});
+</script>
+</body>
+</html>
