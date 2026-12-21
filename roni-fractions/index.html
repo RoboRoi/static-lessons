@@ -33,11 +33,11 @@
     overflow-x: hidden;
   }
   body { padding-bottom: 84px; }
-  .ltr { direction: ltr; unicode-bidi: embed; display: inline-block; }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
 
   /* Pretty Stacked Fraction Styling */
   .math-wrap {
-    direction: ltr; unicode-bidi: embed;
+    direction: ltr; unicode-bidi: isolate;
     display: inline-flex; align-items: center; gap: 4px; vertical-align: middle;
     font-weight: 900;
   }
@@ -586,14 +586,41 @@ const $ = id => document.getElementById(id);
 const setHTML = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
 const setText = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
 
+const LRI = '\u2066', PDI = '\u2069';
+const isoLTR = s => `${LRI}${s}${PDI}`;
+
 function fmtMath(str) {
   if (typeof str !== 'string') return String(str);
-  // Format mixed numbers like "1 3/4" or plain fractions like "2/5" into crisp stacked HTML
-  return str.replace(/(\d+)\s+(\d+)\/(\d+)/g, (_, w, n, d) =>
-    `<span class="math-wrap"><span class="mixed-whole">${w}</span><span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span></span>`
-  ).replace(/(?<!\/)\b(\d+)\/(\d+)\b/g, (_, n, d) =>
-    `<span class="math-wrap"><span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span></span>`
-  );
+  // Process only text nodes outside HTML tags so attributes/tags are never touched
+  const parts = str.split(/(<[^>]+>)/g);
+  let ltrDepth = 0;
+  return parts.map(part => {
+    if (part.startsWith('<')) {
+      if (/^<span\b[^>]*class="[^"]*\bltr\b/i.test(part)) ltrDepth++;
+      else if (/^<\/span>/i.test(part) && ltrDepth > 0) ltrDepth--;
+      return part;
+    }
+    if (!part) return part;
+    let t = part;
+    // 1. If not already inside .ltr, isolate math expressions with :, ×, ÷, −, +, =, <, >
+    // Matches sequences like "20 : 12", "3 : 8 = ?", "10 : 3 = 3 1/3", "3/10 > 1/4", "4 × 10 = 40", "■ : (■ + ▲)"
+    // Carefully avoids Hebrew prefix hyphens like "ל-8" or "מ-1/4" and Hebrew colons like "סכום: 11".
+    if (ltrDepth === 0) {
+      const atom = '(?:\\d[\\d,]*(?:\\s+\\d+\\/\\d+|\\/\\d+)?|___|[■▲]|\\?)';
+      const exprRe = new RegExp(
+        `(?:\\(?${atom}\\s*(?:[:×÷−+=]|&lt;|&gt;|[<>])\\s*\\(?${atom}\\)?(?:\\s*(?:[:×÷−+=]|&lt;|&gt;|[<>])\\s*\\(?${atom}\\)?)*)`,
+        'g'
+      );
+      t = t.replace(exprRe, m => `<span class="ltr">${m}</span>`);
+    }
+    // 2. Render mixed numbers "1 3/4" and plain fractions "2/5" as crisp stacked fractions
+    t = t.replace(/(\d+)\s+(\d+)\/(\d+)/g, (_, w, n, d) =>
+      `<span class="math-wrap"><span class="mixed-whole">${w}</span><span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span></span>`
+    ).replace(/(?<!\/)\b(\d+)\/(\d+)\b/g, (_, n, d) =>
+      `<span class="math-wrap"><span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span></span>`
+    );
+    return t;
+  }).join('');
 }
 
 window.onerror = function(msg, src, line) {
@@ -1031,8 +1058,9 @@ const FracCanvas = {
     const startY = rows > 1 ? 48 : 74;
 
     // Header badge
+    ctx.direction = 'rtl';
     ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
-    ctx.fillText(`${emoji} ${items} ${label}  ÷  ${people} ${personLabel}`, w / 2, 26);
+    ctx.fillText(`${emoji} מחלקים ${items} ${label} בין ${people} ${personLabel}`, w / 2, 26);
 
     const sliceColors = ['#f472b6', '#22d3ee', '#fbbf24', '#a855f7', '#10b981', '#fb923c', '#38bdf8'];
     let idx = 0;
@@ -1099,12 +1127,15 @@ const FracCanvas = {
 
     if (this.mode === 'pick_slices') {
       const selCount = Object.values(this.selectedSlices).filter(Boolean).length;
+      ctx.direction = 'rtl';
       ctx.fillStyle = '#22d3ee'; ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
-      ctx.fillText(`חתיכות שצבעת לילד אחד: ${selCount} (כל חתיכה היא 1/${people})`, w / 2, h - 18);
+      ctx.fillText(`חתיכות שצבעת לילד אחד: ${selCount} (כל חתיכה היא ${isoLTR(`1/${people}`)})`, w / 2, h - 18);
     } else if (this.showOneShare) {
+      ctx.direction = 'rtl';
       ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
-      ctx.fillText(`כל אחד מקבל חלק אחד מכל ${label.slice(0, -1) || 'יחידה'} → בסך הכול ${items}/${people}`, w / 2, h - 18);
+      ctx.fillText(`כל אחד מקבל חלק אחד מכל יחידה ← בסך הכול ${isoLTR(`${items}/${people}`)}`, w / 2, h - 18);
     } else {
+      ctx.direction = 'rtl';
       ctx.fillStyle = '#b8b1d4'; ctx.font = 'bold 13px Heebo, Arial'; ctx.textAlign = 'center';
       ctx.fillText(this.sliced ? `כל יחידה חולקה ל-${people} חלקים שווים!` : `לחצי על "✂️ חתכי" כדי לראות איך מחלקים שווה בשווה`, w / 2, h - 18);
     }
@@ -1187,9 +1218,10 @@ const FracCanvas = {
     };
 
     const showN1 = Math.min(n1, d1);
-    drawBar(92, showN1, d1, 'rgba(244, 114, 182, 0.72)', `שבר מקורי: ${n1} : ${d1} = ${n1}/${d1}`);
+    ctx.direction = 'rtl';
+    drawBar(92, showN1, d1, 'rgba(244, 114, 182, 0.72)', `שבר מקורי: ${isoLTR(`${n1} : ${d1} = ${n1}/${d1}`)}`);
     const effM = f > 1 ? f : mult;
-    drawBar(206, showN1 * effM, d1 * effM, 'rgba(34, 211, 238, 0.72)', `שבר שווה (×${effM}): ${n1 * effM} : ${d1 * effM}`);
+    drawBar(206, showN1 * effM, d1 * effM, 'rgba(34, 211, 238, 0.72)', `שבר שווה (${isoLTR(`×${effM}`)}): ${isoLTR(`${n1 * effM} : ${d1 * effM}`)}`);
 
     ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 13px Heebo, Arial'; ctx.textAlign = 'center';
     ctx.fillText('שימי לב: האורך הצבוע זהה בדיוק — רק גודל החלקים השתנה!', w / 2, h - 18);
@@ -1210,6 +1242,7 @@ const FracCanvas = {
       ctx.fillStyle = c.bg; ctx.fill();
       ctx.strokeStyle = c.col; ctx.lineWidth = 2.5; ctx.stroke();
 
+      ctx.direction = 'rtl';
       ctx.fillStyle = c.col; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
       ctx.fillText(c.title, c.x + c.cw / 2, c.y + 26);
 
@@ -1222,7 +1255,7 @@ const FracCanvas = {
       ctx.fillText(rowStr, c.x + c.cw / 2, c.y + 68);
 
       ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Heebo, Arial';
-      ctx.fillText(`${c.a} פריטים  ÷  ${c.b} ילדים`, c.x + c.cw / 2, c.y + 106);
+      ctx.fillText(`${c.a} פריטים ל-${c.b} ילדים`, c.x + c.cw / 2, c.y + 106);
 
       // Kids icons
       const showKids = Math.min(c.b, 8);
@@ -1239,8 +1272,10 @@ const FracCanvas = {
         ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
         this.roundRect(ctx, bx, by, Math.max(8, bw * ratio), bh, 8);
         ctx.fillStyle = c.col; ctx.fill();
+        ctx.save(); ctx.direction = 'ltr';
         ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Heebo, Arial';
         ctx.fillText(`${c.a}/${c.b}`, c.x + c.cw / 2, by + 15);
+        ctx.restore();
       }
 
       if (this.mode === 'pick_table') {
@@ -1256,8 +1291,9 @@ const FracCanvas = {
     const { total = 10, groups = 3, emoji = '🔮', splittable = false, label = 'כדורי בדולח' } = this.cfg;
     const whole = Math.floor(total / groups), rem = total % groups;
 
+    ctx.direction = 'rtl';
     ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Heebo, Arial'; ctx.textAlign = 'center';
-    ctx.fillText(`${emoji} ${total} ${label}  ÷  ${groups} קבוצות`, w / 2, 28);
+    ctx.fillText(`${emoji} מחלקים ${total} ${label} ל-${groups} קבוצות`, w / 2, 28);
 
     // Draw group boxes
     const showG = Math.min(groups, 5);
@@ -1330,16 +1366,23 @@ const FracCanvas = {
     ctx.fillStyle = g; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.stroke();
 
+    ctx.save();
+    ctx.direction = 'rtl';
     ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 17px Heebo, Arial'; ctx.textAlign = 'center';
     ctx.fillText(headline, w / 2, 82);
 
+    // CRITICAL: Render math expressions strictly LTR so "20 : 12 = ?" never flips to "? = 12 : 20"!
+    const isHebrewExpr = /[\u0590-\u05FF]/.test(expr);
+    ctx.direction = isHebrewExpr ? 'rtl' : 'ltr';
     ctx.fillStyle = '#ffffff'; ctx.font = '900 32px Heebo, Arial'; ctx.textAlign = 'center';
     ctx.fillText(expr, w / 2, h / 2 + 6);
 
     if (sub) {
+      ctx.direction = 'rtl';
       ctx.fillStyle = '#22d3ee'; ctx.font = 'bold 14px Heebo, Arial'; ctx.textAlign = 'center';
       ctx.fillText(sub, w / 2, h - 64);
     }
+    ctx.restore();
   },
 
   handleClick(x, y) {
@@ -1561,7 +1604,7 @@ function buildStudyPools() {
     options: [ans, ...w], answer: ans,
     explain: `${a} : ${b} = ${a}/${b}. מצמצמים ב-${m} ומקבלים ${ans}.`,
     hints: [`כתבי כשבר ${a}/${b}.`, `חפשי מספר שמחלק גם את ${a} וגם את ${b} (נסו ${m}).`, `התשובה המצומצמת היא ${ans}.`],
-    canvas: { kind: 'equiv', n1: Math.min(sn, sd), d1: sd, mult: m, title: `צמצום המנה ${a} : ${b}` }, mode: 'view'
+    canvas: { kind: 'equiv', n1: Math.min(sn, sd), d1: sd, mult: m, title: `צמצום המנה ${isoLTR(`${a} : ${b}`)}` }, mode: 'view'
   }));
 
   // 2c. complete_eq (numeric missing value)
@@ -1612,7 +1655,7 @@ function buildStudyPools() {
     prompt: `בחרי את הסימן המתאים (<span class="ltr">&gt;</span> , <span class="ltr">&lt;</span> או <span class="ltr">=</span>): &nbsp; <span class="ltr" style="font-size:1.15em; color:var(--gold);">${a1} : ${b1} &nbsp; ___ &nbsp; ${a2} : ${b2}</span>`,
     options: ['>', '<', '='], answer: ans, explain: exp,
     hints: ['הפכי כל תרגיל לשבר או מספר מעורב.', 'השווי ל-1, ל-2, או בדקי אם מדובר בהרחבה/צמצום.', exp],
-    canvas: { kind: 'compare', a1, b1, a2, b2, emoji: '🍰', label1: `צד שמאל (${a1} : ${b1})`, label2: `צד ימין (${a2} : ${b2})` }, mode: 'view'
+    canvas: { kind: 'compare', a1, b1, a2, b2, emoji: '🍰', label1: `צד שמאל (${isoLTR(`${a1} : ${b1}`)})`, label2: `צד ימין (${isoLTR(`${a2} : ${b2}`)})` }, mode: 'view'
   }));
 
   // 3b. unit_rate_gt1 (page 16 word problems!)
@@ -1805,7 +1848,7 @@ function buildStudyPools() {
     prompt: `🔐 כתב סתרים! נתון: <span class="ltr">■ = 5</span> , <span class="ltr">▲ = 7</span>. הציבי ופתרי: <span class="ltr">${ex} = ?</span>`,
     options: [ans, ...w], answer: ans, explain: exp,
     hints: ['החליפי כל ■ ב-5 וכל ▲ ב-7.', 'אם יש סוגריים — חשבי אותם קודם!', exp],
-    canvas: { kind: 'board', headline: '🔐 כתב סתרים: ■ = 5  |  ▲ = 7', expr: ex + ' = ?', sub: 'הציבי את המספרים במקום הצורות!' }, mode: 'view'
+    canvas: { kind: 'board', headline: `🔐 כתב סתרים: ${isoLTR('■ = 5')}  |  ${isoLTR('▲ = 7')}`, expr: ex + ' = ?', sub: 'הציבי את המספרים במקום הצורות!' }, mode: 'view'
   }));
 
   return pools;
@@ -2205,7 +2248,7 @@ const App = {
     const m = MODULES.find(x => x.id === modId), card = $('memo-card');
     if (!card) return;
     if (!m) { card.style.display = 'none'; return; }
-    setHTML('memo-body', m.memo); card.style.display = open ? 'block' : 'none';
+    setHTML('memo-body', fmtMath(m.memo)); card.style.display = open ? 'block' : 'none';
   },
 
   toggleMemo(force) {
@@ -2243,7 +2286,7 @@ const App = {
       </div>` : '');
 
     setHTML('q-reinforce-tag', (!isExtra && q.reinforced) ? `<span class="reinforce-badge">💪 שאלת חיזוק</span>` : '');
-    setHTML('q-prompt', q.prompt);
+    setHTML('q-prompt', fmtMath(q.prompt));
 
     FracCanvas.load(q.canvas, q.mode, ev => this.onCanvasInteract(ev));
 
@@ -2253,7 +2296,7 @@ const App = {
       setHTML('q-input-area', `<div class="${gridCls}">${opts.map((o, i) => {
         const safeVal = o.replace(/'/g, "\\'");
         const display = (o === '>' || o === '<' || o === '=')
-          ? `<span class="ltr" style="font-size:1.35rem;">${o}</span>`
+          ? `<span class="ltr" style="font-size:1.35rem;">${o === '<' ? '&lt;' : (o === '>' ? '&gt;' : '=')}</span>`
           : fmtMath(o);
         return `<button class="mc-btn" id="mc-${i}" onclick="App.submitMC(this, '${safeVal}')">${display}</button>`;
       }).join('')}</div>`);
